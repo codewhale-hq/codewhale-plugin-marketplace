@@ -1,8 +1,7 @@
 # Hello Extension (native TypeScript sample)
 
-A runnable Native extension: one tool, `hello_greet`, and one slash command,
-`/hello-greet [name]`. It reads no files and uses no network. It proves the
-Native TypeScript extension path end to end.
+A native TypeScript sample with a tool (`hello_greet`), a slash command
+(`/hello-greet [name]`) and a detail panel in the shared app.
 
 This is a copy of Codewhale's `docs/examples/plugins/hello-extension` (MIT,
 Copyright 2024-2025 DeepSeek-TUI Contributors), packaged here so it can be
@@ -53,6 +52,14 @@ Observed in Codewhale 0.10.1 (build 0c79ef28b165) with `--enable extension_host`
 - `/plugin disable hello-extension` removes the command: `Unknown command: /hello-greet`.
 - Host flag off: the review shows `Compatibility: unsupported` and `Inactive components:
   [native]`, and enable is refused as above.
+
+## Browser detail panel
+
+On a 0.10.5 candidate running the shared browser client, open **Customize → Plugins**,
+install Hello Extension from the catalog, review it, and open its detail page.
+The panel shows the command to try in the terminal. The [package manifest](package.json)
+exports [client.js](client.js), which uses the host’s React and registers the
+`customize.plugins.detail` slot. The panel needs no build step or additional grants.
 
 ## Data and authority
 

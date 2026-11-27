@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { runInNewContext } from "node:vm";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SAMPLES = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -151,4 +152,29 @@ test("hello-extension: manifest points at the native module and declares no netw
   assert.equal(cw.capabilities, undefined);
   const src = read("hello-extension/hello.mts");
   assert.ok(!/fetch\(|node:fs|node:child_process|node:net|process\.env/.test(src));
+});
+
+test("hello-extension: its exported web client registers the greeting detail panel", () => {
+  const pkg = json("hello-extension/package.json");
+  assert.equal(pkg.version, json("hello-extension/plugin.json").version);
+  assert.equal(pkg.dsh.client.platform, "web");
+  let module;
+  runInNewContext(read("hello-extension", pkg.exports["./client"]), {
+    window: { __ModuleLoader__: { load(entry) { module = entry; } } },
+  });
+  assert.equal(module.id, pkg.name);
+  const client = module.factory((name) => {
+    assert.equal(name, "react");
+    return { createElement: (tag, props, ...children) => ({ tag, children }) };
+  });
+  let panel;
+  const slots = {
+    register(slot, render) {
+      assert.equal(slot.name, "customize.plugins.detail");
+      panel = render();
+    },
+  };
+  client.apply({ slots });
+  const command = panel.children.find((child) => child.tag === "code");
+  assert.equal(command?.children[0], "/hello-greet Ada");
 });

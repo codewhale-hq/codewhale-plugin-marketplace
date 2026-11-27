@@ -94,7 +94,8 @@ Design review, four domain skill plugins (`skills-docs`, `skills-google`,
 `skills-personal`, `skills-dev-process`) and one native TypeScript sample,
 `hello-extension`. The GitHub, Linear and Vercel plugins carry a `-workflow`
 suffix because their bare names are connection-recipe ids, and a test keeps
-recipe ids out of the catalog.
+recipe ids out of the catalog. Hello Extension 0.2.0 also exports a web client
+that shows its greeting command in the shared app’s plugin detail panel.
 
 Office (`office`) adds local file workflows for decks, workbooks, documents and
 data analysis through a Node helper. Rendering and recalculation need the external
