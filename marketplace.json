@@ -1,6 +1,6 @@
 {
   "name": "codewhale",
-  "description": "First-party Codewhale extensions: the plugins and skills Codewhale ships, maintained in the open so anyone can propose a change.",
+  "description": "First-party Codewhale plugins and skills, maintained in the open so anyone can propose a change.",
   "version": "2",
   "plugins": [
     {
@@ -75,7 +75,7 @@
       "name": "hello-extension",
       "source": "path:plugins/samples/hello-extension",
       "version": "0.2.0",
-      "description": "Try a greeting tool and /hello-greet with the experimental extension host. A panel in the shared app shows the command to run.",
+      "description": "Try a greeting tool and /hello-greet with the experimental plugin host. A panel in the shared app shows the command to run.",
       "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace/tree/main/plugins/samples/hello-extension",
       "display_name": "Hello Extension (sample)",
       "author": "Codewhale",
