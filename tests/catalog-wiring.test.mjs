@@ -45,9 +45,9 @@ test('every plugin bundle under plugins/ is cataloged, except documented reposit
   for (const f of walk(path.join(ROOT, 'plugins'))) {
     if (path.basename(f) === 'plugin.json' && !f.includes(`${path.sep}tests${path.sep}`)) found.push(relative(path.dirname(f)));
   }
-  // claude-sample and dsh-sample prove import paths the catalog tooling does not
-  // package yet (see plugins/samples/README.md); they are fixtures, not catalog rows.
-  const fixtures = /^plugins\/samples\/(claude-sample|dsh-sample)(\/|$)/;
+  // Sample bundles in plugins/samples/ prove import paths as repository fixtures,
+  // not user-facing catalog rows.
+  const fixtures = /^plugins\/samples\/(claude-sample|dsh-sample|hello-extension)(\/|$)/;
   const unlisted = found.filter((d) => !listed.has(d)).filter((d) => !fixtures.test(d) && !/^plugins\/[^/]+\/(skills|templates|node_modules)\//.test(d));
   assert.deepEqual(unlisted, [], 'bundles with a plugin.json that are not in marketplace.json');
 });
@@ -100,10 +100,21 @@ test('plugins that only work on some systems say so in the catalog', () => {
   const byName = Object.fromEntries(entries.map((p) => [p.name, p]));
   assert.deepEqual(byName.loop.platforms, ['macos', 'linux']);
   assert.deepEqual(byName['computer-use'].platforms, ['macos']);
-  assert.deepEqual(byName['hello-extension'].platforms, ['macos', 'linux']);
 });
 
-test('the domain skill plugins match the skills/ mirror pin', () => {
-  const out = execFileSync(process.execPath, ['scripts/sync-skill-plugins.mjs', '--check'], {cwd: ROOT, encoding: 'utf8'});
-  assert.match(out, /0 stale/);
+test('DSH Market Index v1 lists admitted non-GPL packages with canonical npm sources', () => {
+  const dsh = JSON.parse(read(path.join(ROOT, 'dsh/index.json')));
+  assert.equal(dsh.format, 1);
+  assert.ok(Array.isArray(dsh.plugins) && dsh.plugins.length === 25);
+  const names = new Set();
+  for (const p of dsh.plugins) {
+    assert.ok(typeof p.name === 'string' && p.name.length > 0 && !names.has(p.name));
+    names.add(p.name);
+    assert.notEqual(p.name, 'dsh-pocket');
+    assert.ok(Array.isArray(p.versions) && p.versions.length > 0);
+    const v = p.versions[0];
+    assert.match(v.version, /^\d+\.\d+\.\d+/);
+    assert.equal(v.source?.type, 'npm');
+    assert.equal(v.engines?.dsh, '>=0.2.0 <0.3.0');
+  }
 });

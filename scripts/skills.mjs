@@ -8,8 +8,10 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const DEST=path.join(ROOT,'skills');
-const SOURCE='crates/tui/assets/skills';
-const MATRIX='crates/tui/assets/skills-catalog-matrix.json';
+const SOURCE='crates/skills/assets/skills';
+const EXTRA_SOURCE='crates/skills/assets/dsh-creator/skills';
+const MATRIX='crates/skills/assets/skills-catalog-matrix.json';
+const EXCLUDED_ALIASES=new Set(['documents','presentations','spreadsheets']);
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const args=process.argv.slice(2);
 const coreIndex=args.indexOf('--core');
@@ -17,9 +19,9 @@ const core=coreIndex<0?null:path.resolve(args[coreIndex+1]||'');
 const write=args.includes('--write');
 const groups={
   'Build and maintain software':'plan implement debug test review security-review simplify verify batch dependency-update release github handoff best-of-n interview',
-  'Research and make things':'research frontend-design webapp-testing document dataviz docx pdf pptx xlsx documents presentations spreadsheets image-search',
-  'Everyday tasks':'gmail google-calendar flights shopping money photos spotify tts podcast goals forget',
-  'Extend your agent':'help skill-creator skill-installer plugin-creator mcp-builder mcp-discovery delegate fleet-manager',
+  'Research and make things':'research frontend-design webapp-testing document dataviz docx pdf pptx xlsx image-search',
+  'Everyday tasks':'gmail google-calendar flights shopping money photos spotify tts podcast personal-goals forget',
+  'Extend your agent':'help skill-creator skill-installer plugin-creator mcp-builder mcp-discovery delegate fleet-manager agent-experience cordis-composition-reference cordis-plugin-development editing-cordis-compositions',
 };
 function files(dir,prefix='',skipHistorical=false) {
   const result={};
@@ -57,26 +59,35 @@ try {
   let pin;
   if(core){
     const matrix=JSON.parse(fs.readFileSync(path.join(core,MATRIX)));
-    const names=matrix.skills.map(s=>s.name).sort();
+    const names=matrix.skills.map(s=>s.name).filter(n=>!EXCLUDED_ALIASES.has(n)).sort();
     if(new Set(names).size!==names.length||names.some(n=>! /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(n)))throw new Error('Invalid Core skill identities');
+    const sourceRootFor=(name)=>fs.existsSync(path.join(core,SOURCE,name))?SOURCE:EXTRA_SOURCE;
     const sourceFiles={};
-    for(const name of names)Object.assign(sourceFiles,Object.fromEntries(Object.entries(files(path.join(core,SOURCE,name),'',true)).map(([p,b])=>[name+'/'+p,b])));
+    const gitPaths={};
+    for(const name of names){
+      const relRoot=sourceRootFor(name);
+      for(const [p,b] of Object.entries(files(path.join(core,relRoot,name),'',true))){
+        sourceFiles[name+'/'+p]=b;
+        gitPaths[name+'/'+p]=`${relRoot}/${name}/${p}`;
+      }
+    }
     if(write){
       // Refuse to certify uncommitted source. Check all source assets, including
       // new/untracked files, rather than silently attaching HEAD to dirty bytes.
-      const dirty=execFileSync('git',['status','--porcelain','--',SOURCE,MATRIX],{cwd:core,encoding:'utf8'}).trim();
+      const dirty=execFileSync('git',['status','--porcelain','--',SOURCE,EXTRA_SOURCE,MATRIX],{cwd:core,encoding:'utf8'}).trim();
       if(dirty)throw new Error('Commit the reviewed Core skill changes before synchronizing');
       const localDirty=execFileSync('git',['status','--porcelain','--','skills'],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(line => line && !['skills/plugin.json','skills/LICENSE'].includes(line.slice(3))).join('\n');
       if(localDirty)throw new Error('Marketplace skills have local edits; reconcile them before synchronizing');
       for(const [rel,body] of Object.entries(sourceFiles)){
-        const committed=execFileSync('git',['show',`HEAD:${SOURCE}/${rel}`],{cwd:core,maxBuffer:6*1024*1024,stdio:['ignore','pipe','pipe']});
+        const committed=execFileSync('git',['show',`HEAD:${gitPaths[rel]}`],{cwd:core,maxBuffer:6*1024*1024,stdio:['ignore','pipe','pipe']});
         if(!committed.equals(body))throw new Error(`Uncommitted source bytes: ${rel}`);
       }
       const currentDirs=fs.readdirSync(DEST,{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name);
       // Retire only known, byte-identical Core copies; never delete an unknown fork.
       for(const name of currentDirs.filter(n=>!names.includes(n))){
+        if(EXCLUDED_ALIASES.has(name) || name==='goals')continue;
         const old=files(path.join(DEST,name));
-        const upstream=files(path.join(core,SOURCE,name),'',true);
+        const upstream=files(path.join(core,sourceRootFor(name),name),'',true);
         if(Object.keys(old).some(p=>!upstream[p]?.equals(old[p])))throw new Error(`Preserve modified non-bundled skill: ${name}`);
       }
       pin={repository:'https://github.com/codewhale-hq/Codewhale',commit:execFileSync('git',['rev-parse','HEAD'],{cwd:core,encoding:'utf8'}).trim(),generation:matrix.generation,skills:names,files:Object.fromEntries(Object.entries(sourceFiles).map(([p,b])=>[p,hash(b)]))};

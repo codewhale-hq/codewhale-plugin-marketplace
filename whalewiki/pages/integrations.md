@@ -5,10 +5,12 @@ request work. Installation and authentication are separate operations.
 
 ## Outbound service access
 
-The catalog currently declares 43 connection recipes. The Cloudflare docs
-endpoint is supplied by its installable `cloudflare-docs` plugin, so it has no
-duplicate connection recipe. Counts describe catalog entries, not authenticated
-or qualified services.
+The catalog currently declares 25 trusted official remote MCP connection
+recipes (`connections/catalog.json`), including `cloudflare-docs` and the 24
+featured OAuth/public endpoints synced into the desktop app (`Stripe`, `Linear`,
+`Cloudflare`, `Notion`, `Figma`, `Sentry`, `Supabase`, `Atlassian Rovo`, etc.)
+plus the host-bearer `github` entry. Counts describe catalog entries, not
+authenticated or qualified services.
 
 `npm run connections -- list` shows the service recipes. `show <name>` prints
 documented setup commands or a configuration fragment. `doctor <name>` reports
@@ -17,25 +19,21 @@ claiming authentication. It never prints token values.
 
 OAuth belongs to the host connection owner. Plugin-contributed MCP servers
 cannot use the current interactive OAuth login path. The catalog therefore
-keeps service setup outside installable URL wrappers. Slack and Vercel require
-further Codewhale client qualification, so their recipes offer no install
-command. A documented endpoint is not a verified login.
+keeps service setup outside installable URL wrappers.
 
-`github-workflow`, `linear-workflow` and `vercel-workflow` are installable
-plugins that sit beside those recipes under different ids. They add reviewed
-skills and commands. The first two declare the service's remote MCP with a
+`cloudflare-workflow`, `github-workflow`, `linear-workflow` and `vercel-workflow`
+are installable plugins that sit beside those recipes under different ids. They add reviewed
+skills and commands. `github-workflow` and `linear-workflow` declare the service's remote MCP with a
 bearer token read from an environment variable, because plugin MCP cannot run
-OAuth; `vercel-workflow` ships no MCP and uses the Vercel CLI login. Both MCP
+OAuth; `cloudflare-workflow` and `vercel-workflow` ship no MCP and use CLI workflows. Both MCP
 endpoints answered 401 without a token when checked, and no authenticated call
 has been made, so tool names in those skills are unverified against a live
 account.
 
-BaizhiCloud Agent Toolkit is a documented bearer connection. The generated
-server entry keeps the token in the host environment through the native
-`bearer_token_env_var` field. It offers search/read setup guidance but does not
-claim every remote tool is read-only or that a live service account was tested.
-Codewhale v0.9.13 uses `mcp add <name> --url <url>` and `codewhale doctor`;
-`codewhale mcp list` is not guaranteed to be a network-free check.
+For bearer connections like `github`, the generated server entry keeps the
+token in the host environment through the native `bearer_token_env_var` field.
+The directory's `doctor` command only checks whether the variable is present:
+it does not contact the service or validate the key.
 
 ## Existing chat adapters
 

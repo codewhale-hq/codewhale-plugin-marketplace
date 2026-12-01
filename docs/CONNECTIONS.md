@@ -6,13 +6,16 @@ capabilities, skills or tools. These are different setup tasks.
 
 The six credential-dependent URL wrappers from the initial catalog have been
 removed. They added an install/trust step without proving authentication or a
-useful tool. Their history remains in Git. Cloudflare docs stays installable
-because it provides useful tools without another login.
+useful tool. Their history remains in Git. The centralized
+[connections catalog](../connections/catalog.json) is the single source of truth
+for trusted official remote MCP endpoints (including public docs endpoints like
+`cloudflare-docs`, `deepwiki`, `context7`, `aws-knowledge` and `microsoft-learn`,
+plus OAuth services like Stripe, Linear, Cloudflare, Notion, Figma and Sentry).
 
-Three installable plugins sit on top of services that also have a connection
-recipe: `github-workflow`, `linear-workflow` and `vercel-workflow`. They are named
-differently from the recipe ids (`github`, `linear`, `vercel`) on purpose, so a
-recipe and a plugin never share an id. What they add is real work, not a URL: pull
+Four installable plugins sit on top of services that also have a connection
+recipe: `cloudflare-workflow`, `github-workflow`, `linear-workflow` and
+`vercel-workflow`. They are named differently from the recipe ids (`cloudflare`,
+`github`, `linear`, `vercel`) on purpose, so a recipe and a plugin never share an id. What they add is real work, not a URL: pull
 request review and issue triage, issue claim and status updates, and deploy,
 environment and log workflows, each with a rule that shared writes need your
 approval. `github-workflow` and `linear-workflow` do carry a remote MCP endpoint
@@ -42,7 +45,7 @@ its login. Use the official docs linked there before granting access.
 For a supported OAuth service, the ordinary terminal flow is:
 
 ```sh
-codewhale mcp add linear --url https://mcp.linear.app/mcp/readonly
+codewhale mcp add linear --url https://mcp.linear.app/mcp
 codewhale mcp login linear
 codewhale doctor
 ```
@@ -73,40 +76,6 @@ Plugin-contributed MCP servers currently cannot invoke Codewhale's interactive
 OAuth login path. User-level MCP configuration can. Keep authentication in the
 host; do not work around this with browser-driving login scripts, copied OAuth
 tokens or an extra credential store inside every plugin.
-
-## BaizhiCloud Agent Toolkit
-
-BaizhiCloud provides a hosted Streamable HTTP MCP endpoint with API-key bearer
-authentication. Obtain your own Agent Toolkit key from
-[BaizhiCloud](https://baizhi.cloud/landing/agent-toolkit), review the service's
-pricing, and make `BAIZHI_API_KEY` available to the Codewhale process. Keep the
-value out of committed configuration and terminal transcripts.
-
-```sh
-npm run connections -- show baizhi
-npm run connections -- doctor baizhi
-```
-
-`show` emits a server entry using Codewhale's `bearer_token_env_var` field.
-On Codewhale v0.9.13, `codewhale mcp init` prints the resolved config path
-(the default is `~/.codewhale/mcp.json`). Merge the generated server entry into
-that config, preserving existing entries; use `codewhale mcp list` to confirm
-it was read, then `codewhale doctor` for local diagnostics. `mcp list` may make
-authentication-discovery requests; it is not guaranteed to be offline. The
-directory's `doctor` command only checks whether the variable is present: it does not contact BaizhiCloud
-or validate the key.
-
-A first task after connecting is: “Find the official Model Context Protocol
-transport documentation, read the relevant page, and summarize it with source
-links.” Review the offered tools and the requested operation before approving
-the call. Queries, URLs and other tool inputs are sent to BaizhiCloud, and calls
-may incur service charges. An authentication error requires checking the key
-and account access; a configured entry or successful local prerequisite check
-does not prove a tool call worked.
-
-This entry is `documented`, not live-qualified in Codewhale. The linked public
-integration code does not make the hosted service's backend open source, and
-catalog membership is not an endorsement or service certification.
 
 ## Bots and webhooks
 

@@ -31,8 +31,8 @@ jobs:
         timeout-minutes: 8
       - run: npm run check:web
       - run: npm run package:plugin -- whalewiki
-      - run: npm run package:plugin -- whalesong
-      - run: npm run package:plugin -- cloudflare-docs
+      - run: npm run package:plugin -- office
+      - run: npm run package:plugin -- cloudflare-workflow
       - run: npm run package:plugin -- codewhale-skills
       - run: npm run package:plugin -- chromewhale
       - uses: actions/upload-artifact@v7

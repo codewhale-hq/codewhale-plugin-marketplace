@@ -13,28 +13,19 @@
       "author": "Codewhale"
     },
     {
-      "name": "cloudflare",
-      "source": "path:plugins/cloudflare",
+      "name": "cloudflare-workflow",
+      "source": "path:plugins/cloudflare-workflow",
       "version": "0.1.0",
       "description": "Cloudflare Workers workflows for Codewhale: build and test Workers, deploy with cf only after you approve, use KV, R2, D1 and Durable Objects, and move Pages projects to Workers.",
       "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
-      "display_name": "Cloudflare",
-      "author": "Codewhale"
-    },
-    {
-      "name": "cloudflare-docs",
-      "source": "path:plugins/cloudflare-docs",
-      "version": "0.1.0",
-      "description": "Search current Cloudflare documentation through its official remote MCP. No account or credential required.",
-      "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
-      "display_name": "Cloudflare Docs",
+      "display_name": "Cloudflare Workflow",
       "author": "Codewhale"
     },
     {
       "name": "codewhale-skills",
       "source": "path:skills",
-      "version": "1.1.0",
-      "description": "47 workflows for coding, research, documents, email, calendar, travel, shopping and local audio. Account and tool setup is separate; see the skill directory.",
+      "version": "1.2.0",
+      "description": "48 workflows for coding, research, documents, DSH plugin authoring, email, calendar, travel and local audio. Account and tool setup is separate; see the skill directory.",
       "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
       "display_name": "Codewhale Skills",
       "author": "Codewhale"
@@ -63,6 +54,156 @@
       "author": "Codewhale"
     },
     {
+      "name": "dsh-agency-agents",
+      "source": "https://registry.npmjs.org/@michengai/dsh-agency-agents/-/dsh-agency-agents-1.2.27.tgz",
+      "version": "1.2.27",
+      "description": "DeepSeek Harness specialist agent personas and skills bundle with sidebar panel and input dock controls.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-agency-agents",
+      "display_name": "Agency Agents (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "fafb0c8a645ea088cbf5b427e135a62bf8c506c0fb5be9fc65bce4f635fd0216"
+    },
+    {
+      "name": "dsh-agent-teams",
+      "source": "https://registry.npmjs.org/@nanmicoder/dsh-agent-teams/-/dsh-agent-teams-0.1.29.tgz",
+      "version": "0.1.29",
+      "description": "DeepSeek Harness multi-agent teams plugin with live collaboration panels and header controls.",
+      "homepage": "https://www.npmjs.com/package/@nanmicoder/dsh-agent-teams",
+      "display_name": "Agent Teams (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "25aba307cb422aa20dbcaf2d25317425bd6f82ab2b1b400a1eda2d659cf57367"
+    },
+    {
+      "name": "dsh-automation",
+      "source": "https://registry.npmjs.org/@michengai/dsh-automation/-/dsh-automation-1.0.22.tgz",
+      "version": "1.0.22",
+      "description": "DeepSeek Harness scheduled and out-of-turn automation workflows with sidebar management.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-automation",
+      "display_name": "Automation (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "1b3ac21c82b2e68dd2153444335f1b70c4be02c280ebc2778820c2a3cf832cc3"
+    },
+    {
+      "name": "dsh-btw",
+      "source": "https://registry.npmjs.org/@michengai/dsh-btw/-/dsh-btw-1.3.7.tgz",
+      "version": "1.3.7",
+      "description": "DeepSeek Harness /btw command for fast inline side-questions without disrupting the active thread.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-btw",
+      "display_name": "BTW Side Questions (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "7cb6a910e82b21362a57e6007ad20df01d50048b6ef789ca6c5ed57be59622dc"
+    },
+    {
+      "name": "dsh-code-review",
+      "source": "https://registry.npmjs.org/@michengai/dsh-code-review/-/dsh-code-review-1.0.9.tgz",
+      "version": "1.0.9",
+      "description": "DeepSeek Harness code review tool and slash command for inspecting local changes.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-code-review",
+      "display_name": "Code Review (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "09215a2f809327db33074a44d4371439b8163d953f1826b3f2a9481828b6bee3"
+    },
+    {
+      "name": "dsh-context",
+      "source": "https://registry.npmjs.org/dsh-context/-/dsh-context-0.83.0.tgz",
+      "version": "0.83.0",
+      "description": "DeepSeek Harness context inspector showing active prompt context in the sidebar and input overlay.",
+      "homepage": "https://www.npmjs.com/package/dsh-context",
+      "display_name": "Context Inspector (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "fc9203b1a85081cf73808ca87e226219d111aebef7e2ce3dfc6a090649b421cc"
+    },
+    {
+      "name": "dsh-cost-meter",
+      "source": "https://registry.npmjs.org/dsh-cost-meter/-/dsh-cost-meter-1.9.62.tgz",
+      "version": "1.9.62",
+      "description": "DeepSeek Harness token and session cost tracker displayed across conversation and sidebar slots.",
+      "homepage": "https://www.npmjs.com/package/dsh-cost-meter",
+      "display_name": "Cost Meter (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "7196cc36d95caa7a287ac56d3d3d6819f7b6631915028fda55324c101e9cf676"
+    },
+    {
+      "name": "dsh-git-graph",
+      "source": "https://registry.npmjs.org/@linxin666/dsh-client-ui-git-graph/-/dsh-client-ui-git-graph-0.4.14.tgz",
+      "version": "0.4.14",
+      "description": "DeepSeek Harness Git commit graph panel in the conversation input dock (uses read-only git).",
+      "homepage": "https://www.npmjs.com/package/@linxin666/dsh-client-ui-git-graph",
+      "display_name": "Git Graph (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "5fd0c917316651f303a0bf49784c15aa02e25491f9f05f0289de016288ebab0f"
+    },
+    {
+      "name": "dsh-image-gen",
+      "source": "https://registry.npmjs.org/dsh-image-gen/-/dsh-image-gen-0.11.1.tgz",
+      "version": "0.11.1",
+      "description": "DeepSeek Harness image generation tool and preview panel using configured provider credentials.",
+      "homepage": "https://www.npmjs.com/package/dsh-image-gen",
+      "display_name": "Image Gen (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "4d8d8add5614d8b14c031b0e9ba04de042a258f53913e23eaa297f6d0a4d0619"
+    },
+    {
+      "name": "dsh-mnemon",
+      "source": "https://registry.npmjs.org/dsh-mnemon/-/dsh-mnemon-0.5.43.tgz",
+      "version": "0.5.43",
+      "description": "DeepSeek Harness persistent memory plugin with sidebar management and assistant actions.",
+      "homepage": "https://www.npmjs.com/package/dsh-mnemon",
+      "display_name": "Mnemon Memory (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "5c1e6a6c4f3c14fda1c25343de4102dfd2f04f923f2f17551cbf9c8c112e0104"
+    },
+    {
+      "name": "dsh-modlens",
+      "source": "https://registry.npmjs.org/@liustack/modlens/-/modlens-3.27.3.tgz",
+      "version": "3.27.3",
+      "description": "DeepSeek Harness vision inspection tool for analyzing screenshots and image artifacts.",
+      "homepage": "https://www.npmjs.com/package/@liustack/modlens",
+      "display_name": "ModLens Vision (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "1cbf6fb0ec1221b8a8af27458128d6972b4083bf570aa263168f5ac1c580c325"
+    },
+    {
+      "name": "dsh-modsearch",
+      "source": "https://registry.npmjs.org/@liustack/modsearch/-/modsearch-5.10.12.tgz",
+      "version": "5.10.12",
+      "description": "DeepSeek Harness search tool for fast workspace and web information lookup.",
+      "homepage": "https://www.npmjs.com/package/@liustack/modsearch",
+      "display_name": "ModSearch (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "c6ebdba4ce896b76bc97351919ec717d71fd28d4a36aa33529016a9dd79c4e91"
+    },
+    {
+      "name": "dsh-skill-explorer",
+      "source": "https://registry.npmjs.org/@linxin666/dsh-client-ui-skill-explorer/-/dsh-client-ui-skill-explorer-0.4.16.tgz",
+      "version": "0.4.16",
+      "description": "DeepSeek Harness visual skill explorer panel in the sidebar (read-only filesystem view).",
+      "homepage": "https://www.npmjs.com/package/@linxin666/dsh-client-ui-skill-explorer",
+      "display_name": "Skill Explorer (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "470064ce42067513c0df08a7159ba853ba4c4a7e2bbce678e4062ac8443b78ce"
+    },
+    {
+      "name": "dsh-skills-manager",
+      "source": "https://registry.npmjs.org/@michengai/dsh-skills-manager/-/dsh-skills-manager-1.4.0.tgz",
+      "version": "1.4.0",
+      "description": "DeepSeek Harness skills manager plugin with sidebar catalog and settings controls.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-skills-manager",
+      "display_name": "Skills Manager (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "81f2919071ad554a87e627e068bab0d222afe9f757dd5b9b2e1caf6591544f3c"
+    },
+    {
+      "name": "dsh-task-board",
+      "source": "https://registry.npmjs.org/@linxin666/dsh-client-ui-task-board/-/dsh-client-ui-task-board-0.4.16.tgz",
+      "version": "0.4.16",
+      "description": "DeepSeek Harness task board sidebar panel for tracking agent work items.",
+      "homepage": "https://www.npmjs.com/package/@linxin666/dsh-client-ui-task-board",
+      "display_name": "Task Board (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "aee4785ea00613baee05f3ff21a8a2ace50d31c7b856d8140328f69dfc066456"
+    },
+    {
       "name": "github-workflow",
       "source": "path:plugins/github-workflow",
       "version": "0.1.0",
@@ -70,19 +211,6 @@
       "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
       "display_name": "GitHub Workflow",
       "author": "Codewhale"
-    },
-    {
-      "name": "hello-extension",
-      "source": "path:plugins/samples/hello-extension",
-      "version": "0.2.0",
-      "description": "Try a greeting tool and /hello-greet with the experimental plugin host. A panel in the shared app shows the command to run.",
-      "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace/tree/main/plugins/samples/hello-extension",
-      "display_name": "Hello Extension (sample)",
-      "author": "Codewhale",
-      "platforms": [
-        "macos",
-        "linux"
-      ]
     },
     {
       "name": "linear-workflow",
@@ -125,51 +253,6 @@
       "author": "Codewhale"
     },
     {
-      "name": "skills-dev-process",
-      "source": "path:plugins/skills-dev-process",
-      "version": "0.1.0",
-      "description": "Software process workflows: plan, implement, debug, test, review, security-review, simplify, verify, hand off, and interview for missing requirements.",
-      "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
-      "display_name": "Dev Process Skills",
-      "author": "Codewhale"
-    },
-    {
-      "name": "skills-docs",
-      "source": "path:plugins/skills-docs",
-      "version": "0.1.0",
-      "description": "Workflows for Word, PDF, PowerPoint and Excel files, plus writing repository documentation. No account or connection needed.",
-      "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
-      "display_name": "Docs Skills",
-      "author": "Codewhale"
-    },
-    {
-      "name": "skills-google",
-      "source": "path:plugins/skills-google",
-      "version": "0.1.0",
-      "description": "Workflows for Gmail and Google Calendar through a connected tool or your own OAuth client. Does not connect an account by itself.",
-      "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
-      "display_name": "Google Skills",
-      "author": "Codewhale"
-    },
-    {
-      "name": "skills-personal",
-      "source": "path:plugins/skills-personal",
-      "version": "0.1.0",
-      "description": "Everyday workflows for bank balances, shopping, flights, local Photos, Spotify, speech, podcasts and image search. Each skill states its own setup.",
-      "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
-      "display_name": "Personal Skills",
-      "author": "Codewhale"
-    },
-    {
-      "name": "studio",
-      "source": "path:plugins/studio",
-      "version": "0.1.0",
-      "description": "Plan images and videos with MCP request previews and cost estimates. Paid generation and MCP file operations are disabled; a human can explicitly run the free placeholder CLI in a trusted workspace.",
-      "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace/tree/main/plugins/studio",
-      "display_name": "Studio",
-      "author": "Codewhale"
-    },
-    {
       "name": "vercel-workflow",
       "source": "path:plugins/vercel-workflow",
       "version": "0.1.0",
@@ -185,15 +268,6 @@
       "description": "Build a self-contained single-file or small React and Tailwind page locally, check that it is really self-contained, and preview it on loopback.",
       "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
       "display_name": "Web Artifacts Builder",
-      "author": "Codewhale"
-    },
-    {
-      "name": "whalesong",
-      "source": "path:plugins/whalesong",
-      "version": "0.2.0",
-      "description": "Review agent traces and failures, compare runs, and turn session timing into audio. Requires the local Whalesong platform.",
-      "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
-      "display_name": "Whalesong",
       "author": "Codewhale"
     },
     {

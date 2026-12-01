@@ -4,13 +4,19 @@
   "pages": {
     "pages/extensions.md": {
       "title": "Choose and ship an extension",
-      "page_sha256": "1f9b002fcf87f6495e5ddb088dacf990acd10905cae131b44603d0c8a2ceabd7",
+      "page_sha256": "cf048f842dfb7e90e6b644629148c7276fb559f28a5c2192f30b7a53f4e9acfd",
       "sources": [
         {
           "path": "marketplace.json",
           "root": "repo",
-          "sha256": "1dde62cfb5df7498033f6cc9ed7b208cc02a720f227d37f717ca43a9ddb0cbc0",
-          "bytes": 12949
+          "sha256": "f19ae666281b604290b2a12d92556deac8d6abd59495299e368085a86d6302d1",
+          "bytes": 17414
+        },
+        {
+          "path": "dsh/index.json",
+          "root": "repo",
+          "sha256": "32001db73e65daea9fd2cc7173acb19f207349da56b4a73fa281b3c10b45bd55",
+          "bytes": 12192
         },
         {
           "path": "CONTRIBUTING.md",
@@ -33,26 +39,26 @@
         {
           "path": "package.json",
           "root": "repo",
-          "sha256": "fd2c3ac0fe2ea64035ab0a22f61bf6e1c4d0c2bbd79cdaf255375d78ffc96a93",
-          "bytes": 1270
+          "sha256": "12f37dd215845a9e689dc77d796afb69c5df01fd1cce0857a2c5ed1dd81e4fed",
+          "bytes": 1157
         },
         {
           "path": "scripts/skills.mjs",
           "root": "repo",
-          "sha256": "ededc4a44acc66b769a4ffb5a0a23c3700415016e5faab5cf9c39d14b0845e7c",
-          "bytes": 10345
+          "sha256": "12e2e6cbdb1b120afa373bc36e16a262f0ce616fab9e92fdd4b2bd893b8dca7f",
+          "bytes": 10909
         },
         {
           "path": "skills/upstream.json",
           "root": "repo",
-          "sha256": "e4c661645bacc96639d3de3038424183e9dfae1c90c0991f8432943f62904c51",
-          "bytes": 5338
+          "sha256": "3e167fdb4fbc33d6d470e60a3d43fcd4950352035ff04e9b5aefa2c6d9505aae",
+          "bytes": 9380
         },
         {
           "path": "skills/README.md",
           "root": "repo",
-          "sha256": "7f7b330b513ad5588ef80eb23d8c8fc53bdae8e53442e169aadf96e878c4c9e0",
-          "bytes": 10925
+          "sha256": "2c3f8f2317a5c454ae282c76ea6f4590facd4d093d5b9f8e2da65f52e8444324",
+          "bytes": 12034
         },
         {
           "path": "plugins/chromewhale/README.md",
@@ -91,28 +97,16 @@
           "bytes": 1918
         },
         {
-          "path": "scripts/sync-skill-plugins.mjs",
-          "root": "repo",
-          "sha256": "5d51e251788e92502df7630fe590f25ff8df831840d506ad68acb61c2f19c166",
-          "bytes": 2970
-        },
-        {
           "path": "tests/catalog-wiring.test.mjs",
           "root": "repo",
-          "sha256": "d2c9b9e288d7499e7354a0ea5c6dd3d1f50b5fe25c2e50f81dc36b9f33417e71",
-          "bytes": 5810
+          "sha256": "0c662f149a6116240441346ef39885df92145e4997b94a8d8866af354bf45294",
+          "bytes": 6187
         },
         {
           "path": "plugins/office/README.md",
           "root": "repo",
           "sha256": "35444a60cd38b7cee027ca36f59b48416a97af6df790663c20cfe5330c421721",
           "bytes": 3830
-        },
-        {
-          "path": "plugins/studio/README.md",
-          "root": "repo",
-          "sha256": "6df5fcaccd59767d87e3e595746367692a707a24d119ab4961a80cadd6b1f087",
-          "bytes": 6217
         },
         {
           "path": ".github/workflows/bump-first-party.yml",
@@ -133,7 +127,7 @@
           "bytes": 492
         }
       ],
-      "sealed_at": "2026-11-30T04:11:44.748Z"
+      "sealed_at": "2026-12-01T00:23:29.784Z"
     },
     "pages/wiki-evidence.md": {
       "title": "How WhaleWiki earns a fresh badge",
@@ -168,13 +162,13 @@
     },
     "pages/integrations.md": {
       "title": "Connections and inbound requests",
-      "page_sha256": "f3a86d5e4411c1c2af38ae6bbab2e77cffb5df07c67c0cde6a0d0141c810e71d",
+      "page_sha256": "37584d88511b8c9a4f220609b8b80a937e56980bfadaa4b9aa2c0bba4857bce0",
       "sources": [
         {
           "path": "connections/catalog.json",
           "root": "repo",
-          "sha256": "d6bc75d83e034b7256b3e092ff81342c953bc9be8601273bc4e2fe71d38ae073",
-          "bytes": 15493
+          "sha256": "ad68bbc68becd0b0e93c9afea0009c2aa2cfe5e8d2775a4eed6c8cb18860a3b8",
+          "bytes": 10728
         },
         {
           "path": "scripts/connections.mjs",
@@ -185,8 +179,8 @@
         {
           "path": "docs/CONNECTIONS.md",
           "root": "repo",
-          "sha256": "3722ae1302e96766111f6de3730910a6c7eb699157de3c9ad59c8360edfb8a0e",
-          "bytes": 6484
+          "sha256": "16a7f67875a8dda272cdb74b8d88ec5f206cb136565c1e48a96966f8b2a6b76f",
+          "bytes": 4965
         },
         {
           "path": "integrations/upstream.json",
@@ -267,8 +261,8 @@
           "bytes": 14569
         }
       ],
-      "sealed_at": "2026-11-16T02:55:16.347Z"
+      "sealed_at": "2026-12-01T00:23:29.858Z"
     }
   },
-  "updated_at": "2026-11-30T04:11:44.750Z"
+  "updated_at": "2026-12-01T00:23:29.859Z"
 }

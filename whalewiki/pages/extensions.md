@@ -1,10 +1,14 @@
 # Choose and ship an extension
 
-This repository's catalog lists twenty-one installable bundles. The first six are
-Computer Use, Codewhale for Chrome, WhaleSong, WhaleWiki, Cloudflare docs and the
-bundled Codewhale skills. The October 2026 wave added thirteen more (see
-"What the October wave added"); Office and Studio are the two later additions. The catalog declares
-local or remote sources, stable IDs, human-readable names and versions. An entry offers installation; it does not grant
+This repository's catalog lists twenty-eight installable bundles: thirteen
+first-party Codewhale bundles (`chromewhale`, `cloudflare-workflow`,
+`codewhale-skills`, `computer-use`, `design-review`, `github-workflow`,
+`linear-workflow`, `loop`, `office`, `review-toolkit`, `vercel-workflow`,
+`web-artifacts-builder`, `whalewiki`) plus fifteen pinned Tier 1 DeepSeek
+Harness (DSH) packages (`dsh-*`). In addition, `dsh/index.json` publishes the
+broader 25-entry DSH Market Index v1 catalog of lifecycle-admitted non-GPL
+packages. The catalog declares local or remote sources, stable IDs,
+human-readable names and versions. An entry offers installation; it does not grant
 capabilities or establish a service login.
 
 Computer Use (`computer-use`) is an independently released plugin. Its catalog
@@ -83,36 +87,28 @@ A URL alone does not earn an installable plugin. See
 boundaries. An adapter must reuse Codewhale's runtime, approvals and model
 selection; adding another model loop or credential store splits that ownership.
 
-## What the October wave added
+## What the October wave and catalog centralization added
 
 Review toolkit (six read-only reviewer profiles and `/review-pr`), Loop
 (`/loop` with a hard cap and `/cancel-loop`; macOS and Linux, needs the control
-socket), GitHub workflow and Linear workflow (skills over each service's remote
-MCP with a token you supply), Cloudflare and Vercel workflow (skills plus an
-offline preflight script; deploys wait for approval), Web artifacts builder,
-Design review, four domain skill plugins (`skills-docs`, `skills-google`,
-`skills-personal`, `skills-dev-process`) and one native TypeScript sample,
-`hello-extension`. The GitHub, Linear and Vercel plugins carry a `-workflow`
-suffix because their bare names are connection-recipe ids, and a test keeps
-recipe ids out of the catalog. Hello Extension 0.2.0 also exports a web client
-that shows its greeting command in the shared app’s plugin detail panel.
+socket), GitHub workflow, Linear workflow, Cloudflare workflow (`cloudflare-workflow`),
+and Vercel workflow (skills plus offline preflight scripts; deploys wait for approval),
+Web artifacts builder, Design review, and Office (`office`, local `.pptx`, `.xlsx`,
+`.docx` and CSV workflows through a Node helper). The `cloudflare-workflow`,
+`github-workflow`, `linear-workflow` and `vercel-workflow` plugins carry a `-workflow`
+suffix because their bare names are connection-recipe ids (`cloudflare`, `github`,
+`linear`, `vercel`), and a test keeps recipe ids out of the catalog.
 
-Office (`office`) adds local file workflows for decks, workbooks, documents and
-data analysis through a Node helper. Rendering and recalculation need the external
-programs listed in its guide. Studio (`studio`) is a preview for creative planning
-and request estimates: paid generation and MCP file operations remain disabled.
-A human can run its placeholder CLI in a trusted workspace; catalog presence
-does not enable provider calls. See each plugin's README for its current limits.
-
-The domain skill plugins are byte copies of files in `skills/`. Their
-`provenance.json` pins the same Core commit, and `npm run sync:skills` refreshes
-them through `scripts/sync-skill-plugins.mjs`; `npm run check:skill-plugins`
-fails on drift. Each plugin's own tests run from `npm test` by discovery
-(`scripts/test-plugins.mjs`), so a new plugin cannot ship tests that are never
-run. `tests/catalog-wiring.test.mjs` checks that qualified skill references name
-the plugin that really ships the skill. Two samples, `claude-sample` and
-`dsh-sample`, stay out of the catalog because the packaging tooling does not yet
-recognise their formats.
+The redundant split `skills-*` domain packs, `studio`, `whalesong`, and the
+`cloudflare-docs` wrapper plugin have been retired from the catalog (`cloudflare-docs`
+is now a `featured` zero-credential entry in `connections/catalog.json`). Fifteen
+vetted Tier 1 DeepSeek Harness packages are pinned directly in `marketplace.json` by
+registry tarball URL and SHA-256 digest, and `dsh/index.json` exports all 25
+lifecycle-admitted non-GPL DSH packages in native DSH Market Index v1 format.
+Sample fixtures (`hello-extension`, `claude-sample`, `dsh-sample`) remain under
+`plugins/samples/` only and stay out of the public catalog. Each plugin's own tests
+run from `npm test` by discovery (`scripts/test-plugins.mjs`), and `tests/catalog-wiring.test.mjs`
+checks catalog wiring, README links, and `dsh/index.json`.
 
 ## Package before review
 
@@ -127,7 +123,7 @@ packager excludes local artifacts; installation remains a host operation.
 
 ## Find a skill by the job you need done
 
-The [skill directory](../../skills/README.md) groups 47 generation-18 Core skills into
+The [skill directory](../../skills/README.md) groups 48 generation-23 Core skills into
 software work, research/documents, everyday tasks and agent extension. Run
 `npm run skills -- email` or `npm run skills -- audio` for a filtered list.
 Each skill installs as `codewhale-skills:<name>`; accounts, tools and permissions
@@ -164,13 +160,14 @@ handoff and inspect the current validation receipt before publication.
 ## Source basis
 
 - `marketplace.json`: installable names, versions and local or remote sources.
-- `plugins/office/README.md`, `plugins/studio/README.md`: later additions and their execution limits.
+- `dsh/index.json`: DSH Market Index v1 listing for lifecycle-admitted non-GPL DSH packages.
+- `plugins/office/README.md`: local document, spreadsheet and slide workflows.
 - `CONTRIBUTING.md`: admission and ownership rules.
 - `scripts/package-plugin.mjs`, `packagePlugin`: source inventory and package guards.
 - `scripts/check-marketplace.mjs`: catalog, manifest, keyword and MCP contract checks.
 - `.github/workflows/bump-first-party.yml`: manual pull-request workflow for Computer Use catalog updates.
 - `package.json`: executable repository gates.
-- `scripts/test-plugins.mjs`, `scripts/sync-skill-plugins.mjs`, `tests/catalog-wiring.test.mjs`: plugin test discovery, domain-skill refresh and catalog wiring checks.
+- `scripts/test-plugins.mjs`, `tests/catalog-wiring.test.mjs`: plugin test discovery and catalog wiring checks.
 - `scripts/skills.mjs`, `skills/upstream.json`, `skills/README.md`: active catalog,
   provenance, resource checks and user-facing workflow directory.
 - `plugins/chromewhale/README.md`: the `page_*` surface, the bridge, and the

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const script = fileURLToPath(new URL('../scripts/connections.mjs', import.meta.url));
-const syntheticKey = 'synthetic-baizhi-key-not-a-real-credential';
+const syntheticKey = 'synthetic-github-token-not-a-real-credential';
 
 function run(t, args, extraEnv = {}) {
   const temp = mkdtempSync(path.join(os.tmpdir(), 'codewhale-connections-'));
@@ -19,13 +19,13 @@ function run(t, args, extraEnv = {}) {
   });
 }
 
-test('Baizhi setup emits the documented remote endpoint and host-owned bearer source', t => {
-  const output = run(t, ['show', 'baizhi'], { BAIZHI_API_KEY: syntheticKey });
+test('GitHub setup emits the documented remote endpoint and host-owned bearer source', t => {
+  const output = run(t, ['show', 'github'], { GITHUB_PERSONAL_ACCESS_TOKEN: syntheticKey });
   const json = output.slice(output.indexOf('{'), output.lastIndexOf('}') + 1);
   const config = JSON.parse(json);
-  assert.equal(config.servers.baizhi.url, 'https://agent-toolkit.app.baizhi.cloud/mcp');
-  assert.equal(config.servers.baizhi.bearer_token_env_var, 'BAIZHI_API_KEY');
-  assert.equal(config.servers.baizhi.headers, undefined);
+  assert.equal(config.servers.github.url, 'https://api.githubcopilot.com/mcp/readonly');
+  assert.equal(config.servers.github.bearer_token_env_var, 'GITHUB_PERSONAL_ACCESS_TOKEN');
+  assert.equal(config.servers.github.headers, undefined);
   assert.ok(!output.includes(syntheticKey));
   assert.ok(!output.includes('mcp login'));
   assert.ok(output.includes('codewhale doctor'));
@@ -34,10 +34,10 @@ test('Baizhi setup emits the documented remote endpoint and host-owned bearer so
 
 for (const [label, extraEnv, expected] of [
   ['missing', {}, 'missing'],
-  ['present', { BAIZHI_API_KEY: syntheticKey }, 'present (not validated)'],
+  ['present', { GITHUB_PERSONAL_ACCESS_TOKEN: syntheticKey }, 'present (not validated)'],
 ]) {
-  test(`Baizhi doctor reports ${label} credentials without claiming service acceptance`, t => {
-    const output = run(t, ['doctor', 'baizhi'], extraEnv);
+  test(`GitHub doctor reports ${label} credentials without claiming service acceptance`, t => {
+    const output = run(t, ['doctor', 'github'], extraEnv);
     const status = JSON.parse(output);
     assert.equal(status.credential, expected);
     assert.equal(status.authenticated, false);
@@ -48,6 +48,24 @@ for (const [label, extraEnv, expected] of [
 }
 
 const catalog = JSON.parse(readFileSync(new URL('../connections/catalog.json', import.meta.url), 'utf8'));
+
+test('trusted MCP catalog has unique ids, concise summaries, and expected featured core entries', () => {
+  const ids = catalog.connections.map(c => c.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const c of catalog.connections) {
+    assert.equal(new URL(c.url).protocol, 'https:');
+    assert.ok(typeof c.summary === 'string' && c.summary.trim().length > 0, `${c.id}: summary`);
+    assert.equal(c.status, 'documented', `${c.id}: status`);
+  }
+  const byId = Object.fromEntries(catalog.connections.map(c => [c.id, c]));
+  for (const required of ['stripe', 'linear', 'cloudflare', 'cloudflare-docs', 'github']) {
+    assert.ok(byId[required], `missing trusted MCP ${required}`);
+  }
+  assert.equal(byId.stripe.featured, true);
+  assert.ok(Array.isArray(byId.stripe.enabledTools) && byId.stripe.enabledTools.includes('stripe_api_read'));
+  assert.equal(byId.github.featured, false);
+});
+
 for (const connection of catalog.connections.filter(c => c.auth === 'bearer' && c.status === 'documented')) {
   test(`${connection.id} uses the native host bearer field, without a nested extension or secret`, t => {
     const output = run(t, ['show', connection.id], { [connection.env]: syntheticKey });
@@ -59,7 +77,7 @@ for (const connection of catalog.connections.filter(c => c.auth === 'bearer' && 
 
 test('OAuth setup uses the released CLI command shape and the existing doctor command', t => {
   const output = run(t, ['show', 'linear']);
-  assert.ok(output.includes('codewhale mcp add linear --url https://mcp.linear.app/mcp/readonly'));
+  assert.ok(output.includes('codewhale mcp add linear --url https://mcp.linear.app/mcp'));
   assert.ok(output.includes('codewhale doctor'));
   assert.ok(!output.includes('codewhale mcp doctor'));
 });

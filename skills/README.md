@@ -1,6 +1,6 @@
 # Codewhale skills
 
-47 active skills from Core generation 18. Each installs as
+48 active skills from Core generation 23. Each installs as
 `codewhale-skills:<name>`. Skills provide instructions; they do not connect
 accounts, install dependencies, grant permissions, or prove live service access.
 
@@ -55,9 +55,6 @@ search this directory, or `npm run skills -- --json` for the full inventory.
 | [pdf](pdf/SKILL.md) | Read, extract, split, merge, rotate, watermark, fill, OCR, or create PDF files with verification of page counts and text extraction. |
 | [pptx](pptx/SKILL.md) | Create/edit/inspect/verify slide decks and PPTX presentations. |
 | [xlsx](xlsx/SKILL.md) | Create/edit/analyze/verify spreadsheet workbooks including XLSX/CSV/TSV. |
-| [documents](documents/SKILL.md) | Compatibility alias for the docx skill. Prefer loading docx. |
-| [presentations](presentations/SKILL.md) | Compatibility alias for the pptx skill. Prefer loading pptx. |
-| [spreadsheets](spreadsheets/SKILL.md) | Compatibility alias for the xlsx skill. Prefer loading xlsx. |
 | [image-search](image-search/SKILL.md) | Find images on the web and save them locally. Use when: find an image, image search, stock photo, picture of, download an image, or need a visual. |
 
 ## Everyday tasks
@@ -73,7 +70,7 @@ search this directory, or `npm run skills -- --json` for the full inventory.
 | [spotify](spotify/SKILL.md) | Control Spotify playback and search the library and playlists. Use when: spotify, music, playlist, play, pause, or what's playing. |
 | [tts](tts/SKILL.md) | Speak or render text to speech locally. Use when: read aloud, speak, voice output, tts, text to speech, or an audio version of text. |
 | [podcast](podcast/SKILL.md) | Turn research into a spoken podcast — script, synthesize, stitch. Use when: podcast, generate a podcast, audio briefing, narrate, or turn this into audio. |
-| [goals](goals/SKILL.md) | Set, review, and update the user's goals. Use when: goals, resolutions, track progress, what am I working toward, or holding me accountable. |
+| [personal-goals](personal-goals/SKILL.md) | The user's personal goals and resolutions in goals.md: set, review, track progress. Not the session goal (create_goal). |
 | [forget](forget/SKILL.md) | Help the user remove a stored fact using Codewhale's Context Lens when they ask to forget or delete a memory. |
 
 ## Extend your agent
@@ -83,15 +80,19 @@ search this directory, or `npm run skills -- --json` for the full inventory.
 | [help](help/SKILL.md) (explicit only) | Route a "how do I use Codewhale" question to the installed help, config, and doctor surfaces instead of reciting a manual from memory. Explicit-only. |
 | [skill-creator](skill-creator/SKILL.md) | Create or improve codewhale skills. Use when the user wants a new skill, wants to update an existing skill, or needs guidance on when a skill should be a skill versus MCP, hooks, tools, or a plugin scaffold. |
 | [skill-installer](skill-installer/SKILL.md) | Install, update, trust, or inspect Codewhale skills from GitHub or local skill folders. Use when the user asks for available skills or wants a community skill installed. |
-| [plugin-creator](plugin-creator/SKILL.md) | Scaffold a local Codewhale plugin bundle with a versioned manifest, namespaced Skills, and an explicit trust review. |
+| [plugin-creator](plugin-creator/SKILL.md) | Scaffold a local Codewhale plugin bundle with a versioned manifest, namespaced Skills, and a trust review that goes through the session's approval. |
 | [mcp-builder](mcp-builder/SKILL.md) | Design, build, configure, or debug Model Context Protocol servers for codewhale, including stdio and HTTP/SSE transports. |
 | [mcp-discovery](mcp-discovery/SKILL.md) | Find and start a zero-environment local MCP server when the session lacks a capability that no available tool, project script, or ordinary local code can cover. |
 | [delegate](delegate/SKILL.md) | Strategic delegation for multi-step coding, research, or verification work. Use when a task can be split into parent reasoning plus focused sub-agent execution through the agent tool. |
 | [fleet-manager](fleet-manager/SKILL.md) | Use when managing, triaging, restarting, escalating, or summarizing Codewhale fleet runs and workers. |
+| [agent-experience](agent-experience/SKILL.md) | Use when writing or changing a model-facing tool definition (name, description, parameter schema, or its system-prompt section), and when designing skills, context loading, or multi-step workflows, to make information discoverable and use context efficiently. |
+| [cordis-composition-reference](cordis-composition-reference/SKILL.md) | Use when writing or reading a Cordis bundle patch or agent preset for this harness and you need the Loader YAML dialect (insert, override by id, group, disabled, isolate, !!js) or the list of installable Harness plugin packages and what each provides. |
+| [cordis-plugin-development](cordis-plugin-development/SKILL.md) | Use when designing, reviewing, adding, enabling, disabling, installing, configuring, or debugging a plugin, bundle, feature, page, panel, tool, or MCP connection in the current Harness profile, including a shipped plugin that is disabled by default, and for any visual object, decoration, or widget request that names no other destination, which means an installed UI plugin rendered in the Harness Web UI. |
+| [editing-cordis-compositions](editing-cordis-compositions/SKILL.md) | Use when creating, changing, or validating an agent preset or other Cordis composition for this harness, including deciding host versus preset placement and checking that an authored preset mounts. |
 
 ## Source and maintenance
 
-Generated from [Core](https://github.com/codewhale-hq/Codewhale/tree/506cdf363baaebdefd690c8efe6818f7dea3ba19/crates/tui/assets/skills) by `scripts/skills.mjs`. `upstream.json` pins the exact revision and hashes
+Generated from [Core](https://github.com/codewhale-hq/Codewhale/tree/d74f740a44af1673d9e21e4816bab42ff5c66a21/crates/skills/assets/skills) by `scripts/skills.mjs`. `upstream.json` pins the exact revision and hashes
 of every mirrored file. `npm run check` validates the inventory and this directory;
 `npm run check -- --core ../codewhale` also compares the active Core catalog.
 

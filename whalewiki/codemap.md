@@ -1,22 +1,24 @@
 # Codemap
 
-_354 files. Regenerate with `whalewiki map` — deterministic, no model._
+_352 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 ## Languages
 
-- `.md` — 151
-- `.mjs` — 92
-- `.json` — 49
-- `(none)` — 23
-- `.js` — 10
+- `.md` — 128
+- `.mjs` — 99
+- `.json` — 58
+- `(none)` — 18
+- `.js` — 13
+- `.png` — 8
 - `.toml` — 8
-- `.png` — 7
+- `.yml` — 5
 - `.html` — 5
-- `.yml` — 2
 - `.css` — 2
 - `.jsx` — 2
+- `.svg` — 2
 - `.jpg` — 1
 - `.sh` — 1
+- `.csv` — 1
 - `.mts` — 1
 
 ## Modules
@@ -35,8 +37,9 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `CODEOWNERS`
 
-### `.github/workflows/` (1 files)
+### `.github/workflows/` (2 files)
 
+- `bump-first-party.yml`
 - `check.yml`
 
 ### `assets/` (1 files)
@@ -61,6 +64,10 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 - `weixin-bridge-qr-login.png`
 - `weixin-bridge-status-verify.jpg`
 
+### `dsh/` (1 files)
+
+- `index.json`
+
 ### `integrations/` (3 files)
 
 - `LICENSE`
@@ -73,13 +80,24 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 ### `integrations/bridge-core/src/` (1 files)
 
-- `lib.mjs` — `writeFileDurable`, `ThreadStore`, `ApprovalOwnershipError`, `decideApproval`, `settleStoredApproval`, `envFirst`, `parseList`, `parseBool`, `parseEnvText`, `cleanEnvValue`, `isPlaceholderValue`, `parseTextContent`
+- `lib.mjs` — `THREAD_NOT_OWNED_MESSAGE`, `writeFileDurable`, `ThreadStore`, `ApprovalOwnershipError`, `ThreadOwnershipError`, `settleLegacyOwners`, `createdByBridge`, `listOwnedThreads`, `decideApproval`, `settleStoredApproval`, `envFirst`, `parseList`
 
-### `integrations/bridge-core/test/` (3 files)
+### `integrations/bridge-core/test/` (4 files)
 
 - `approvals.test.mjs`
+- `chat-thread-ownership.test.mjs`
 - `lib.test.mjs`
 - `recovery-policy.test.mjs`
+
+### `integrations/bridge-core/test/support/` (2 files)
+
+- `register.mjs` — `resolve`
+- `stub-server.mjs` — `startStub`
+
+### `integrations/bridge-core/test/support/sdk-stubs/` (2 files)
+
+- `lark.mjs` — `LoggerLevel`, `Domain`, `Client`, `EventDispatcher`, `WSClient`
+- `wecom.mjs` — `generateReqId`, `WSClient`
 
 ### `integrations/feishu-bridge/` (3 files)
 
@@ -146,7 +164,7 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 ### `integrations/wecom-bridge/src/` (2 files)
 
 - `index.mjs`
-- `lib.mjs` — `requiredEnv`, `parseTextContent`, `incomingIdentity`, `isAllowed`, `pairingRefusalText`, `stripGroupPrefix`, `isApprovalResponse`, `isDenyResponse`, `commandAction`, `helpText`, `ThreadStore`, `validateBridgeConfig`
+- `lib.mjs` — `requiredEnv`, `parseTextContent`, `incomingIdentity`, `isAllowed`, `pairingRefusalText`, `stripGroupPrefix`, `sanitizeFilename`, `formatPublicError`, `createStreamReply`, `isApprovalResponse`, `isDenyResponse`, `commandAction`
 
 ### `integrations/wecom-bridge/test/` (1 files)
 
@@ -164,7 +182,7 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 ### `integrations/weixin-bridge/src/` (3 files)
 
 - `index.mjs`
-- `lib.mjs` — `processUpdateBatch`, `randomUin`, `MessageItemType`, `extractText`, `helpText`, `ILinkLoginBase`, `apiPost`, `apiGet`, `getLoginQR`, `waitForLogin`, `getUpdates`, `sendMessage`
+- `lib.mjs` — `processUpdateBatch`, `randomUin`, `MessageItemType`, `extractText`, `helpText`, `parseWeixinCommand`, `isContinueReply`, `mintCode`, `parseApprovalReply`, `approvalText`, `isSessionExpired`, `ILinkLoginBase`
 - `qr.mjs` — `encodeQr`, `renderQrToText`
 
 ### `integrations/weixin-bridge/test/` (3 files)
@@ -253,52 +271,41 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 - `sse.test.mjs`
 - `store.test.mjs`
 
-### `plugins/cloudflare/` (3 files)
+### `plugins/cloudflare-workflow/` (3 files)
 
 - `LICENSE`
 - `README.md`
 - `plugin.json`
 
-### `plugins/cloudflare-docs/` (4 files)
-
-- `LICENSE`
-- `README.md`
-- `mcp.json`
-- `plugin.json`
-
-### `plugins/cloudflare-docs/skills/cloudflare-docs/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/cloudflare/commands/` (1 files)
+### `plugins/cloudflare-workflow/commands/` (1 files)
 
 - `cloudflare-preflight.md`
 
-### `plugins/cloudflare/scripts/` (1 files)
+### `plugins/cloudflare-workflow/scripts/` (1 files)
 
 - `preflight.mjs` — `stripJsonc`, `parseJsonc`, `parseToml`, `findConfigs`, `loadConfig`, `isIgnored`, `checkConfig`, `runPreflight`
 
-### `plugins/cloudflare/skills/cloudflare-deploy/` (1 files)
+### `plugins/cloudflare-workflow/skills/cloudflare-deploy/` (1 files)
 
 - `SKILL.md`
 
-### `plugins/cloudflare/skills/cloudflare-durable-objects/` (1 files)
+### `plugins/cloudflare-workflow/skills/cloudflare-durable-objects/` (1 files)
 
 - `SKILL.md`
 
-### `plugins/cloudflare/skills/cloudflare-pages-to-workers/` (1 files)
+### `plugins/cloudflare-workflow/skills/cloudflare-pages-to-workers/` (1 files)
 
 - `SKILL.md`
 
-### `plugins/cloudflare/skills/cloudflare-storage/` (1 files)
+### `plugins/cloudflare-workflow/skills/cloudflare-storage/` (1 files)
 
 - `SKILL.md`
 
-### `plugins/cloudflare/skills/cloudflare-workers/` (1 files)
+### `plugins/cloudflare-workflow/skills/cloudflare-workers/` (1 files)
 
 - `SKILL.md`
 
-### `plugins/cloudflare/tests/` (2 files)
+### `plugins/cloudflare-workflow/tests/` (2 files)
 
 - `bundle.test.mjs`
 - `preflight.test.mjs`
@@ -413,6 +420,46 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 - `e2e.test.mjs`
 - `loop.test.mjs`
 
+### `plugins/office/` (3 files)
+
+- `LICENSE`
+- `README.md`
+- `plugin.json`
+
+### `plugins/office/examples/` (5 files)
+
+- `deck.json`
+- `report.md`
+- `revenue-by-region.png`
+- `sales.csv`
+- `workbook.json`
+
+### `plugins/office/scripts/` (7 files)
+
+- `analyze.mjs` — `profile`, `profileMarkdown`, `pivot`, `chartSvg`
+- `csv.mjs` — `parseCsv`, `toNumber`, `toCsv`
+- `docx.mjs` — `parseMarkdown`, `inline`, `buildDocx`
+- `office.mjs`
+- `pptx.mjs` — `estimateLines`, `buildPptx`
+- `xlsx.mjs` — `colName`, `inferFormat`, `coerce`, `buildXlsx`
+- `zip.mjs` — `zip`, `esc`, `XML`, `imageInfo`, `unzip`
+
+### `plugins/office/skills/data-analysis/` (1 files)
+
+- `SKILL.md`
+
+### `plugins/office/skills/docs/` (1 files)
+
+- `SKILL.md`
+
+### `plugins/office/skills/sheets/` (1 files)
+
+- `SKILL.md`
+
+### `plugins/office/skills/slides/` (1 files)
+
+- `SKILL.md`
+
 ### `plugins/review-toolkit/` (3 files)
 
 - `LICENSE`
@@ -472,160 +519,18 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `SKILL.md`
 
-### `plugins/samples/hello-extension/` (4 files)
+### `plugins/samples/hello-extension/` (6 files)
 
 - `LICENSE`
 - `README.md`
+- `client.js`
 - `hello.mts`
+- `package.json`
 - `plugin.json`
 
 ### `plugins/samples/tests/` (1 files)
 
 - `samples.test.mjs`
-
-### `plugins/skills-dev-process/` (4 files)
-
-- `LICENSE`
-- `README.md`
-- `plugin.json`
-- `provenance.json`
-
-### `plugins/skills-dev-process/skills/debug/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-dev-process/skills/handoff/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-dev-process/skills/implement/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-dev-process/skills/interview/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-dev-process/skills/plan/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-dev-process/skills/review/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-dev-process/skills/security-review/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-dev-process/skills/simplify/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-dev-process/skills/test/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-dev-process/skills/verify/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-dev-process/tests/` (1 files)
-
-- `provenance.test.mjs`
-
-### `plugins/skills-docs/` (4 files)
-
-- `LICENSE`
-- `README.md`
-- `plugin.json`
-- `provenance.json`
-
-### `plugins/skills-docs/skills/document/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-docs/skills/docx/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-docs/skills/pdf/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-docs/skills/pptx/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-docs/skills/xlsx/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-docs/tests/` (1 files)
-
-- `provenance.test.mjs`
-
-### `plugins/skills-google/` (4 files)
-
-- `LICENSE`
-- `README.md`
-- `plugin.json`
-- `provenance.json`
-
-### `plugins/skills-google/skills/gmail/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-google/skills/google-calendar/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-google/tests/` (1 files)
-
-- `provenance.test.mjs`
-
-### `plugins/skills-personal/` (4 files)
-
-- `LICENSE`
-- `README.md`
-- `plugin.json`
-- `provenance.json`
-
-### `plugins/skills-personal/skills/flights/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-personal/skills/image-search/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-personal/skills/money/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-personal/skills/photos/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-personal/skills/podcast/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-personal/skills/shopping/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-personal/skills/spotify/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-personal/skills/tts/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/skills-personal/tests/` (1 files)
-
-- `provenance.test.mjs`
 
 ### `plugins/vercel-workflow/` (3 files)
 
@@ -700,37 +605,6 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `wab.test.mjs`
 
-### `plugins/whalesong/` (4 files)
-
-- `LICENSE`
-- `README.md`
-- `mcp.json`
-- `plugin.json`
-
-### `plugins/whalesong/mcp/` (1 files)
-
-- `server.mjs`
-
-### `plugins/whalesong/skills/whalesong-analyze/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/whalesong/skills/whalesong-annotate/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/whalesong/skills/whalesong-listen/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/whalesong/skills/whalesong-rhythm/` (1 files)
-
-- `SKILL.md`
-
-### `plugins/whalesong/skills/whalesong-triage/` (1 files)
-
-- `SKILL.md`
-
 ### `plugins/whalewiki/` (5 files)
 
 - `LICENSE`
@@ -771,12 +645,12 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 ### `scripts/` (8 files)
 
+- `bump-computer-use.mjs`
 - `check-marketplace.mjs`
 - `connections.mjs`
 - `integrations.mjs`
 - `package-plugin.mjs` — `ROOT`, `packagePlugin`
 - `skills.mjs`
-- `sync-skill-plugins.mjs`
 - `test-integrations.mjs`
 - `test-plugins.mjs`
 
@@ -787,6 +661,10 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 - `plugin.json`
 - `upstream.json`
 
+### `skills/agent-experience/` (1 files)
+
+- `SKILL.md`
+
 ### `skills/batch/` (1 files)
 
 - `SKILL.md`
@@ -794,6 +672,61 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 ### `skills/best-of-n/` (1 files)
 
 - `SKILL.md`
+
+### `skills/cordis-composition-reference/` (1 files)
+
+- `SKILL.md`
+
+### `skills/cordis-composition-reference/references/` (1 files)
+
+- `packages.md`
+
+### `skills/cordis-plugin-development/` (1 files)
+
+- `SKILL.md`
+
+### `skills/cordis-plugin-development/references/` (6 files)
+
+- `host-plugin.md`
+- `mcp-bundle.md`
+- `practices.md`
+- `ui-plugin.md`
+- `user-actions.md`
+- `verification.md`
+
+### `skills/cordis-plugin-development/templates/decoration/` (5 files)
+
+- `client.js`
+- `cordis.patch.yml`
+- `icon.svg`
+- `index.js` — `apply`
+- `package.json`
+
+### `skills/cordis-plugin-development/templates/decoration/locale/` (7 files)
+
+- `de.json`
+- `en.json`
+- `es.json`
+- `fr.json`
+- `ja.json`
+- `pt.json`
+- `ru.json`
+
+### `skills/cordis-plugin-development/templates/mcp/` (3 files)
+
+- `cordis.patch.yml`
+- `icon.svg`
+- `package.json`
+
+### `skills/cordis-plugin-development/templates/mcp/locale/` (7 files)
+
+- `de.json`
+- `en.json`
+- `es.json`
+- `fr.json`
+- `ja.json`
+- `pt.json`
+- `ru.json`
 
 ### `skills/dataviz/` (1 files)
 
@@ -815,11 +748,11 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `SKILL.md`
 
-### `skills/documents/` (1 files)
+### `skills/docx/` (1 files)
 
 - `SKILL.md`
 
-### `skills/docx/` (1 files)
+### `skills/editing-cordis-compositions/` (1 files)
 
 - `SKILL.md`
 
@@ -844,10 +777,6 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 - `SKILL.md`
 
 ### `skills/gmail/` (1 files)
-
-- `SKILL.md`
-
-### `skills/goals/` (1 files)
 
 - `SKILL.md`
 
@@ -891,6 +820,10 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `SKILL.md`
 
+### `skills/personal-goals/` (1 files)
+
+- `SKILL.md`
+
 ### `skills/photos/` (1 files)
 
 - `SKILL.md`
@@ -908,10 +841,6 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 - `SKILL.md`
 
 ### `skills/pptx/` (1 files)
-
-- `SKILL.md`
-
-### `skills/presentations/` (1 files)
 
 - `SKILL.md`
 
@@ -951,10 +880,6 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `SKILL.md`
 
-### `skills/spreadsheets/` (1 files)
-
-- `SKILL.md`
-
 ### `skills/test/` (1 files)
 
 - `SKILL.md`
@@ -989,7 +914,8 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 ## Internal edges
 
-- `integrations/bridge-core/test/approvals.test.mjs` → `../src/lib.mjs`, `../../wecom-bridge/src/lib.mjs`
+- `integrations/bridge-core/test/approvals.test.mjs` → `../src/lib.mjs`, `../../telegram-bridge/src/lib.mjs`, `../../wecom-bridge/src/lib.mjs`
+- `integrations/bridge-core/test/chat-thread-ownership.test.mjs` → `../src/lib.mjs`, `./support/stub-server.mjs`
 - `integrations/bridge-core/test/lib.test.mjs` → `../src/lib.mjs`
 - `integrations/bridge-core/test/recovery-policy.test.mjs` → `../src/lib.mjs`
 - `integrations/feishu-bridge/scripts/validate-config.mjs` → `../src/lib.mjs`
@@ -1032,9 +958,14 @@ _354 files. Regenerate with `whalewiki map` — deterministic, no model._
 - `plugins/chromewhale/tests/server.test.mjs` → `../src/tools.mjs`
 - `plugins/chromewhale/tests/sse.test.mjs` → `../extension/src/sse.js`
 - `plugins/chromewhale/tests/store.test.mjs` → `../scripts/build-store.mjs`
-- `plugins/cloudflare/tests/preflight.test.mjs` → `../scripts/preflight.mjs`
+- `plugins/cloudflare-workflow/tests/preflight.test.mjs` → `../scripts/preflight.mjs`
 - `plugins/design-review/tests/design-review.test.mjs` → `../scripts/design-review.mjs`
 - `plugins/loop/tests/loop.test.mjs` → `../scripts/loop.mjs`
+- `plugins/office/scripts/analyze.mjs` → `./csv.mjs`, `./zip.mjs`
+- `plugins/office/scripts/docx.mjs` → `./zip.mjs`
+- `plugins/office/scripts/office.mjs` → `./pptx.mjs`, `./xlsx.mjs`, `./docx.mjs`, `./zip.mjs`, `./csv.mjs`, `./analyze.mjs`
+- `plugins/office/scripts/pptx.mjs` → `./zip.mjs`
+- `plugins/office/scripts/xlsx.mjs` → `./zip.mjs`
 - `plugins/vercel-workflow/tests/preflight.test.mjs` → `../scripts/preflight.mjs`
 - `plugins/web-artifacts-builder/templates/react/src/main.jsx` → `./App.jsx`
 - `plugins/web-artifacts-builder/tests/wab.test.mjs` → `../scripts/wab.mjs`, `./theme.css`

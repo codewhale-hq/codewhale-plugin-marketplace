@@ -1,0 +1,357 @@
+{
+  "format": 1,
+  "title": "Codewhale DeepSeek Harness Index",
+  "description": "Lifecycle-admitted DeepSeek Harness (DSH) packages targeting DSH 0.2.2-rc.1, curated without GPL-2.0 or broken upstream artifacts.",
+  "plugins": [
+    {
+      "name": "@michengai/dsh-code-review",
+      "title": "Code Review",
+      "description": "DeepSeek Harness code review tool and slash command for inspecting local changes.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-code-review",
+      "versions": [
+        {
+          "version": "1.0.9",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@michengai/dsh-btw",
+      "title": "BTW Side Questions",
+      "description": "DeepSeek Harness /btw command for fast inline side-questions without disrupting the active thread.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-btw",
+      "versions": [
+        {
+          "version": "1.3.7",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@linxin666/dsh-liangshen",
+      "title": "Liangshen Prompt Presets",
+      "description": "DeepSeek Harness prompt and preset switcher with input controls.",
+      "homepage": "https://www.npmjs.com/package/@linxin666/dsh-liangshen",
+      "versions": [
+        {
+          "version": "0.4.16",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@michengai/dsh-agency-agents",
+      "title": "Agency Agents",
+      "description": "DeepSeek Harness specialist agent personas and skills bundle with sidebar panel and input dock controls.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-agency-agents",
+      "versions": [
+        {
+          "version": "1.2.27",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@liustack/modsearch",
+      "title": "ModSearch",
+      "description": "DeepSeek Harness search tool for fast workspace and web information lookup.",
+      "homepage": "https://www.npmjs.com/package/@liustack/modsearch",
+      "versions": [
+        {
+          "version": "5.10.12",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@liustack/modlens",
+      "title": "ModLens Vision",
+      "description": "DeepSeek Harness vision inspection tool for analyzing screenshots and image artifacts.",
+      "homepage": "https://www.npmjs.com/package/@liustack/modlens",
+      "versions": [
+        {
+          "version": "3.27.3",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@anionex/dsh-vision-toolkit",
+      "title": "Vision Toolkit",
+      "description": "DeepSeek Harness image analysis tools using external vision provider credentials.",
+      "homepage": "https://www.npmjs.com/package/@anionex/dsh-vision-toolkit",
+      "versions": [
+        {
+          "version": "0.1.49",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "dsh-image-gen",
+      "title": "Image Gen",
+      "description": "DeepSeek Harness image generation tool and preview panel using configured provider credentials.",
+      "homepage": "https://www.npmjs.com/package/dsh-image-gen",
+      "versions": [
+        {
+          "version": "0.11.1",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@dfy-plugins/dsh-image-generation",
+      "title": "DFY Image Generation",
+      "description": "DeepSeek Harness headless image generation tool writing output files with configured provider credentials.",
+      "homepage": "https://www.npmjs.com/package/@dfy-plugins/dsh-image-generation",
+      "versions": [
+        {
+          "version": "0.1.4",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@michengai/dsh-skills-manager",
+      "title": "Skills Manager",
+      "description": "DeepSeek Harness skills manager plugin with sidebar catalog and settings controls.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-skills-manager",
+      "versions": [
+        {
+          "version": "1.4.0",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@nanmicoder/dsh-agent-teams",
+      "title": "Agent Teams",
+      "description": "DeepSeek Harness multi-agent teams plugin with live collaboration panels and header controls.",
+      "homepage": "https://www.npmjs.com/package/@nanmicoder/dsh-agent-teams",
+      "versions": [
+        {
+          "version": "0.1.29",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@michengai/dsh-automation",
+      "title": "Automation",
+      "description": "DeepSeek Harness scheduled and out-of-turn automation workflows with sidebar management.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-automation",
+      "versions": [
+        {
+          "version": "1.0.22",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "dsh-mnemon",
+      "title": "Mnemon Memory",
+      "description": "DeepSeek Harness persistent memory plugin with sidebar management and assistant actions.",
+      "homepage": "https://www.npmjs.com/package/dsh-mnemon",
+      "versions": [
+        {
+          "version": "0.5.43",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@linxin666/dsh-client-ui-task-board",
+      "title": "Task Board",
+      "description": "DeepSeek Harness task board sidebar panel for tracking agent work items.",
+      "homepage": "https://www.npmjs.com/package/@linxin666/dsh-client-ui-task-board",
+      "versions": [
+        {
+          "version": "0.4.16",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@michengai/dsh-im-connect",
+      "title": "IM Connect",
+      "description": "DeepSeek Harness instant-messaging connector bridge with sidebar and workspace controls.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-im-connect",
+      "versions": [
+        {
+          "version": "1.0.34",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "dsh-context",
+      "title": "Context Inspector",
+      "description": "DeepSeek Harness context inspector showing active prompt context in the sidebar and input overlay.",
+      "homepage": "https://www.npmjs.com/package/dsh-context",
+      "versions": [
+        {
+          "version": "0.83.0",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "dsh-cost-meter",
+      "title": "Cost Meter",
+      "description": "DeepSeek Harness token and session cost tracker displayed across conversation and sidebar slots.",
+      "homepage": "https://www.npmjs.com/package/dsh-cost-meter",
+      "versions": [
+        {
+          "version": "1.9.62",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "dsh-better-sidebar",
+      "title": "Better Sidebar",
+      "description": "DeepSeek Harness sidebar layout enhancements and right-pane utilities.",
+      "homepage": "https://www.npmjs.com/package/dsh-better-sidebar",
+      "versions": [
+        {
+          "version": "0.30.1",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@michengai/dsh-codex-ui",
+      "title": "Codex UI",
+      "description": "DeepSeek Harness web shell customization with composer dock, overlay, and sidebar controls.",
+      "homepage": "https://www.npmjs.com/package/@michengai/dsh-codex-ui",
+      "versions": [
+        {
+          "version": "2.0.21",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "dsh-whale-widget",
+      "title": "DeepSeek Balance Widget",
+      "description": "DeepSeek Harness read-only DeepSeek account balance widget.",
+      "homepage": "https://www.npmjs.com/package/dsh-whale-widget",
+      "versions": [
+        {
+          "version": "0.4.2",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@linxin666/dsh-client-ui-skill-explorer",
+      "title": "Skill Explorer",
+      "description": "DeepSeek Harness visual skill explorer panel in the sidebar (read-only filesystem view).",
+      "homepage": "https://www.npmjs.com/package/@linxin666/dsh-client-ui-skill-explorer",
+      "versions": [
+        {
+          "version": "0.4.16",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@linxin666/dsh-client-ui-git-graph",
+      "title": "Git Graph",
+      "description": "DeepSeek Harness Git commit graph panel in the conversation input dock (uses read-only git).",
+      "homepage": "https://www.npmjs.com/package/@linxin666/dsh-client-ui-git-graph",
+      "versions": [
+        {
+          "version": "0.4.14",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "dshmarket",
+      "title": "DSH Market",
+      "description": "DeepSeek Harness marketplace browser plugin with reviewed install panel integration.",
+      "homepage": "https://www.npmjs.com/package/dshmarket",
+      "versions": [
+        {
+          "version": "1.73.17",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "@deepseek-harness-tui/dsh-tui",
+      "title": "DSH TUI",
+      "description": "DeepSeek Harness terminal user interface companion plugin.",
+      "homepage": "https://www.npmjs.com/package/@deepseek-harness-tui/dsh-tui",
+      "versions": [
+        {
+          "version": "0.19.0",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    },
+    {
+      "name": "dsh-plugin-model-proxy",
+      "title": "Model Proxy",
+      "description": "DeepSeek Harness provider route proxy configuration plugin.",
+      "homepage": "https://www.npmjs.com/package/dsh-plugin-model-proxy",
+      "versions": [
+        {
+          "version": "0.1.6",
+          "publishTimestamp": 1763510400,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0 <0.3.0" }
+        }
+      ]
+    }
+  ]
+}

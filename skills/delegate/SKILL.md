@@ -7,7 +7,7 @@ metadata:
 
 # Delegate
 
-Use sub-agents when they can do focused work in parallel while the parent keeps architectural judgment, integration, and final verification.
+Use sub-agents when they can do focused work in parallel while the parent keeps architectural judgment, integration, and the final review.
 
 ## Keep vs Delegate
 
@@ -26,11 +26,13 @@ Delegate to sub-agents:
 - Boilerplate generation from an explicit spec
 - Independent checks that can run while parent work continues
 
-Do not delegate tiny one-step tasks, ambiguous product decisions, destructive operations without a clear acceptance criterion, or final verification.
+Do not delegate tiny one-step tasks, ambiguous product decisions, or destructive operations without a clear acceptance criterion.
 
 ## Launch Focused Work
 
 Use `agent` for a focused child run. Launch independent children together so they can run in parallel.
+
+Give each child a concrete outcome and acceptance criteria. Let it continue until the work is complete or it needs input. Do not invent time, turn or token budgets, or tell it to stop early because a percentage of a budget has elapsed. The runtime carries any limits explicitly configured by the owner.
 
 Prefer provider-neutral `model_strength` over hardcoded model ids. Children inherit the active model by default (`model_strength: "same"`), including `type: "explore"`, so pass `model_strength: "faster"` explicitly to get the cheaper same-family sibling for read-only exploration:
 
@@ -60,7 +62,7 @@ Use `fork_context: true` only when the child genuinely needs the current convers
 
 ## Route the Work
 
-Choose the route per child from `agent(action:"roster")` (no provider request), not from memory. It lists each role's resolved route and the models you may pick.
+Routes are optional: a child inherits a working route by default. To choose one, `agent(action:"roster")` (no provider request) lists each role's resolved route and the models you may pick.
 
 - `thinking` overrides a saved tier on any role. Dial: `off low medium high xhigh max ultra`, plus `inherit` (role default, then session effort) and `auto`.
 - `model` and `model_strength` apply to unpinned routes only. A pinned profile refuses a conflicting model; to choose a model, start an unpinned role such as `general`. `model_strength: "faster"` is the same-family faster sibling, `"same"` the session model.
@@ -95,5 +97,5 @@ Fix the settings bug.
 Strong prompt:
 
 ```text
-Own only crates/tui/src/settings.rs and its tests. Preserve existing config key names. Add a regression test showing that provider-specific API key changes do not restart provider onboarding. Return the changed paths and test command output.
+Own only crates/tui/src/settings.rs and its tests. Preserve existing config key names. Verify with the existing checks that provider-specific API key changes do not restart provider onboarding. Return the changed paths and test command output.
 ```
