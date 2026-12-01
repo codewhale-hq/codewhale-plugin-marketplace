@@ -32,8 +32,8 @@
     },
     {
       "name": "computer-use",
-      "source": "https://github.com/codewhale-hq/codewhale-cu-plugin/releases/download/v0.16.3/computer-use.tar.gz",
-      "version": "0.16.3",
+      "source": "https://github.com/codewhale-hq/codewhale-cu-plugin/releases/download/v0.16.4/computer-use.tar.gz",
+      "version": "0.16.4",
       "description": "Control apps with Codewhale. macOS beta; unsigned Windows preview and experimental Linux/Docker support.",
       "homepage": "https://codewhale.net/computer-use",
       "display_name": "Computer Use",
@@ -42,7 +42,7 @@
       "platforms": [
         "macos"
       ],
-      "sha256": "3f358a6e11f3a3ac1ca923fe092ec128f65b0baa304740c51cf79e1b7e4c8c8d"
+      "sha256": "ab396730c3c2a21866ce44fe82858afca2b3306041493627bdc0c8387b1ef286"
     },
     {
       "name": "design-review",
