@@ -5,12 +5,14 @@ request work. Installation and authentication are separate operations.
 
 ## Outbound service access
 
-The catalog currently declares 25 trusted official remote MCP connection
-recipes (`connections/catalog.json`), including `cloudflare-docs` and the 24
-featured OAuth/public endpoints synced into the desktop app (`Stripe`, `Linear`,
-`Cloudflare`, `Notion`, `Figma`, `Sentry`, `Supabase`, `Atlassian Rovo`, etc.)
-plus the host-bearer `github` entry. Counts describe catalog entries, not
-authenticated or qualified services.
+The catalog currently declares 31 trusted official remote MCP connection
+recipes (`connections/catalog.json`) grouped across six categories (`dev`,
+`cloud`, `data`, `productivity`, `payments`, `docs`), including 30 featured
+OAuth/public endpoints synced into the desktop app (`Stripe`, `Linear`,
+`Cloudflare`, `Cloudflare Docs`, `Railway`, `Clerk`, `Notion`, `Figma`,
+`Sentry`, `Axiom`, `Supabase`, `Atlassian Rovo`, `Expo`, `Cal.com`,
+`Hugging Face`, etc.) plus the host-bearer `github` entry. Counts describe
+catalog entries, not authenticated or qualified services.
 
 `npm run connections -- list` shows the service recipes. `show <name>` prints
 documented setup commands or a configuration fragment. `doctor <name>` reports

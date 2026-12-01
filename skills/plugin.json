@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/plugin.json",
   "name": "codewhale-skills",
-  "version": "1.2.0",
-  "description": "48 workflows for coding, research, documents, DSH plugin authoring, email, calendar, travel and local audio. Account and tool setup is separate; see the skill directory.",
+  "version": "1.3.0",
+  "description": "40 workflows for coding, research, documents, DSH plugin authoring, email and calendar. Account and tool setup is separate; see the skill directory.",
   "author": {
     "name": "Codewhale"
   },

@@ -24,8 +24,8 @@
     {
       "name": "codewhale-skills",
       "source": "path:skills",
-      "version": "1.2.0",
-      "description": "48 workflows for coding, research, documents, DSH plugin authoring, email, calendar, travel and local audio. Account and tool setup is separate; see the skill directory.",
+      "version": "1.3.0",
+      "description": "40 workflows for coding, research, documents, DSH plugin authoring, email and calendar. Account and tool setup is separate; see the skill directory.",
       "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
       "display_name": "Codewhale Skills",
       "author": "Codewhale"
@@ -124,6 +124,16 @@
       "sha256": "7196cc36d95caa7a287ac56d3d3d6819f7b6631915028fda55324c101e9cf676"
     },
     {
+      "name": "dsh-genui",
+      "source": "https://registry.npmjs.org/@changfenhuang/dsh-genui/-/dsh-genui-0.16.0.tgz",
+      "version": "0.16.0",
+      "description": "DeepSeek Harness generative UI plugin for rendering interactive diagrams, charts and HTML widgets inline.",
+      "homepage": "https://www.npmjs.com/package/@changfenhuang/dsh-genui",
+      "display_name": "Generative UI (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "faedeb35fda615f664d217c34d7d23ff076003294e16258352a5dc446d6a1be6"
+    },
+    {
       "name": "dsh-git-graph",
       "source": "https://registry.npmjs.org/@linxin666/dsh-client-ui-git-graph/-/dsh-client-ui-git-graph-0.4.14.tgz",
       "version": "0.4.14",
@@ -202,6 +212,25 @@
       "display_name": "Task Board (DSH)",
       "author": "DeepSeek Harness community",
       "sha256": "aee4785ea00613baee05f3ff21a8a2ace50d31c7b856d8140328f69dfc066456"
+    },
+    {
+      "name": "dsh-univer-office",
+      "source": "https://registry.npmjs.org/dsh-univer-office/-/dsh-univer-office-0.4.0.tgz",
+      "version": "0.4.0",
+      "description": "DeepSeek Harness interactive spreadsheet and document editor panel powered by Univer.",
+      "homepage": "https://www.npmjs.com/package/dsh-univer-office",
+      "display_name": "Univer Office (DSH)",
+      "author": "DeepSeek Harness community",
+      "sha256": "c5614b3e2dbaa809d6376a19821a108ddf8ae0e79818d4afd77be79de7cac2b8"
+    },
+    {
+      "name": "everyday-skills",
+      "source": "path:plugins/everyday-skills",
+      "version": "0.1.0",
+      "description": "Optional everyday and lifestyle workflows (flights, shopping, money, photos, spotify, tts, podcast, image-search), kept out of Core's default prompt budget.",
+      "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace/tree/main/plugins/everyday-skills",
+      "display_name": "Everyday Skills",
+      "author": "Codewhale"
     },
     {
       "name": "github-workflow",

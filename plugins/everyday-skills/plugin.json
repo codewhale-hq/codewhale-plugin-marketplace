@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/plugin.json",
+  "name": "everyday-skills",
+  "version": "0.1.0",
+  "description": "Optional everyday and lifestyle workflows (flights, shopping, money, photos, spotify, tts, podcast, image-search), kept out of Core's default prompt budget.",
+  "author": {
+    "name": "Codewhale"
+  },
+  "license": "MIT",
+  "keywords": [
+    "flights",
+    "shopping",
+    "spotify",
+    "podcast",
+    "photos"
+  ],
+  "extensions": {
+    "net.codewhale": {
+      "display_name": "Everyday Skills",
+      "skills": {
+        "path": "skills"
+      }
+    }
+  }
+}

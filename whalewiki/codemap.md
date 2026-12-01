@@ -1,13 +1,13 @@
 # Codemap
 
-_352 files. Regenerate with `whalewiki map` — deterministic, no model._
+_355 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 ## Languages
 
-- `.md` — 128
+- `.md` — 129
 - `.mjs` — 99
-- `.json` — 58
-- `(none)` — 18
+- `.json` — 59
+- `(none)` — 19
 - `.js` — 13
 - `.png` — 8
 - `.toml` — 8
@@ -344,6 +344,44 @@ _352 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `bad.html`
 - `good.html`
+
+### `plugins/everyday-skills/` (3 files)
+
+- `LICENSE`
+- `README.md`
+- `plugin.json`
+
+### `plugins/everyday-skills/skills/flights/` (1 files)
+
+- `SKILL.md`
+
+### `plugins/everyday-skills/skills/image-search/` (1 files)
+
+- `SKILL.md`
+
+### `plugins/everyday-skills/skills/money/` (1 files)
+
+- `SKILL.md`
+
+### `plugins/everyday-skills/skills/photos/` (1 files)
+
+- `SKILL.md`
+
+### `plugins/everyday-skills/skills/podcast/` (1 files)
+
+- `SKILL.md`
+
+### `plugins/everyday-skills/skills/shopping/` (1 files)
+
+- `SKILL.md`
+
+### `plugins/everyday-skills/skills/spotify/` (1 files)
+
+- `SKILL.md`
+
+### `plugins/everyday-skills/skills/tts/` (1 files)
+
+- `SKILL.md`
 
 ### `plugins/github-workflow/` (4 files)
 
@@ -760,10 +798,6 @@ _352 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `SKILL.md`
 
-### `skills/flights/` (1 files)
-
-- `SKILL.md`
-
 ### `skills/forget/` (1 files)
 
 - `SKILL.md`
@@ -792,10 +826,6 @@ _352 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `SKILL.md`
 
-### `skills/image-search/` (1 files)
-
-- `SKILL.md`
-
 ### `skills/implement/` (1 files)
 
 - `SKILL.md`
@@ -812,10 +842,6 @@ _352 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `SKILL.md`
 
-### `skills/money/` (1 files)
-
-- `SKILL.md`
-
 ### `skills/pdf/` (1 files)
 
 - `SKILL.md`
@@ -824,19 +850,11 @@ _352 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `SKILL.md`
 
-### `skills/photos/` (1 files)
-
-- `SKILL.md`
-
 ### `skills/plan/` (1 files)
 
 - `SKILL.md`
 
 ### `skills/plugin-creator/` (1 files)
-
-- `SKILL.md`
-
-### `skills/podcast/` (1 files)
 
 - `SKILL.md`
 
@@ -860,10 +878,6 @@ _352 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `SKILL.md`
 
-### `skills/shopping/` (1 files)
-
-- `SKILL.md`
-
 ### `skills/simplify/` (1 files)
 
 - `SKILL.md`
@@ -876,15 +890,7 @@ _352 files. Regenerate with `whalewiki map` — deterministic, no model._
 
 - `SKILL.md`
 
-### `skills/spotify/` (1 files)
-
-- `SKILL.md`
-
 ### `skills/test/` (1 files)
-
-- `SKILL.md`
-
-### `skills/tts/` (1 files)
 
 - `SKILL.md`
 

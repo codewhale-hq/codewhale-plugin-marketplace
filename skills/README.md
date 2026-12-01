@@ -1,12 +1,15 @@
 # Codewhale skills
 
-48 active skills from Core generation 23. Each installs as
+40 active skills from Core generation 23. Each installs as
 `codewhale-skills:<name>`. Skills provide instructions; they do not connect
 accounts, install dependencies, grant permissions, or prove live service access.
 
-Try “summarize my unread email”, “compare flights for this date”, “make an audio
-briefing”, or “review this pull request”. Use `npm run skills -- <words>` to
-search this directory, or `npm run skills -- --json` for the full inventory.
+Try “summarize my unread email”, “plan this feature”, or “review this pull request”.
+Consumer and personal skills (`flights`, `image-search`, `money`, `photos`,
+`podcast`, `shopping`, `spotify`, `tts`) live in the optional
+[`everyday-skills`](../plugins/everyday-skills/README.md) plugin. Use
+`npm run skills -- <words>` to search this directory, or `npm run skills -- --json`
+for the full inventory.
 
 ## What needs setup?
 
@@ -14,11 +17,6 @@ search this directory, or `npm run skills -- --json` for the full inventory.
 | --- | --- |
 | Gmail / Calendar | Connected account, or user-owned Google OAuth client with task-specific scopes |
 | GitHub | Authenticated `gh` or a host-provided GitHub connection |
-| Flights / shopping / image search | Web access; FlightAware is an optional keyed route |
-| Bank balances | User-authorized Plaid connection; read-only workflow, no payments |
-| Photos | macOS, local Photos library and `osxphotos` |
-| Spotify | Running Mac app for local playback; authorized API access for search |
-| Speech / podcast | Local speech engine; podcast assembly also needs `ffmpeg` |
 | Forget | Codewhale Context Lens; unavailable on hosts without that control |
 | Documents / browser testing | The tools and dependencies stated by each skill |
 
@@ -55,7 +53,6 @@ search this directory, or `npm run skills -- --json` for the full inventory.
 | [pdf](pdf/SKILL.md) | Read, extract, split, merge, rotate, watermark, fill, OCR, or create PDF files with verification of page counts and text extraction. |
 | [pptx](pptx/SKILL.md) | Create/edit/inspect/verify slide decks and PPTX presentations. |
 | [xlsx](xlsx/SKILL.md) | Create/edit/analyze/verify spreadsheet workbooks including XLSX/CSV/TSV. |
-| [image-search](image-search/SKILL.md) | Find images on the web and save them locally. Use when: find an image, image search, stock photo, picture of, download an image, or need a visual. |
 
 ## Everyday tasks
 
@@ -63,13 +60,6 @@ search this directory, or `npm run skills -- --json` for the full inventory.
 | --- | --- |
 | [gmail](gmail/SKILL.md) | Search, read, draft, and send Gmail when the user asks to work with their inbox or email. |
 | [google-calendar](google-calendar/SKILL.md) | Read schedules, check availability, and create or update Google Calendar events when the user asks to work with their calendar. |
-| [flights](flights/SKILL.md) | Track flights and look up status and schedules. Use when: flight status, track a flight, flightaware, arrivals, departures, delays, or a flight number. |
-| [shopping](shopping/SKILL.md) | Product research — compare options, prices, and reviews. Use when: buy, shopping, product recommendation, compare prices, best X to buy, or is this a good deal. |
-| [money](money/SKILL.md) | Bank accounts, balances, and transactions via Plaid. Use when: bank, balance, transactions, spending, accounts, or plaid. |
-| [photos](photos/SKILL.md) | Search a local macOS Photos library and export selected copies when the user asks to find or use their own photos. |
-| [spotify](spotify/SKILL.md) | Control Spotify playback and search the library and playlists. Use when: spotify, music, playlist, play, pause, or what's playing. |
-| [tts](tts/SKILL.md) | Speak or render text to speech locally. Use when: read aloud, speak, voice output, tts, text to speech, or an audio version of text. |
-| [podcast](podcast/SKILL.md) | Turn research into a spoken podcast — script, synthesize, stitch. Use when: podcast, generate a podcast, audio briefing, narrate, or turn this into audio. |
 | [personal-goals](personal-goals/SKILL.md) | The user's personal goals and resolutions in goals.md: set, review, track progress. Not the session goal (create_goal). |
 | [forget](forget/SKILL.md) | Help the user remove a stored fact using Codewhale's Context Lens when they ask to forget or delete a memory. |
 

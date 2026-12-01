@@ -12,6 +12,7 @@ const SOURCE='crates/skills/assets/skills';
 const EXTRA_SOURCE='crates/skills/assets/dsh-creator/skills';
 const MATRIX='crates/skills/assets/skills-catalog-matrix.json';
 const EXCLUDED_ALIASES=new Set(['documents','presentations','spreadsheets']);
+const EXCLUDED_LIFESTYLE=new Set(['flights','image-search','money','photos','podcast','shopping','spotify','tts']);
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const args=process.argv.slice(2);
 const coreIndex=args.indexOf('--core');
@@ -19,8 +20,8 @@ const core=coreIndex<0?null:path.resolve(args[coreIndex+1]||'');
 const write=args.includes('--write');
 const groups={
   'Build and maintain software':'plan implement debug test review security-review simplify verify batch dependency-update release github handoff best-of-n interview',
-  'Research and make things':'research frontend-design webapp-testing document dataviz docx pdf pptx xlsx image-search',
-  'Everyday tasks':'gmail google-calendar flights shopping money photos spotify tts podcast personal-goals forget',
+  'Research and make things':'research frontend-design webapp-testing document dataviz docx pdf pptx xlsx',
+  'Everyday tasks':'gmail google-calendar personal-goals forget',
   'Extend your agent':'help skill-creator skill-installer plugin-creator mcp-builder mcp-discovery delegate fleet-manager agent-experience cordis-composition-reference cordis-plugin-development editing-cordis-compositions',
 };
 function files(dir,prefix='',skipHistorical=false) {
@@ -44,7 +45,7 @@ function metadata(name){
   return {name,description,invocation:/^invocation:[ \t]*(.*)$/m.exec(fm)?.[1]||'model+user'};
 }
 function directory(pin){
-  let md='# Codewhale skills\n\n'+pin.skills.length+' active skills from Core generation '+pin.generation+'. Each installs as\n`codewhale-skills:<name>`. Skills provide instructions; they do not connect\naccounts, install dependencies, grant permissions, or prove live service access.\n\nTry “summarize my unread email”, “compare flights for this date”, “make an audio\nbriefing”, or “review this pull request”. Use `npm run skills -- <words>` to\nsearch this directory, or `npm run skills -- --json` for the full inventory.\n\n## What needs setup?\n\n| Workflow | Requirement |\n| --- | --- |\n| Gmail / Calendar | Connected account, or user-owned Google OAuth client with task-specific scopes |\n| GitHub | Authenticated `gh` or a host-provided GitHub connection |\n| Flights / shopping / image search | Web access; FlightAware is an optional keyed route |\n| Bank balances | User-authorized Plaid connection; read-only workflow, no payments |\n| Photos | macOS, local Photos library and `osxphotos` |\n| Spotify | Running Mac app for local playback; authorized API access for search |\n| Speech / podcast | Local speech engine; podcast assembly also needs `ffmpeg` |\n| Forget | Codewhale Context Lens; unavailable on hosts without that control |\n| Documents / browser testing | The tools and dependencies stated by each skill |\n\n';
+  let md='# Codewhale skills\n\n'+pin.skills.length+' active skills from Core generation '+pin.generation+'. Each installs as\n`codewhale-skills:<name>`. Skills provide instructions; they do not connect\naccounts, install dependencies, grant permissions, or prove live service access.\n\nTry “summarize my unread email”, “plan this feature”, or “review this pull request”.\nConsumer and personal skills (`flights`, `image-search`, `money`, `photos`,\n`podcast`, `shopping`, `spotify`, `tts`) live in the optional\n[`everyday-skills`](../plugins/everyday-skills/README.md) plugin. Use\n`npm run skills -- <words>` to search this directory, or `npm run skills -- --json`\nfor the full inventory.\n\n## What needs setup?\n\n| Workflow | Requirement |\n| --- | --- |\n| Gmail / Calendar | Connected account, or user-owned Google OAuth client with task-specific scopes |\n| GitHub | Authenticated `gh` or a host-provided GitHub connection |\n| Forget | Codewhale Context Lens; unavailable on hosts without that control |\n| Documents / browser testing | The tools and dependencies stated by each skill |\n\n';
   for(const [group,names] of Object.entries(groups)){
     md+='## '+group+'\n\n| Skill | When it helps |\n| --- | --- |\n';
     for(const name of names.split(' ').filter(n=>pin.skills.includes(n))){const m=metadata(name);md+=`| [${name}](${name}/SKILL.md)${m.invocation==='explicit-only'?' (explicit only)':''} | ${m.description.replaceAll('|','\\|')} |\n`;}
@@ -59,7 +60,7 @@ try {
   let pin;
   if(core){
     const matrix=JSON.parse(fs.readFileSync(path.join(core,MATRIX)));
-    const names=matrix.skills.map(s=>s.name).filter(n=>!EXCLUDED_ALIASES.has(n)).sort();
+    const names=matrix.skills.map(s=>s.name).filter(n=>!EXCLUDED_ALIASES.has(n)&&!EXCLUDED_LIFESTYLE.has(n)).sort();
     if(new Set(names).size!==names.length||names.some(n=>! /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(n)))throw new Error('Invalid Core skill identities');
     const sourceRootFor=(name)=>fs.existsSync(path.join(core,SOURCE,name))?SOURCE:EXTRA_SOURCE;
     const sourceFiles={};

@@ -1,13 +1,13 @@
 # Choose and ship an extension
 
-This repository's catalog lists twenty-eight installable bundles: thirteen
+This repository's catalog lists thirty-one installable bundles: fourteen
 first-party Codewhale bundles (`chromewhale`, `cloudflare-workflow`,
-`codewhale-skills`, `computer-use`, `design-review`, `github-workflow`,
-`linear-workflow`, `loop`, `office`, `review-toolkit`, `vercel-workflow`,
-`web-artifacts-builder`, `whalewiki`) plus fifteen pinned Tier 1 DeepSeek
-Harness (DSH) packages (`dsh-*`). In addition, `dsh/index.json` publishes the
-broader 25-entry DSH Market Index v1 catalog of lifecycle-admitted non-GPL
-packages. The catalog declares local or remote sources, stable IDs,
+`codewhale-skills`, `computer-use`, `design-review`, `everyday-skills`,
+`github-workflow`, `linear-workflow`, `loop`, `office`, `review-toolkit`,
+`vercel-workflow`, `web-artifacts-builder`, `whalewiki`) plus seventeen pinned
+Tier 1 DeepSeek Harness (DSH) packages (`dsh-*`). In addition, `dsh/index.json`
+publishes the broader 25-entry DSH Market Index v1 catalog of lifecycle-admitted
+non-GPL packages. The catalog declares local or remote sources, stable IDs,
 human-readable names and versions. An entry offers installation; it does not grant
 capabilities or establish a service login.
 
@@ -101,10 +101,14 @@ suffix because their bare names are connection-recipe ids (`cloudflare`, `github
 
 The redundant split `skills-*` domain packs, `studio`, `whalesong`, and the
 `cloudflare-docs` wrapper plugin have been retired from the catalog (`cloudflare-docs`
-is now a `featured` zero-credential entry in `connections/catalog.json`). Fifteen
-vetted Tier 1 DeepSeek Harness packages are pinned directly in `marketplace.json` by
-registry tarball URL and SHA-256 digest, and `dsh/index.json` exports all 25
-lifecycle-admitted non-GPL DSH packages in native DSH Market Index v1 format.
+is now a `featured` zero-credential entry in `connections/catalog.json`). Seventeen
+vetted Tier 1 DeepSeek Harness packages (including `dsh-genui` and `dsh-univer-office`)
+are pinned directly in `marketplace.json` by registry tarball URL and SHA-256 digest,
+and `dsh/index.json` exports all 25 lifecycle-admitted non-GPL DSH packages in native
+DSH Market Index v1 format. Eight personal/lifestyle workflows (`flights`,
+`image-search`, `money`, `photos`, `podcast`, `shopping`, `spotify`, `tts`) live
+in the opt-in `everyday-skills` bundle (`plugins/everyday-skills/`) so `codewhale-skills`
+keeps default sessions focused on 40 development and office workflows.
 Sample fixtures (`hello-extension`, `claude-sample`, `dsh-sample`) remain under
 `plugins/samples/` only and stay out of the public catalog. Each plugin's own tests
 run from `npm test` by discovery (`scripts/test-plugins.mjs`), and `tests/catalog-wiring.test.mjs`
@@ -123,10 +127,11 @@ packager excludes local artifacts; installation remains a host operation.
 
 ## Find a skill by the job you need done
 
-The [skill directory](../../skills/README.md) groups 48 generation-23 Core skills into
-software work, research/documents, everyday tasks and agent extension. Run
-`npm run skills -- email` or `npm run skills -- audio` for a filtered list.
-Each skill installs as `codewhale-skills:<name>`; accounts, tools and permissions
+The [skill directory](../../skills/README.md) groups 40 generation-23 Core workflows
+into software work, research/documents, everyday work tasks and agent extension,
+while `plugins/everyday-skills/README.md` holds the 8 opt-in lifestyle workflows. Run
+`npm run skills -- email` or `npm run skills -- review` for a filtered list.
+Each core skill installs as `codewhale-skills:<name>`; accounts, tools and permissions
 are separate prerequisites.
 
 The active set comes from Core's catalog matrix, not every retained asset

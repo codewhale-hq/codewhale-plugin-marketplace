@@ -49,19 +49,24 @@ for (const [label, extraEnv, expected] of [
 
 const catalog = JSON.parse(readFileSync(new URL('../connections/catalog.json', import.meta.url), 'utf8'));
 
-test('trusted MCP catalog has unique ids, concise summaries, and expected featured core entries', () => {
+const ALLOWED_CATEGORIES = new Set(['dev', 'cloud', 'data', 'productivity', 'payments', 'docs']);
+
+test('trusted MCP catalog has unique ids, valid categories, concise summaries, and expected featured core entries', () => {
   const ids = catalog.connections.map(c => c.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const c of catalog.connections) {
     assert.equal(new URL(c.url).protocol, 'https:');
     assert.ok(typeof c.summary === 'string' && c.summary.trim().length > 0, `${c.id}: summary`);
+    assert.ok(ALLOWED_CATEGORIES.has(c.category), `${c.id}: invalid category ${c.category}`);
     assert.equal(c.status, 'documented', `${c.id}: status`);
   }
   const byId = Object.fromEntries(catalog.connections.map(c => [c.id, c]));
-  for (const required of ['stripe', 'linear', 'cloudflare', 'cloudflare-docs', 'github']) {
+  for (const required of ['stripe', 'linear', 'cloudflare', 'cloudflare-docs', 'railway', 'clerk', 'axiom', 'expo', 'calcom', 'huggingface', 'github']) {
     assert.ok(byId[required], `missing trusted MCP ${required}`);
   }
-  assert.equal(byId.stripe.featured, true);
+  for (const featured of ['stripe', 'railway', 'clerk', 'axiom', 'expo', 'calcom', 'huggingface']) {
+    assert.equal(byId[featured].featured, true, `${featured} should be featured`);
+  }
   assert.ok(Array.isArray(byId.stripe.enabledTools) && byId.stripe.enabledTools.includes('stripe_api_read'));
   assert.equal(byId.github.featured, false);
 });

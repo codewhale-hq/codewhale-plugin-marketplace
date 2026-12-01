@@ -8,9 +8,11 @@ The six credential-dependent URL wrappers from the initial catalog have been
 removed. They added an install/trust step without proving authentication or a
 useful tool. Their history remains in Git. The centralized
 [connections catalog](../connections/catalog.json) is the single source of truth
-for trusted official remote MCP endpoints (including public docs endpoints like
-`cloudflare-docs`, `deepwiki`, `context7`, `aws-knowledge` and `microsoft-learn`,
-plus OAuth services like Stripe, Linear, Cloudflare, Notion, Figma and Sentry).
+for 31 trusted official remote MCP endpoints grouped across six categories
+(`dev`, `cloud`, `data`, `productivity`, `payments`, `docs`), including public
+docs endpoints like `cloudflare-docs`, `deepwiki`, `context7`, `aws-knowledge`,
+`microsoft-learn` and `huggingface`, plus OAuth services like Stripe, Linear,
+Cloudflare, Railway, Clerk, Notion, Figma, Sentry, Axiom, Expo and Cal.com.
 
 Four installable plugins sit on top of services that also have a connection
 recipe: `cloudflare-workflow`, `github-workflow`, `linear-workflow` and

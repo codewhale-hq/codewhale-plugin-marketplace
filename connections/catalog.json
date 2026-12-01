@@ -9,6 +9,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "payments",
       "summary": "Read Stripe account data, invoices and payment records.",
       "enabledTools": ["get_stripe_account_info", "search_stripe_documentation", "stripe_api_search", "stripe_api_details", "stripe_api_read"],
       "docs": "https://docs.stripe.com/mcp",
@@ -21,6 +22,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "dev",
       "summary": "Find, create and update issues and projects.",
       "docs": "https://linear.app/docs/mcp",
       "note": "Official Linear remote MCP server supporting OAuth and scoped API keys. Codewhale account login is separate from Linear authorization."
@@ -32,6 +34,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "cloud",
       "summary": "Manage Workers, DNS and the rest of your Cloudflare account.",
       "docs": "https://github.com/cloudflare/mcp-server-cloudflare",
       "note": "Unified official Cloudflare OAuth MCP server covering Workers, KV, R2, D1, observability, builds and account bindings."
@@ -43,9 +46,34 @@
       "auth": "none",
       "status": "documented",
       "featured": true,
+      "category": "docs",
       "summary": "Search current Cloudflare documentation and Workers reference.",
       "docs": "https://developers.cloudflare.com/workers/",
       "note": "Public Cloudflare documentation MCP server; no account or credential required."
+    },
+    {
+      "id": "railway",
+      "name": "Railway",
+      "url": "https://mcp.railway.com",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": true,
+      "category": "cloud",
+      "summary": "Manage Railway projects, services, deployments and logs.",
+      "docs": "https://docs.railway.com/reference/mcp-server",
+      "note": "Official remote OAuth MCP server; sign in with your Railway account."
+    },
+    {
+      "id": "clerk",
+      "name": "Clerk",
+      "url": "https://mcp.clerk.com/mcp",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": true,
+      "category": "dev",
+      "summary": "Manage Clerk apps, users, domains and SDK snippets.",
+      "docs": "https://clerk.com/docs/guides/ai/mcp/clerk-mcp-server",
+      "note": "Official remote Clerk MCP server supporting OAuth and SDK reference lookup."
     },
     {
       "id": "notion",
@@ -54,6 +82,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "productivity",
       "summary": "Search, read and update your pages and databases.",
       "docs": "https://developers.notion.com/docs/mcp",
       "note": "Authorize the workspace using the host OAuth flow."
@@ -65,6 +94,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "productivity",
       "summary": "Read designs and components from your Figma files.",
       "docs": "https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server",
       "note": "Official remote server; sign in with your Figma account."
@@ -76,9 +106,22 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "data",
       "summary": "Look into errors and performance problems in your projects.",
       "docs": "https://docs.sentry.io/product/sentry-mcp/",
       "note": "Official remote server; sign in with your Sentry account."
+    },
+    {
+      "id": "axiom",
+      "name": "Axiom",
+      "url": "https://mcp.axiom.co/mcp",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": true,
+      "category": "data",
+      "summary": "Query logs, metrics and datasets with APL in Axiom.",
+      "docs": "https://axiom.co/docs/reference/mcp",
+      "note": "Official remote OAuth MCP server; sign in with your Axiom account."
     },
     {
       "id": "supabase",
@@ -87,6 +130,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "data",
       "summary": "Inspect Supabase databases in read-only mode.",
       "docs": "https://supabase.com/docs/guides/getting-started/mcp",
       "note": "Starts read-only; scope to a project using project_ref before connecting."
@@ -98,6 +142,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "dev",
       "summary": "Search Jira issues and Confluence pages.",
       "docs": "https://support.atlassian.com/atlassian-rovo-mcp-server/",
       "note": "Jira and Confluence access follows the authorized Atlassian account."
@@ -109,6 +154,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "data",
       "summary": "Manage Neon Serverless Postgres projects and branches.",
       "docs": "https://neon.com/docs/ai/neon-mcp-server",
       "note": "Official remote server; sign in with your Neon account."
@@ -120,6 +166,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "data",
       "summary": "Query product analytics, insights and experiments in PostHog.",
       "docs": "https://posthog.com/docs/model-context-protocol",
       "note": "Official remote server; sign in with your PostHog account."
@@ -131,6 +178,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "data",
       "summary": "Manage Prisma Postgres databases and inspect schemas.",
       "docs": "https://www.prisma.io/docs/postgres/integrations/mcp-server",
       "note": "Official remote server; sign in with your Prisma Postgres account."
@@ -142,6 +190,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "productivity",
       "summary": "Inspect Resend domains, emails and sending activity.",
       "docs": "https://github.com/resend/resend-mcp",
       "note": "Official remote setup uses OAuth; sign in with your Resend account."
@@ -153,9 +202,22 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "cloud",
       "summary": "Manage Netlify sites, builds and deployments.",
       "docs": "https://docs.netlify.com/build/build-with-ai/netlify-mcp-server/",
       "note": "Official remote server; sign in with your Netlify account."
+    },
+    {
+      "id": "expo",
+      "name": "Expo",
+      "url": "https://mcp.expo.dev/mcp",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": true,
+      "category": "cloud",
+      "summary": "Build, test and manage Expo and EAS mobile apps.",
+      "docs": "https://docs.expo.dev/eas/mcp/",
+      "note": "Official remote OAuth MCP server; sign in with your Expo account."
     },
     {
       "id": "semgrep",
@@ -164,6 +226,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "dev",
       "summary": "Run static security scans and review Semgrep findings.",
       "docs": "https://semgrep.dev/docs/mcp",
       "note": "Official remote server; sign in with your Semgrep account."
@@ -175,9 +238,22 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "productivity",
       "summary": "Look up customer conversations and contacts.",
       "docs": "https://developers.intercom.com/docs/guides/mcp",
       "note": "Official remote server; sign in with your Intercom account."
+    },
+    {
+      "id": "calcom",
+      "name": "Cal.com",
+      "url": "https://mcp.cal.com/mcp",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": true,
+      "category": "productivity",
+      "summary": "Check availability and manage Cal.com bookings and event types.",
+      "docs": "https://cal.com/docs/mcp-server",
+      "note": "Official remote OAuth MCP server; sign in with your Cal.com account."
     },
     {
       "id": "square",
@@ -186,6 +262,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "payments",
       "summary": "Look up payments, orders and inventory.",
       "docs": "https://developer.squareup.com/docs/mcp",
       "note": "Official remote server; sign in with your Square account."
@@ -197,6 +274,7 @@
       "auth": "oauth",
       "status": "documented",
       "featured": true,
+      "category": "payments",
       "summary": "Look up PayPal sandbox invoices, orders and refunds.",
       "enabledTools": ["list_invoices", "get_invoice", "get_order", "get_refund", "list_products", "show_product_details"],
       "docs": "https://developer.paypal.com/tools/mcp-server/",
@@ -209,6 +287,7 @@
       "auth": "none",
       "status": "documented",
       "featured": true,
+      "category": "payments",
       "summary": "Search Shopify products, compare offers and inspect variants.",
       "enabledTools": ["search_catalog", "lookup_catalog", "get_product"],
       "docs": "https://shopify.dev/docs/agents",
@@ -221,6 +300,7 @@
       "auth": "none",
       "status": "documented",
       "featured": true,
+      "category": "docs",
       "summary": "Ask questions about any public GitHub repository.",
       "docs": "https://docs.devin.ai/work-with-devin/deepwiki-mcp",
       "note": "Public server; no account or key required."
@@ -232,6 +312,7 @@
       "auth": "none",
       "status": "documented",
       "featured": true,
+      "category": "docs",
       "summary": "Fetch version-accurate library documentation and code examples.",
       "docs": "https://github.com/upstash/context7",
       "note": "Public server; no account or key required."
@@ -243,6 +324,7 @@
       "auth": "none",
       "status": "documented",
       "featured": true,
+      "category": "docs",
       "summary": "Search web pages and technical references through Exa.",
       "docs": "https://docs.exa.ai/reference/exa-mcp",
       "note": "Public server; no account or key required."
@@ -254,6 +336,7 @@
       "auth": "none",
       "status": "documented",
       "featured": true,
+      "category": "docs",
       "summary": "Search AWS documentation and check regional availability.",
       "docs": "https://docs.aws.amazon.com/",
       "note": "Official public AWS documentation MCP endpoint; no credential required."
@@ -265,9 +348,22 @@
       "auth": "none",
       "status": "documented",
       "featured": true,
+      "category": "docs",
       "summary": "Find Microsoft documentation and code examples.",
       "docs": "https://learn.microsoft.com/en-us/training/support/mcp",
       "note": "Official public Microsoft Learn MCP server; no account or key required."
+    },
+    {
+      "id": "huggingface",
+      "name": "Hugging Face",
+      "url": "https://huggingface.co/mcp",
+      "auth": "none",
+      "status": "documented",
+      "featured": true,
+      "category": "docs",
+      "summary": "Search Hugging Face models, datasets, papers and Spaces.",
+      "docs": "https://huggingface.co/docs/hub/en/mcp",
+      "note": "Official Hugging Face remote MCP server; public read access works without a key."
     },
     {
       "id": "github",
@@ -277,6 +373,7 @@
       "env": "GITHUB_PERSONAL_ACCESS_TOKEN",
       "status": "documented",
       "featured": false,
+      "category": "dev",
       "summary": "Read repositories, issues and pull requests through GitHub's official read-only MCP.",
       "docs": "https://github.com/github/github-mcp-server",
       "note": "Use a fine-grained personal access token with only the repositories and permissions needed."

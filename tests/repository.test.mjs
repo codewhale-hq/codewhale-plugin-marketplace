@@ -104,8 +104,8 @@ test('package includes every active skill and resource, and excludes retired bod
   const out=fs.mkdtempSync(path.join(os.tmpdir(),'cw-skills-package-'));t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
   const r=packagePlugin('codewhale-skills',out),pin=JSON.parse(fs.readFileSync(path.join(r.path,'upstream.json')));
   for(const [file,digest] of Object.entries(pin.files))assert.equal(createHash('sha256').update(fs.readFileSync(path.join(r.path,file))).digest('hex'),digest,file);
-  for(const retired of ['v4-best-practices','contributor-onboarding','feedback','feishu'])assert.equal(fs.existsSync(path.join(r.path,retired)),false);
-  assert.ok(pin.skills.includes('gmail'));assert.ok(pin.skills.includes('tts'));
+  for(const retired of ['v4-best-practices','contributor-onboarding','feedback','feishu','flights','image-search','money','photos','podcast','shopping','spotify','tts'])assert.equal(fs.existsSync(path.join(r.path,retired)),false);
+  assert.ok(pin.skills.includes('gmail'));assert.ok(pin.skills.includes('plan'));
 });
 test('skill provenance check catches added, removed and altered resources without Core',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'cw-skill-pin-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
