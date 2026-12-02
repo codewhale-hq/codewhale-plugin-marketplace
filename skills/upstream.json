@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/codewhale-hq/Codewhale",
-  "commit": "d74f740a44af1673d9e21e4816bab42ff5c66a21",
-  "generation": "23",
+  "commit": "23c2109b7176533a548e027d50a0dccd9b639099",
+  "generation": "26",
   "skills": [
     "agent-experience",
     "batch",
@@ -87,7 +87,7 @@
     "docx/SKILL.md": "fb2edb80df2119e42c1febcb5eae74c15092ba1e5dfbedf91ee45118ed9c7556",
     "editing-cordis-compositions/SKILL.md": "974cc1e115bf07a8de7229c20a7e7aa7fa5cc5bfe0fbc22f86b5bc776a7298e6",
     "fleet-manager/SKILL.md": "1d279e4b6adfd3ae4edfe1cfdd1468111c4383e4fa24b5822e4e5e8785b65498",
-    "forget/SKILL.md": "167cea8d0963c6b322fd24b079fd38f3a028f36119f1eee24764e7bee19bcc1b",
+    "forget/SKILL.md": "cbd25a7a419b26909dee55ebed7d0ee21f02e4a40abd8d2fdb595925c478761c",
     "frontend-design/SKILL.md": "949cade3cba3791d63cf494079f4bf843ca0dc0b32ba152c24513076b1db6b47",
     "github/SKILL.md": "8bc65386f639da4804cfda4d9f045b00b3382db4d16f422bb0c49ac8539a2b2b",
     "gmail/SKILL.md": "e6687849ac632137db18404fa15e56aa4634f5ee18457009c8d431433c8a89e0",
@@ -97,7 +97,7 @@
     "implement/SKILL.md": "0d837b63efc177c24ab8dcb421dc9ea654efaee4332570c81661d6c8358c0b57",
     "interview/SKILL.md": "273bc3906c6bc0b9d4f10f426593dc0e6d45ad8a56d6800c0dff7cd8c5fc8310",
     "mcp-builder/SKILL.md": "49cff44bc42918c10f03763b725ae78429b5eca311d2c78b521c6de90cf160cf",
-    "mcp-discovery/SKILL.md": "39adb7d80b3522177cbba0fe8147e99841c537267bd84d1f736dadc101509357",
+    "mcp-discovery/SKILL.md": "e09e05675e804f371d36d2808b0682f470e38d2c50d08dca3fa00b035bd07c87",
     "pdf/SKILL.md": "cc368bc8eda5e061d290b00a407ea25cd22d0b1c3c1ce773c434cd9b6e5bee5b",
     "personal-goals/SKILL.md": "2c40a06551fa792b21861e9583ab8b97325f9b39d840d7a35ede4bdbb2677fb2",
     "plan/SKILL.md": "eeeac11c375b17f188522e498e242fb16c77e14a27dc87d37e49c7b4462aa975",

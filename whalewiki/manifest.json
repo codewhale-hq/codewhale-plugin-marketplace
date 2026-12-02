@@ -9,7 +9,7 @@
         {
           "path": "marketplace.json",
           "root": "repo",
-          "sha256": "a2af60071bf2667fd12b0c4e6189e3106f655fecef96bba4256e1acfcb0bcd3e",
+          "sha256": "e5a1dcad11a402733e3cedbbb25c8853aa3aa284379d1d94a8690000baee6106",
           "bytes": 24996
         },
         {
@@ -51,13 +51,13 @@
         {
           "path": "skills/upstream.json",
           "root": "repo",
-          "sha256": "bacc8876c133a44ebea6f6bd3e9c2492b7d8b6ac78511c1e36d63f20f5087ed5",
+          "sha256": "3fe5d540c5bef69d0cef416816cc7558efc7c585adeb6093123cb9e45aa2ea69",
           "bytes": 8526
         },
         {
           "path": "skills/README.md",
           "root": "repo",
-          "sha256": "abce2ef1ff57dead929409d1880d36b3b312d7a78adc9da49d43e422ea0c01fd",
+          "sha256": "0e964f46efddcbe70aba6fd5689d27eefa12e6cda6ee437a288a9abe84b2c6ec",
           "bytes": 10408
         },
         {
@@ -127,7 +127,7 @@
           "bytes": 492
         }
       ],
-      "sealed_at": "2026-12-02T00:32:05.635Z"
+      "sealed_at": "2026-12-02T12:06:04.231Z"
     },
     "pages/wiki-evidence.md": {
       "title": "How WhaleWiki earns a fresh badge",
@@ -264,5 +264,5 @@
       "sealed_at": "2026-12-01T00:37:40.037Z"
     }
   },
-  "updated_at": "2026-12-02T00:32:05.636Z"
+  "updated_at": "2026-12-02T12:06:04.232Z"
 }

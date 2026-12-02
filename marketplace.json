@@ -45,7 +45,7 @@
     {
       "name": "codewhale-skills",
       "source": "path:skills",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "description": "40 workflows for coding, research, documents, DSH plugin authoring, email and calendar. Account and tool setup is separate; see the skill directory.",
       "categories": [
         "dev",

@@ -1,6 +1,6 @@
 # Codewhale skills
 
-40 active skills from Core generation 23. Each installs as
+40 active skills from Core generation 26. Each installs as
 `codewhale-skills:<name>`. Skills provide instructions; they do not connect
 accounts, install dependencies, grant permissions, or prove live service access.
 
@@ -82,7 +82,7 @@ for the full inventory.
 
 ## Source and maintenance
 
-Generated from [Core](https://github.com/codewhale-hq/Codewhale/tree/d74f740a44af1673d9e21e4816bab42ff5c66a21/crates/skills/assets/skills) by `scripts/skills.mjs`. `upstream.json` pins the exact revision and hashes
+Generated from [Core](https://github.com/codewhale-hq/Codewhale/tree/23c2109b7176533a548e027d50a0dccd9b639099/crates/skills/assets/skills) by `scripts/skills.mjs`. `upstream.json` pins the exact revision and hashes
 of every mirrored file. `npm run check` validates the inventory and this directory;
 `npm run check -- --core ../codewhale` also compares the active Core catalog.
 
