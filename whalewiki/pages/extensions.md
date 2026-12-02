@@ -8,8 +8,11 @@ first-party Codewhale bundles (`chromewhale`, `cloudflare-workflow`,
 Tier 1 DeepSeek Harness (DSH) packages (`dsh-*`). In addition, `dsh/index.json`
 publishes the broader 25-entry DSH Market Index v1 catalog of lifecycle-admitted
 non-GPL packages. The catalog declares local or remote sources, stable IDs,
-human-readable names and versions. An entry offers installation; it does not grant
-capabilities or establish a service login.
+human-readable names, versions, one or two `categories` from a ten-word
+vocabulary (`CATEGORIES` in `scripts/check-marketplace.mjs`) and three to six
+search `keywords`. Descriptions say what a plugin does in plain words; the DSH
+format name appears only where it matters. An entry offers installation; it does
+not grant capabilities or establish a service login.
 
 Computer Use (`computer-use`) is an independently released plugin. Its catalog
 entry in `marketplace.json` pins a versioned upstream release
@@ -151,7 +154,8 @@ also catches upstream changes to membership, wording or resources.
 Run `npm run check` and `npm test && npm run check:web`. The catalog check covers
 manifest identity, declared remote hosts and skill metadata. Unit and protocol
 tests cover implementation behavior; browser tests exercise the wiki reader and Chrome extension.
-The catalog check also rejects generic manifest keywords, listed in the check
+The catalog check also rejects unknown catalog categories and generic manifest
+or catalog keywords, listed in the check
 itself: everyday words such as browser, web and wiki, and Codewhale's own
 vocabulary such as agent, MCP, model, session and tool. Keywords feed
 Codewhale's plugin offers, and a request about Codewhale itself is not a reason

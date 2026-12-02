@@ -28,6 +28,11 @@ test('catalog entries use valid remote sources or matching local bundles', () =>
       assert.equal(new URL(p.source).protocol, 'https:', `${p.name}: remote source`);
     }
     assert.ok(p.display_name && p.description, `${p.name}: display_name and description`);
+    assert.ok(
+      Array.isArray(p.categories) && p.categories.length > 0 && Array.isArray(p.keywords) && p.keywords.length > 0,
+      `${p.name}: categories and keywords`,
+    );
+    assert.doesNotMatch(p.description, /^DeepSeek Harness/, `${p.name}: plain-language description`);
     const homepage = new URL(p.homepage);
     if (homepage.hostname === 'github.com' && homepage.pathname.includes('/codewhale-plugin-marketplace')) {
       assert.equal(homepage.pathname.split('/')[1], 'codewhale-hq', `${p.name}: canonical repository owner`);

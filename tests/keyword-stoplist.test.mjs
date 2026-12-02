@@ -14,7 +14,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
  * @param {string[]} keywords
  * @param {{vendored?: boolean}} [options]
  */
-function checkCatalog(keywords, { vendored = false } = {}) {
+function checkCatalog(keywords, { vendored = false, entry = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cw-stoplist-"));
   fs.mkdirSync(path.join(dir, "scripts"));
   fs.copyFileSync(path.join(ROOT, "scripts", "check-marketplace.mjs"), path.join(dir, "scripts", "check-marketplace.mjs"));
@@ -26,7 +26,7 @@ function checkCatalog(keywords, { vendored = false } = {}) {
   if (vendored) fs.writeFileSync(path.join(bundle, ".upstream-sha"), "0".repeat(40));
   fs.writeFileSync(
     path.join(dir, "marketplace.json"),
-    JSON.stringify({ name: "test", plugins: [{ name: "demo", source: "path:plugins/demo", description: "A demo bundle." }] }),
+    JSON.stringify({ name: "test", plugins: [{ name: "demo", source: "path:plugins/demo", description: "A demo bundle.", ...entry }] }),
   );
   const run = spawnSync(process.execPath, [path.join(dir, "scripts", "check-marketplace.mjs")], { encoding: "utf8" });
   fs.rmSync(dir, { recursive: true, force: true });
@@ -62,4 +62,15 @@ test("a vendored mirror is reported, not failed, because the fix belongs upstrea
   const run = checkCatalog(["screenshot"], { vendored: true });
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /note: demo: generic keyword\(s\) 'screenshot'.*fix it upstream/);
+});
+
+test("catalog categories come from the shared vocabulary and catalog keywords obey the stoplist", () => {
+  assert.equal(checkCatalog([], { entry: { categories: ["dev"], keywords: ["demo-specific", "side-panel", "convex"] } }).status, 0);
+  const run = checkCatalog([], { entry: { categories: ["coding"], keywords: ["agents", "demo-specific", "convex"] } });
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  assert.match(run.stderr, /demo: unknown category 'coding'/);
+  assert.match(run.stderr, /demo: generic keyword\(s\) 'agents'/);
+  const shape = checkCatalog([], { entry: { categories: [], keywords: ["Mixed-Case", "a", "b"] } });
+  assert.match(shape.stderr, /categories must list 1-2/);
+  assert.match(shape.stderr, /keywords must list 3-6 distinct lowercase strings/);
 });
