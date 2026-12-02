@@ -5,6 +5,8 @@
 //   * marketplace.json parses; every entry has a unique name, a `source`
 //     Codewhale accepts (`path:`, `github:owner/repo`, `https://`), and a
 //     one-line human description (no YAML markers, no empty strings).
+//     Declared `categories` (1-2 from CATEGORIES) and `keywords` (3-6,
+//     lowercase, none from STOPLIST) are validated the same way.
 //   * `path:` sources resolve relative to this file's directory and point at
 //     a real plugin bundle — a directory holding plugin.json,
 //     kimi.plugin.json, or plugin.toml, because that is what the staged
@@ -67,7 +69,8 @@ const STOPLIST = new Set([
   "website",
   "wiki",
 ]);
-const ENTRY_FIELDS = new Set(["name", "source", "description", "version", "homepage", "display_name", "author", "icon", "platforms", "sha256"]);
+const ENTRY_FIELDS = new Set(["name", "source", "description", "categories", "keywords", "version", "homepage", "display_name", "author", "icon", "platforms", "sha256"]);
+const CATEGORIES = new Set(["agents", "browser", "cloud", "data", "design", "dev", "docs", "memory", "productivity", "review"]);
 
 const args = process.argv.slice(2);
 const coreIdx = args.indexOf("--core");
@@ -229,6 +232,22 @@ function checkSkillRoots(bundleDir, manifest) {
   }
 }
 
+function checkTags(entry, label) {
+  const list = (field, min, max) => {
+    const value = entry[field];
+    if (value === undefined) return [];
+    if (!Array.isArray(value) || value.length < min || value.length > max || value.some((v) => typeof v !== "string" || v !== v.trim().toLowerCase() || !v) || new Set(value).size !== value.length) {
+      fail(`${label}: ${field} must list ${min}-${max} distinct lowercase strings`);
+      return [];
+    }
+    return value;
+  };
+  const unknown = list("categories", 1, 2).filter((c) => !CATEGORIES.has(c));
+  if (unknown.length) fail(`${label}: unknown categor${unknown.length > 1 ? "ies" : "y"} ${unknown.map((c) => `'${c}'`).join(", ")} (use one of ${[...CATEGORIES].join(", ")})`);
+  const generic = list("keywords", 3, 6).filter((k) => STOPLIST.has(k));
+  if (generic.length) fail(`${label}: generic keyword(s) ${generic.map((k) => `'${k}'`).join(", ")} would trigger plugin offers on ordinary requests (STOPLIST in scripts/check-marketplace.mjs) — use specific terms`);
+}
+
 function checkIdentity(entry, label) {
   if (entry.sha256 !== undefined && (typeof entry.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(entry.sha256) || typeof entry.source !== "string" || !entry.source.startsWith("https://"))) fail(`${label}: sha256 must pin an HTTPS archive with 64 lowercase hexadecimal characters`);
   for (const field of ["display_name", "author"]) if (entry[field] !== undefined && (typeof entry[field] !== "string" || !entry[field].trim() || entry[field].length > 128 || /[\r\n]/.test(entry[field]))) fail(`${label}: invalid ${field}`);
@@ -251,6 +270,7 @@ if (catalog) {
     const where = `plugins[${i}]`;
     if (typeof entry !== "object" || entry === null) { fail(`${where}: entry is not an object`); continue; }
     checkIdentity(entry, entry.name || "catalog entry");
+    checkTags(entry, entry.name || "catalog entry");
     for (const key of Object.keys(entry)) if (!ENTRY_FIELDS.has(key)) note(`${where} (${entry.name ?? "?"}): unknown field '${key}' — Codewhale parses entries with a fixed field set; extra fields warn`);
     const name = entry.name;
     if (typeof name !== "string" || !/^[a-z0-9][a-z0-9._-]*$/i.test(name)) { fail(`${where}: bad or missing name`); continue; }
