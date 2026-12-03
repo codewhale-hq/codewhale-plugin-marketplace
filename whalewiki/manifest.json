@@ -4,7 +4,7 @@
   "pages": {
     "pages/extensions.md": {
       "title": "Choose and ship an extension",
-      "page_sha256": "a73560ce0e513efe735e4efa7046388a42cee1e937f9e3c71f99c383b9bdd6f4",
+      "page_sha256": "8d3a5f16a65881a52af9ab80d5d2119405af7a35f5cd12a673be938d3e854f7c",
       "sources": [
         {
           "path": "marketplace.json",
@@ -21,8 +21,8 @@
         {
           "path": "CONTRIBUTING.md",
           "root": "repo",
-          "sha256": "de9593e8b4a8b4439deb98da53b51aa7d512a8efc3c69ace56252a75f5e67a36",
-          "bytes": 2727
+          "sha256": "ea24980808f00aef70007b65427d95c50048003e6f96821c41947a2f8e9cb979",
+          "bytes": 2831
         },
         {
           "path": "scripts/package-plugin.mjs",
@@ -45,20 +45,20 @@
         {
           "path": "scripts/skills.mjs",
           "root": "repo",
-          "sha256": "ae64d40b5acfe319fc492d5740e99b89e86ea580540718c9f25ab9c9e815958c",
-          "bytes": 10752
+          "sha256": "763feaf1d81ebbfb9db1080440fce81959696b0d0f3ecf3ff556d54781938f0d",
+          "bytes": 10619
         },
         {
           "path": "skills/upstream.json",
           "root": "repo",
-          "sha256": "3fe5d540c5bef69d0cef416816cc7558efc7c585adeb6093123cb9e45aa2ea69",
-          "bytes": 8526
+          "sha256": "408aeb4d6e9a87da0ee01853c7c5d926750f38fb6756d7625ccb79a013f6ba0d",
+          "bytes": 9627
         },
         {
           "path": "skills/README.md",
           "root": "repo",
-          "sha256": "0e964f46efddcbe70aba6fd5689d27eefa12e6cda6ee437a288a9abe84b2c6ec",
-          "bytes": 10408
+          "sha256": "39674ee21a606f409459e069c97090cb676db11bf49190e10f7ad3cfb9882e39",
+          "bytes": 10190
         },
         {
           "path": "plugins/chromewhale/README.md",
@@ -127,7 +127,7 @@
           "bytes": 492
         }
       ],
-      "sealed_at": "2026-12-02T12:06:04.231Z"
+      "sealed_at": "2026-12-03T11:49:51.196Z"
     },
     "pages/wiki-evidence.md": {
       "title": "How WhaleWiki earns a fresh badge",
@@ -264,5 +264,5 @@
       "sealed_at": "2026-12-01T00:37:40.037Z"
     }
   },
-  "updated_at": "2026-12-02T12:06:04.232Z"
+  "updated_at": "2026-12-03T11:49:51.196Z"
 }

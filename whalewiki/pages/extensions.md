@@ -130,24 +130,9 @@ packager excludes local artifacts; installation remains a host operation.
 
 ## Find a skill by the job you need done
 
-The [skill directory](../../skills/README.md) groups 40 generation-23 Core workflows
-into software work, research/documents, everyday work tasks and agent extension,
-while `plugins/everyday-skills/README.md` holds the 8 opt-in lifestyle workflows. Run
-`npm run skills -- email` or `npm run skills -- review` for a filtered list.
-Each core skill installs as `codewhale-skills:<name>`; accounts, tools and permissions
-are separate prerequisites.
+The marketplace packages 40 skills for software development, documents, personal workflows and agent authoring. Six are shared with the Engine starter pack. The everyday-skills plugin offers eight additional opt-in skills. Use `npm run skills -- email` or `npm run skills -- review` to filter the [skill directory](../../skills/README.md).
 
-The active set comes from Core's catalog matrix, not every retained asset
-folder. `skills/upstream.json` records its source commit and hashes. The mirror
-includes supporting resources and excludes old generation bodies. Repository
-skills (`feedback`, `contributor-onboarding`), optional Feishu and retired v4
-instructions do not become current defaults merely because their files remain
-in Core for migration.
-
-After committing a reviewed Core update, `npm run sync:skills` refreshes the
-mirror and directory. It refuses dirty source assets or locally edited skill
-content. `npm run check` validates pinned bytes; adding `-- --core ../codewhale`
-also catches upstream changes to membership, wording or resources.
+The marketplace owns the optional skill bodies. Each Cordis guide includes its Codewhale host instructions in the registered body. After committing an Engine starter update, run `npm run sync:skills` to update shared resources. The command checks local edits before writing. `skills/upstream.json` records the source revisions and resource hashes. Run `npm run check -- --core ../codewhale` to compare the shared starters and validate every marketplace resource.
 
 ## Evidence before readiness
 
