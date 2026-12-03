@@ -11,11 +11,7 @@ Choose the smallest surface that completes the user's job:
 - `integrations/<name>/`: inbound messages/webhooks connected to the existing
   runtime. Include configuration, admission rules, lifecycle/recovery behavior,
   tests and an explicit statement of what has been exercised live.
-- `skills/`: reusable workflows. The bundled mirror has a separate Core owner;
-  preserve unrelated edits and synchronize changes through that owner.
-  Commit the reviewed Core assets first, then run `npm run sync:skills`.
-  The active catalog matrix determines membership; retained migration assets
-  do not become installable skills.
+- `skills/` contains the marketplace workflows. For changes to one of the six Engine starters, commit the reviewed Engine assets first and run `npm run sync:skills`. For optional workflows, edit the marketplace skill directly, update its resource hashes in `skills/upstream.json`, and run `npm run check`. Preserve upstream license notices and put required host-specific instructions in the skill body for clients that load only that file.
 
 An integration must not add a model loop, provider key store, approval authority
 or scheduler parallel to Codewhale. Reuse shared clients before implementing a
