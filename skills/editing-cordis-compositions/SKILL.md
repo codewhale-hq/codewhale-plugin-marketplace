@@ -82,3 +82,7 @@ A preset plugin that supplies a service must isolate the provider and all its co
 ## Extend the Host
 
 For new plugin code or profile-wide capabilities, load `cordis-plugin-development`, author a workspace bundle, and install it with `plugin_manager`. Inspect available APIs through `cordis_inspect_list` and `cordis_inspect_query`, including a mounted plugin's Config schema through the Host `Config` provider; those tools do not invoke Remote methods. Verify the installed capability before reporting completion.
+
+## Using this skill in Codewhale
+
+This skill was written for DeepSeek Harness. In Codewhale an agent preset bundle is refused at install: only the retired roster format is bridged. Do not create or change a preset here; tell the person it is not available.

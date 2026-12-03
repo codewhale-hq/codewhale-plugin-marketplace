@@ -49,14 +49,14 @@
     "batch/SKILL.md": "5b8c7bba12ae31d7afe9908aa9cfa1ef276c30e04f3cab424dc37e778de561dc",
     "best-of-n/SKILL.md": "712e4a1bdec346828c955b70ded04aff409e9a3d8f615f988f64d6af31f3d653",
     "cordis-composition-reference/references/packages.md": "7dfa3c48de4baf51ba353927734d0e00755e1541aaabda4fcb9e88b5497e58ab",
-    "cordis-composition-reference/SKILL.md": "6583a81d9f4de07032ebdee0d5ea1a925067277805798936a5297cf2bac4f5e3",
+    "cordis-composition-reference/SKILL.md": "b789eb1d151a9a8d720cd9e8c8f07ab3a82445e625e13a533417c283a75d9da7",
     "cordis-plugin-development/references/host-plugin.md": "86f774512e83fae3457c405ffc5a3ea6299d38ac84ea456b17f7731831d871f9",
     "cordis-plugin-development/references/mcp-bundle.md": "944b431411ba50582d690f03aa239044556d7a1395d50d3db69cff3920f61ff3",
     "cordis-plugin-development/references/practices.md": "5a61f4e0f754eded6116e55bbf72471fd9b128e138ea3faca120cda76701a042",
     "cordis-plugin-development/references/ui-plugin.md": "830a1710af97e3930ba5f29062e46ff78f7be3337995fbb20e85867f80339e23",
     "cordis-plugin-development/references/user-actions.md": "ecc7f1226536584d781af8f1f9dee30d7262943dada67bfd997eb7902b34a9be",
     "cordis-plugin-development/references/verification.md": "a28f7b91d0ec4592533360d11fd8a65dc2f103058e2ebf2f7e1497ad90afa9e2",
-    "cordis-plugin-development/SKILL.md": "314cb46e064e1aa4ecd9bffd9b0364eb3be7a3e8bd2678f06b0276bd88c09640",
+    "cordis-plugin-development/SKILL.md": "1c1fe0687c1f768f865fb3bc9009ac41a647fa8388ca82742b16a4e9be93d066",
     "cordis-plugin-development/templates/decoration/client.js": "bb17be70ae65f05d2cb26dd18f54448d706a89a1ba4da7ee3fe46ed46ac89f69",
     "cordis-plugin-development/templates/decoration/cordis.patch.yml": "542639675b704bbdfa7c6694011c6e57d05c403e4499baa35731902a9063e7fc",
     "cordis-plugin-development/templates/decoration/icon.svg": "4adcba5c2950e778c213101265820e287ed6b6248ba58e22840eef7690960935",
@@ -85,7 +85,7 @@
     "dependency-update/SKILL.md": "5db9b1b34ea75be40725afab2e38f5e46dccff41580fe36f1a8c737c95c20b1a",
     "document/SKILL.md": "4d37e787251935f981c69ae22fb5faf66459c22520edf28472692ed0d5c24e64",
     "docx/SKILL.md": "fb2edb80df2119e42c1febcb5eae74c15092ba1e5dfbedf91ee45118ed9c7556",
-    "editing-cordis-compositions/SKILL.md": "974cc1e115bf07a8de7229c20a7e7aa7fa5cc5bfe0fbc22f86b5bc776a7298e6",
+    "editing-cordis-compositions/SKILL.md": "52adbf0e270a5d709089e829cc6326a63150002a03ba26b3aeb6151e1aff42e6",
     "fleet-manager/SKILL.md": "1d279e4b6adfd3ae4edfe1cfdd1468111c4383e4fa24b5822e4e5e8785b65498",
     "forget/SKILL.md": "cbd25a7a419b26909dee55ebed7d0ee21f02e4a40abd8d2fdb595925c478761c",
     "frontend-design/SKILL.md": "949cade3cba3791d63cf494079f4bf843ca0dc0b32ba152c24513076b1db6b47",
@@ -132,6 +132,11 @@
   },
   "hostNotes": {
     "revision": "e7d09a550c47feb3786c70ad83796b4302ecc05e",
-    "source": "crates/skills/assets/dsh-creator/host-notes"
+    "source": "crates/skills/assets/dsh-creator/host-notes",
+    "upstreamBodies": {
+      "cordis-composition-reference/SKILL.md": "6583a81d9f4de07032ebdee0d5ea1a925067277805798936a5297cf2bac4f5e3",
+      "cordis-plugin-development/SKILL.md": "314cb46e064e1aa4ecd9bffd9b0364eb3be7a3e8bd2678f06b0276bd88c09640",
+      "editing-cordis-compositions/SKILL.md": "974cc1e115bf07a8de7229c20a7e7aa7fa5cc5bfe0fbc22f86b5bc776a7298e6"
+    }
   }
 }

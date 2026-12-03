@@ -98,7 +98,7 @@ platforms unavailable on the host; those skips are not platform acceptance.
 opt-in because they need a real Codewhale or the npm registry: `LOOP_E2E=1`
 (drives the installed TUI through tmux) and `WAB_E2E=1` (a real React build).
 
-Use `npm run skills -- email` to search the optional workflow, Office, personal, and authoring skills. The Engine installs six starters on a fresh profile. After a reviewed Engine starter change, `npm run sync:skills` refreshes those shared resources and their source pin. Each Cordis skill includes Codewhale-specific host guidance in `CODEWHALE.md`. The marketplace checks all resource hashes before updating the shared starters. See the [skill directory](skills/README.md).
+Use `npm run skills -- email` to search the optional workflow, Office, personal, and authoring skills. The Engine installs six starters on a fresh profile. After a reviewed Engine starter change, `npm run sync:skills` refreshes those shared resources and their source pin. Each Cordis skill includes Codewhale-specific host guidance in its installed instructions. The marketplace checks all resource hashes before updating the shared starters. See the [skill directory](skills/README.md).
 
 Computer Use implementation, tests and release packaging live only in its
 [canonical repository](https://github.com/codewhale-hq/codewhale-cu-plugin).
