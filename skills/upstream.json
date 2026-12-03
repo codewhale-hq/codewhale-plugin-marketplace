@@ -113,6 +113,25 @@
     "test/SKILL.md": "9c6665b525f9cdb8e89a67193a1f1d02d65cfd90cf356b9dc1dc2cffcab1d333",
     "verify/SKILL.md": "25211745e3856643be8217e0cfc51eee20ecaf67674e00b69f55cd8d38ed0a35",
     "webapp-testing/SKILL.md": "54a739f8bcdcdde838affa653d7273b944d2898eab042c2f01bd03d1a81afa27",
-    "xlsx/SKILL.md": "9f39afcb40351ffae49827440f25b820847da73d2a383136c81a47f192e997f5"
+    "xlsx/SKILL.md": "9f39afcb40351ffae49827440f25b820847da73d2a383136c81a47f192e997f5",
+    "cordis-composition-reference/CODEWHALE.md": "541cb8fc200d827c9118cb198e561b0d7bb8bd92328f1af1a4abba7eb53fb57e",
+    "cordis-plugin-development/CODEWHALE.md": "2e7f21947ec349d79482f0c57a7cf4fbd67cb4e0bd593fbb2f11dd46aeeed76a",
+    "editing-cordis-compositions/CODEWHALE.md": "df6ea257b4a9d40a1f9f2c4072c685c3b10ef9765e3853e935a60430b9147167"
+  },
+  "starter": {
+    "commit": "e7d09a550c47feb3786c70ad83796b4302ecc05e",
+    "generation": "27",
+    "skills": [
+      "forget",
+      "help",
+      "plugin-creator",
+      "review",
+      "skill-creator",
+      "skill-installer"
+    ]
+  },
+  "hostNotes": {
+    "revision": "e7d09a550c47feb3786c70ad83796b4302ecc05e",
+    "source": "crates/skills/assets/dsh-creator/host-notes"
   }
 }

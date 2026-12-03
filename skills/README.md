@@ -1,6 +1,6 @@
 # Codewhale skills
 
-40 active skills from Core generation 26. Each installs as
+40 marketplace skills, including 6 shared Engine starters. Each installs as
 `codewhale-skills:<name>`. Skills provide instructions; they do not connect
 accounts, install dependencies, grant permissions, or prove live service access.
 
@@ -17,7 +17,7 @@ for the full inventory.
 | --- | --- |
 | Gmail / Calendar | Connected account, or user-owned Google OAuth client with task-specific scopes |
 | GitHub | Authenticated `gh` or a host-provided GitHub connection |
-| Forget | Codewhale Context Lens; unavailable on hosts without that control |
+| Forget | Native memory enabled in Codewhale |
 | Documents / browser testing | The tools and dependencies stated by each skill |
 
 ## Build and maintain software
@@ -82,10 +82,4 @@ for the full inventory.
 
 ## Source and maintenance
 
-Generated from [Core](https://github.com/codewhale-hq/Codewhale/tree/23c2109b7176533a548e027d50a0dccd9b639099/crates/skills/assets/skills) by `scripts/skills.mjs`. `upstream.json` pins the exact revision and hashes
-of every mirrored file. `npm run check` validates the inventory and this directory;
-`npm run check -- --core ../codewhale` also compares the active Core catalog.
-
-`feedback` and `contributor-onboarding` are repository-local; `feishu` is optional
-and `v4-best-practices` is retired. Retained migration bodies are deliberately
-excluded, so installing this pack does not resurrect retired workflows.
+The [Engine starter pack](https://github.com/codewhale-hq/Codewhale/tree/e7d09a550c47feb3786c70ad83796b4302ecc05e/crates/skills/assets/skills) supplies six shared skills. This marketplace maintains the optional skills. The pack records each resource digest in `upstream.json`. Run `npm run check` to validate the package, or `npm run check -- --core ../codewhale` to compare the shared starters with Engine.
