@@ -8,7 +8,7 @@ The six credential-dependent URL wrappers from the initial catalog have been
 removed. They added an install/trust step without proving authentication or a
 useful tool. Their history remains in Git. The centralized
 [connections catalog](../connections/catalog.json) is the single source of truth
-for 31 trusted official remote MCP endpoints grouped across six categories
+for 32 trusted official remote MCP endpoints grouped across six categories
 (`dev`, `cloud`, `data`, `productivity`, `payments`, `docs`), including public
 docs endpoints like `cloudflare-docs`, `deepwiki`, `context7`, `aws-knowledge`,
 `microsoft-learn` and `huggingface`, plus OAuth services like Stripe, Linear,

@@ -172,6 +172,18 @@
       "note": "Official remote server; sign in with your PostHog account."
     },
     {
+      "id": "logbrew",
+      "name": "LogBrew",
+      "url": "https://logbrew.co/mcp",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": true,
+      "category": "data",
+      "summary": "Read errors, logs, traces and product analytics in LogBrew.",
+      "docs": "https://docs.logbrew.co/guides/mcp",
+      "note": "Official remote OAuth MCP server; sign in with your LogBrew account."
+    },
+    {
       "id": "prisma",
       "name": "Prisma Postgres",
       "url": "https://mcp.prisma.io/mcp",
