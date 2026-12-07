@@ -104,7 +104,7 @@ test('the top-level README links every cataloged plugin', () => {
 test('plugins that only work on some systems say so in the catalog', () => {
   const byName = Object.fromEntries(entries.map((p) => [p.name, p]));
   assert.deepEqual(byName.loop.platforms, ['macos', 'linux']);
-  assert.deepEqual(byName['computer-use'].platforms, ['macos']);
+  assert.deepEqual(byName['computer-use'].platforms, ['macos', 'windows']);
 });
 
 test('DSH Market Index v1 lists admitted non-GPL packages with canonical npm sources', () => {

@@ -16,7 +16,7 @@ open `whalewiki/whalewiki.html`. Run `npm run check:wiki` to check its evidence.
 | --- | --- | --- |
 | Understand a repo and find where to change it | [WhaleWiki](plugins/whalewiki/README.md) | Cited explanations, documentation impact lookup, six read tools and an offline reader |
 | Work in the Chrome tab you are looking at | [Codewhale for Chrome](plugins/chromewhale/README.md) | A side panel and `page_*` tools for selected tabs and frames in your own browser and sessions, gated per site. Load the bundled extension unpacked |
-| Operate a computer | [Computer Use](https://codewhale.net/computer-use) | Independently released `computer-use` plugin for app control and isolated desktops. Install the native Mac helper for permissions and Pause, Stop and Revoke controls. [Source and platform support](https://github.com/codewhale-hq/codewhale-cu-plugin) |
+| Operate a computer | [Computer Use](https://codewhale.net/computer-use) | Independently released `computer-use` plugin for macOS and Windows app control, background window capture, and live MCP App viewport. Install the native Mac or Windows helper for permissions and Pause, Stop and Revoke controls. [Source and platform support](https://github.com/codewhale-hq/codewhale-cu-plugin) |
 | Connect trusted official remote MCPs | [Connections](docs/CONNECTIONS.md) | Single canonical catalog ([`connections/catalog.json`](connections/catalog.json)) of 31 trusted remote MCP servers across 6 categories (`dev`, `cloud`, `data`, `productivity`, `payments`, `docs`), adding Railway, Clerk, Axiom, Expo, Cal.com and Hugging Face alongside Stripe, Linear, Cloudflare, Notion, Figma, Sentry, Supabase, GitHub, etc. |
 | Build and deploy on Cloudflare | [Cloudflare Workflow](plugins/cloudflare-workflow/README.md) | Workers, KV, R2, D1, Durable Objects and Pages-to-Workers skills, an offline `/cloudflare-preflight` config check, and a deploy that waits for your approval. Pair with the `cloudflare` and `cloudflare-docs` connectors |
 | Deploy to Vercel | [Vercel workflow](plugins/vercel-workflow/README.md) | Deploy (preview or production) only after you approve, environment variables, logs, Next.js config and an offline `/vercel-preflight`. Uses your own Vercel CLI login; no MCP server |
@@ -65,13 +65,13 @@ for a later build. A clean clone can use the catalog's `path:` sources directly.
 
 Computer Use is released by its [canonical repository](https://github.com/codewhale-hq/codewhale-cu-plugin).
 Its catalog entry pins `computer-use.tar.gz` to the published
-[0.16.4 release](https://github.com/codewhale-hq/codewhale-cu-plugin/releases/tag/v0.16.4)
+[0.17.3 release](https://github.com/codewhale-hq/codewhale-cu-plugin/releases/tag/v0.17.3)
 and the publisher's SHA-256. The ordinary plugin Update action checks those same
 bytes until a reviewed catalog update changes the pin. Review changed capabilities
 before enabling the updated bundle. This plugin launches `node mcp/server.mjs`
 from its bundle directory and requires Node 20 or newer on the host's PATH.
-The native permission helper is a separate app; the Codewhale desktop installs
-the matching 0.16.4 helper, and it is also available from the
+The native helper is a separate app on macOS and Windows; Codewhale Desktop
+bundles the matching 0.17.3 runtime, and standalone helpers are also available from the
 [setup page](https://codewhale.net/computer-use).
 Catalog metadata does not establish that a release asset has been published.
 This repository does not replace account connection management.
