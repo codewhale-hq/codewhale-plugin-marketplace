@@ -172,6 +172,18 @@
       "note": "Official remote server; sign in with your PostHog account."
     },
     {
+      "id": "logbrew",
+      "name": "LogBrew",
+      "url": "https://logbrew.co/mcp",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": true,
+      "category": "data",
+      "summary": "Read errors, logs, traces and product analytics in LogBrew.",
+      "docs": "https://docs.logbrew.co/guides/mcp",
+      "note": "Sign in with LogBrew and select the projects to share. Keep read-only access unless you want the agent to triage issues or set up projects."
+    },
+    {
       "id": "prisma",
       "name": "Prisma Postgres",
       "url": "https://mcp.prisma.io/mcp",

@@ -86,3 +86,16 @@ test('OAuth setup uses the released CLI command shape and the existing doctor co
   assert.ok(output.includes('codewhale doctor'));
   assert.ok(!output.includes('codewhale mcp doctor'));
 });
+
+test('LogBrew setup uses scoped OAuth and doctor leaves live verification pending', t => {
+  const output = run(t, ['show', 'logbrew']);
+  assert.ok(output.includes('codewhale mcp add logbrew --url https://logbrew.co/mcp\n'));
+  assert.ok(output.includes('codewhale mcp login logbrew\n'));
+  assert.ok(output.includes('select the projects to share'));
+  assert.ok(output.includes('Keep read-only access'));
+  const status = JSON.parse(run(t, ['doctor', 'logbrew']));
+  assert.equal(status.status, 'documented');
+  assert.equal(status.credential, 'interactive OAuth required');
+  assert.equal(status.authenticated, false);
+  assert.equal(status.tools_verified, false);
+});
