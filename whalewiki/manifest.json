@@ -185,14 +185,14 @@
         {
           "path": "integrations/upstream.json",
           "root": "repo",
-          "sha256": "4158f79f2d18d066db480bdaf4dc8b063ae0906a3512d45d1730a6630ae47e32",
-          "bytes": 6012
+          "sha256": "b429cd633d886d8e3ce121ec7e78e4a9fafafe2b9881eec41c992f75d64a23fd",
+          "bytes": 6646
         },
         {
           "path": "integrations/README.md",
           "root": "repo",
-          "sha256": "663b78ce1dbaa82b8dc178800349eab11df1747a8da516898c750ba92d8953c4",
-          "bytes": 2434
+          "sha256": "edab27a7aedeb65e774315b5e10a8420f6b79c147eeab2a95a2916d41c7ac37f",
+          "bytes": 2888
         },
         {
           "path": "scripts/integrations.mjs",
@@ -221,32 +221,32 @@
         {
           "path": "integrations/telegram-bridge/src/index.mjs",
           "root": "repo",
-          "sha256": "0acefbbfff5052e594286c747846e5a7614897ebd7875a1538c4ab1c62de7975",
-          "bytes": 46131
+          "sha256": "bfcc4d0c94a3e70df22b6dc2b905b1e2ac4857901b50448721a4eb2f3fd11b91",
+          "bytes": 46410
         },
         {
           "path": "integrations/feishu-bridge/src/index.mjs",
           "root": "repo",
-          "sha256": "f92bf8be6f61b152201841cf893f403e50084cd1b3a88e1122a16f5d0eea595d",
-          "bytes": 22092
+          "sha256": "3727bcfdf6f7138c7dbcfd4cbcfe36c00990d0f8cc25d07a3411a2ac11975c30",
+          "bytes": 25080
         },
         {
           "path": "integrations/bridge-core/src/lib.mjs",
           "root": "repo",
-          "sha256": "d853f973e4698645c8cf5e28ab4b054fa92a81c5f2470983f5e2e83496a05c51",
-          "bytes": 39987
+          "sha256": "8996f343d288d8ab0c4c37e681254d90de0f4ce3fbf6bc39451e24dbfa32da13",
+          "bytes": 44421
         },
         {
           "path": "integrations/wecom-bridge/src/index.mjs",
           "root": "repo",
-          "sha256": "e9ec82280ab36ab655b1701b86bcb5e9276e4a15dade1623b0af5cbec74a3bad",
-          "bytes": 22173
+          "sha256": "04b14b5d2ba1a35e6dd19d31623b3b5a5529e5e2bb7a6dabca3c8c35af4a08b3",
+          "bytes": 21663
         },
         {
           "path": "integrations/weixin-bridge/README.md",
           "root": "repo",
-          "sha256": "62bd3efe6e7590f7c398c58ca775cb478257683f3a335717b9cf89f9d0e3be9a",
-          "bytes": 10531
+          "sha256": "ddd38784d2fb2f66798326d383b3341aa3d180c2372206b2cd87cf69a994bfeb",
+          "bytes": 10670
         },
         {
           "path": "integrations/weixin-bridge/src/index.mjs",
@@ -257,12 +257,12 @@
         {
           "path": "integrations/weixin-bridge/src/lib.mjs",
           "root": "repo",
-          "sha256": "c4f771d19ae6ed247a35b76015524275cd06cb8acf426b6a552613c362dbe3fa",
-          "bytes": 14569
+          "sha256": "c8bb2dca3a0414c60bb4baf6b9f9682201f56db9f3d09924af39b124a1674e9b",
+          "bytes": 14694
         }
       ],
-      "sealed_at": "2026-12-12T23:46:21.577Z"
+      "sealed_at": "2026-12-12T23:52:29.949Z"
     }
   },
-  "updated_at": "2026-12-12T23:46:21.577Z"
+  "updated_at": "2026-12-12T23:52:29.949Z"
 }

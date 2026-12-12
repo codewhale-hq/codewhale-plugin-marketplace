@@ -14,14 +14,17 @@ import {
   parseCommand,
   parseEnvText,
   parseList,
+  parseQuestionAnswers,
   parseTextContent,
   preservedChatStateFields,
   readJsonSafe,
   readSse,
+  splitAtCodePoint,
   splitMessage,
   stripGroupPrefix,
   ThreadStore,
-  writeFileDurable
+  writeFileDurable,
+  observeTurn
 } from "../src/lib.mjs";
 
 test("env and primitive parsers handle bridge env conventions", () => {
@@ -37,6 +40,8 @@ test("parseTextContent supports plain text and JSON text/content wrappers", () =
   assert.equal(parseTextContent("hello"), "hello");
   assert.equal(parseTextContent(JSON.stringify({ text: "hello" })), "hello");
   assert.equal(parseTextContent(JSON.stringify({ content: "hello" })), "hello");
+  assert.equal(parseTextContent(JSON.stringify({ text: "   ", content: "fallback" })), "fallback");
+  assert.equal(parseTextContent(JSON.stringify({ text: "" })), "");
 });
 
 test("stripGroupPrefix supports direct chat types and prefixed group text", () => {
@@ -60,6 +65,15 @@ test("stripGroupPrefix supports direct chat types and prefixed group text", () =
   );
 });
 
+test("stripGroupPrefix accepts prompts after a line break or tab", () => {
+  const options = { chatType: "group", requirePrefix: true, prefix: "/cw" };
+  const prompt = "Inspect this\n  indented example";
+  assert.deepEqual(stripGroupPrefix(`/cw\n${prompt}`, options), { accepted: true, text: prompt });
+  assert.deepEqual(stripGroupPrefix(`/cw\t${prompt}`, options), { accepted: true, text: prompt });
+  assert.deepEqual(stripGroupPrefix(`/cwbot ${prompt}`, options), { accepted: false, text: "" });
+  assert.deepEqual(stripGroupPrefix("/cw", options), { accepted: true, text: "/help" });
+});
+
 test("commands map common actions while menu/start stay opt in", () => {
   assert.deepEqual(parseCommand("/allow@CodeWhaleBot ap_1 remember", { stripBotMention: true }), {
     name: "allow",
@@ -73,6 +87,23 @@ test("commands map common actions while menu/start stay opt in", () => {
   assert.deepEqual(commandAction(parseCommand("/menu")), { kind: "prompt", prompt: "/menu" });
   assert.deepEqual(commandAction(parseCommand("/menu"), { allowMenu: true }), { kind: "menu" });
   assert.deepEqual(commandAction(parseCommand("/start"), { allowStart: true }), { kind: "help" });
+});
+
+test("multi-select questions accept comma-separated option labels", () => {
+  const question = {
+    id: "actions",
+    multi_select: true,
+    options: [{ label: "Inspect files" }, { label: "List tests" }, { label: "Open, then close" }]
+  };
+  const request = { questions: [question] };
+  const answer = (label) => ({ id: question.id, label, value: label });
+  const selected = [answer("Inspect files"), answer("List tests")];
+  assert.deepEqual(parseQuestionAnswers(request, "inspect files, List tests"), selected);
+  assert.deepEqual(parseQuestionAnswers(request, "Inspect files，List tests"), selected);
+  assert.deepEqual(parseQuestionAnswers(request, "1, 2"), selected);
+  assert.deepEqual(parseQuestionAnswers(request, "Open, then close"), [answer("Open, then close")]);
+  assert.equal(parseQuestionAnswers(request, "Inspect files, Unknown"), null);
+  assert.equal(parseQuestionAnswers({ questions: [{ ...question, multi_select: false }] }, "Inspect files, List tests"), null);
 });
 
 test("state/message/runtime helpers preserve bridge behavior", () => {
@@ -102,6 +133,63 @@ test("state/message/runtime helpers preserve bridge behavior", () => {
     turnId: "",
     message: "Thread already has active turn (unknown). Wait for it to finish or send /interrupt."
   });
+});
+
+test("a long first code line does not produce a fence-only reply", () => {
+  const opening = "```text\n";
+  const closing = "\n```";
+  const line = "x".repeat(3600);
+  const chunks = splitMessage(`${opening}${line}${closing}`);
+
+  assert.equal(chunks.length, 2);
+  for (const chunk of chunks) {
+    assert.ok(chunk.startsWith(opening));
+    assert.ok(chunk.endsWith(closing));
+    assert.ok(Array.from(chunk).length <= 3500);
+  }
+  assert.equal(chunks.map((chunk) => chunk.slice(opening.length, -closing.length)).join(""), line);
+
+  const prefixed = splitMessage(`\n${opening}${line}${closing}`);
+  assert.equal(prefixed.length, 2);
+  assert.ok(prefixed[0].trimStart().startsWith(opening));
+  assert.ok(prefixed[0].includes("xxx"));
+
+  const proseThenCode = splitMessage(`Intro line\n${opening}${"y".repeat(60)}${closing}`, 30);
+  assert.equal(proseThenCode[0], "Intro line\n");
+  assert.ok(proseThenCode[1].startsWith(opening));
+  assert.ok(proseThenCode[1].includes("yyy"));
+  for (const chunk of proseThenCode) {
+    assert.ok(Array.from(chunk).length <= 30);
+    assert.equal((chunk.match(/```/g) || []).length % 2, 0);
+  }
+});
+
+test("splitMessage preserves an outer Markdown fence around literal shorter fences", () => {
+  const opening = "````markdown\n";
+  const closing = "````";
+  const example = "```js\n" + 'console.log("示例");\n'.repeat(260) + "```\n";
+  const chunks = splitMessage(`${opening}${example}${closing}`, 3500, 3800);
+
+  assert.ok(chunks.length > 1);
+  for (const chunk of chunks) {
+    assert.ok(chunk.startsWith(opening), "each reply reopens the outer four-backtick fence");
+    assert.ok(chunk.endsWith(`\n${closing}`), "each reply closes the outer four-backtick fence");
+    assert.ok(Array.from(chunk).length <= 3500);
+    assert.ok(Buffer.byteLength(chunk, "utf8") <= 3800);
+  }
+  assert.equal(chunks.map((chunk) => chunk.slice(opening.length, -closing.length)).join(""), example);
+});
+
+test("splitMessage keeps the original text when there is no room to wrap a wide fence", () => {
+  const marker = "`".repeat(12);
+  const text = `${marker}md\nhello\nworld\n${marker}`;
+  for (const [maxChars, maxBytes] of [[24, 0], [100, 24]]) {
+    const chunks = splitMessage(text, maxChars, maxBytes);
+    assert.ok(chunks.length > 1);
+    assert.ok(chunks.every((chunk) => Array.from(chunk).length <= maxChars));
+    assert.ok(!maxBytes || chunks.every((chunk) => Buffer.byteLength(chunk, "utf8") <= maxBytes));
+    assert.equal(chunks.join(""), text);
+  }
 });
 
 test("ThreadStore supports chat state, message dedupe, and action tokens", async () => {
@@ -348,6 +436,20 @@ test("splitMessage splits CJK text by bytes when a byte cap is set", () => {
   assert.equal(chunks.join(""), cjk);
 });
 
+test("splitMessage byte cap keeps code fences balanced and splits on lines", () => {
+  let reply = "下面是修改后的代码：\n```js\n";
+  for (let i = 0; i < 120; i += 1) reply += `const v${i} = ${i}; // 这是第${i}行的中文注释说明\n`;
+  reply += "```\n完成。";
+  const chunks = splitMessage(reply, 3500, 3800);
+  assert.ok(chunks.length > 1);
+  for (const chunk of chunks) {
+    assert.ok(Buffer.byteLength(chunk, "utf8") <= 3800);
+    assert.equal((chunk.match(/^```/gm) || []).length % 2, 0, chunk.slice(-40));
+  }
+  assert.equal(chunks[0].endsWith("\n```"), true);
+  assert.equal(chunks[1].startsWith("```js\nconst v"), true);
+});
+
 test("splitMessage keeps short messages single under a byte cap", () => {
   assert.deepEqual(splitMessage("hello", 3500, 3800), ["hello"]);
   const mixed = "字".repeat(100) + "x".repeat(100); // 400 bytes
@@ -359,4 +461,31 @@ test("splitMessage byte cap is opt-in", () => {
   const chunks = splitMessage(cjk, 3500, 0);
   assert.equal(chunks.length, 2); // char limit only
   assert.ok(Buffer.byteLength(chunks[0], "utf8") > 3800);
+});
+
+test("splitAtCodePoint never leaves half a surrogate pair on either side", () => {
+  assert.deepEqual(splitAtCodePoint("ab😀cd", 3), ["ab", "😀cd"]);
+  assert.deepEqual(splitAtCodePoint("ab😀cd", 4), ["ab😀", "cd"]);
+  assert.deepEqual(splitAtCodePoint("abc", 10), ["abc", ""]);
+});
+
+test("observeTurn advances the cursor only after a record's effect succeeds", async () => {
+  const threadId = "thread-1";
+  const events = [
+    { seq: 1, thread_id: threadId, turn_id: "turn-1", event: "item.delta", payload: { kind: "agent_message", delta: "hi" } },
+    { seq: 2, thread_id: threadId, turn_id: "turn-1", event: "approval.required", payload: { id: "a1" } }
+  ];
+  const body = events.map((record) => `data: ${JSON.stringify(record)}\n\n`).join("");
+  const cursors = [];
+  await assert.rejects(observeTurn({
+    fetchEvents: async () => new Response(body),
+    threadId,
+    turnId: "turn-1",
+    sinceSeq: 0,
+    timeoutMs: 1000,
+    saveCursor: async (cursor) => { cursors.push(cursor); },
+    onApproval: async () => { throw new Error("send failed"); },
+    onTerminal: async () => {}
+  }), /send failed/);
+  assert.deepEqual(cursors, [{ lastSeq: 1, responseText: "hi" }]);
 });

@@ -610,9 +610,14 @@ export function parseTextContent(content, keys = ["text", "content"]) {
   if (typeof content !== "string") return "";
   try {
     const parsed = JSON.parse(content);
+    let firstString = null;
     for (const key of keys) {
-      if (typeof parsed?.[key] === "string") return parsed[key];
+      if (typeof parsed?.[key] === "string") {
+        if (parsed[key].trim()) return parsed[key];
+        if (firstString === null) firstString = parsed[key];
+      }
     }
+    if (firstString !== null) return firstString;
   } catch {
     return content;
   }
@@ -627,7 +632,7 @@ export function stripGroupPrefix(text, { chatType, requirePrefix, prefix, direct
   }
   const marker = prefix || "/ds";
   if (trimmed === marker) return { accepted: true, text: "/help" };
-  if (trimmed.startsWith(`${marker} `)) {
+  if (trimmed.startsWith(marker) && /\s/u.test(trimmed.charAt(marker.length))) {
     return { accepted: true, text: trimmed.slice(marker.length).trim() };
   }
   return { accepted: false, text: "" };
@@ -641,7 +646,7 @@ export function parseCommand(text, options = {}) {
   const name = (options.stripBotMention ? rawName.split("@")[0] : rawName).toLowerCase();
   return {
     name,
-    args: rest.join(" ").trim()
+    args: name === "prompt" ? trimmed.slice(head.length).trimStart() : rest.join(" ")
   };
 }
 
@@ -712,26 +717,34 @@ export function splitMessage(text, maxChars = 3500, maxBytes = 0) {
   // Materialize code points once; all chunking below works on index ranges
   // instead of re-running Array.from over the shrinking remainder.
   const chars = Array.from(value);
+  const byteLimit = Math.floor(Number(maxBytes) || 0);
   let chunks;
-  if (chars.length <= limit) {
+  if (chars.length <= limit && (byteLimit <= 0 || Buffer.byteLength(value, "utf8") <= byteLimit)) {
     chunks = value ? [value] : [];
   } else {
     chunks = [];
     let offset = 0;
     let openFence = null;
     while (offset < chars.length) {
-      const next = takeRenderedSplitMessageChunk(chars, offset, limit, openFence);
+      const next = takeRenderedSplitMessageChunk(chars, offset, limit, openFence, byteLimit);
       chunks.push(next.chunk);
       offset = next.offset;
       openFence = next.openFence;
     }
   }
-  const byteLimit = Math.floor(Number(maxBytes) || 0);
   if (byteLimit <= 0) return chunks;
   // Transport caps such as WeCom's 4096-byte message limit are measured in
   // UTF-8 bytes, not characters: a 3500-character CJK reply is ~10.5 KB and
   // gets silently truncated. Split any oversized chunk on code-point bounds.
   return chunks.flatMap((chunk) => splitChunkByBytes(chunk, byteLimit));
+}
+
+export function splitAtCodePoint(text, maxChars) {
+  const value = String(text || "");
+  let cut = Math.min(value.length, Math.max(1, Math.floor(maxChars)));
+  const code = value.charCodeAt(cut - 1);
+  if (cut < value.length && cut > 1 && code >= 0xd800 && code <= 0xdbff) cut -= 1;
+  return [value.slice(0, cut), value.slice(cut)];
 }
 
 function splitChunkByBytes(chunk, maxBytes) {
@@ -752,24 +765,46 @@ function splitChunkByBytes(chunk, maxBytes) {
   return out;
 }
 
-function takeRenderedSplitMessageChunk(chars, offset, maxChars, openFence) {
-  const prefix = openFence !== null ? `\`\`\`${openFence}\n` : "";
+function codeFenceContinuation(fence, maxChars, maxBytes) {
+  if (fence === null) return "";
+  const prefix = `${fence.marker}${fence.info}\n`;
+  const closingLength = fence.marker.length + 1;
+  if (charLength(prefix) + closingLength >= maxChars) return "";
+  if (maxBytes > 0 && Buffer.byteLength(prefix, "utf8") + closingLength + 4 > maxBytes) return "";
+  return prefix;
+}
+
+function takeRenderedSplitMessageChunk(chars, offset, maxChars, openFence, maxBytes = 0) {
+  const prefix = codeFenceContinuation(openFence, maxChars, maxBytes);
   const prefixLength = charLength(prefix);
   let payloadLimit = Math.max(1, maxChars - prefixLength);
 
   while (true) {
-    const splitAt = splitMessageChunkEnd(chars, offset, payloadLimit);
-    const payload = chars.slice(offset, splitAt).join("");
+    let splitAt = splitMessageChunkEnd(chars, offset, payloadLimit);
+    let payload = chars.slice(offset, splitAt).join("");
+    if (openFence === null && splitAt < chars.length) {
+      if (/^\s*`{3,}[^\r\n`]*\r?\n\s*$/.test(payload)) {
+        splitAt = Math.min(offset + payloadLimit, chars.length);
+        payload = chars.slice(offset, splitAt).join("");
+      } else {
+        const trailingFence = /\n`{3,}[^\r\n`]*\r?\n\s*$/.exec(payload);
+        if (trailingFence && updateCodeFenceState(null, payload.slice(0, trailingFence.index + 1)) === null) {
+          splitAt = offset + charLength(payload.slice(0, trailingFence.index + 1));
+          payload = chars.slice(offset, splitAt).join("");
+        }
+      }
+    }
     const body = `${prefix}${payload}`;
     const nextOpenFence = updateCodeFenceState(openFence, payload);
-    const suffix =
-      nextOpenFence !== null && splitAt < chars.length ? (body.endsWith("\n") ? "```" : "\n```") : "";
-    // prefix/suffix are ASCII fence markup, so string length == code points.
+    const suffix = splitAt < chars.length && codeFenceContinuation(nextOpenFence, maxChars, maxBytes)
+      ? `${body.endsWith("\n") ? "" : "\n"}${nextOpenFence.marker}`
+      : "";
     const overflow = prefixLength + (splitAt - offset) + suffix.length - maxChars;
-    if (overflow <= 0 || payloadLimit === 1) {
+    const byteOverflow = maxBytes > 0 ? Buffer.byteLength(`${body}${suffix}`, "utf8") - maxBytes : 0;
+    if ((overflow <= 0 && byteOverflow <= 0) || payloadLimit === 1) {
       return { chunk: `${body}${suffix}`, offset: splitAt, openFence: nextOpenFence };
     }
-    payloadLimit = Math.max(1, payloadLimit - overflow);
+    payloadLimit = Math.max(1, payloadLimit - Math.max(overflow, Math.ceil(byteOverflow / 4)));
   }
 }
 
@@ -797,10 +832,10 @@ function charLength(text) {
 
 function updateCodeFenceState(openFence, text) {
   let current = openFence;
-  for (const match of text.matchAll(/^```([^\n`]*)\s*$/gm)) {
+  for (const [, marker, rest] of text.matchAll(/^(`{3,})([^\r\n`]*)\r?$/gm)) {
     if (current === null) {
-      current = match[1]?.trim() || "";
-    } else {
+      current = { marker, info: rest.trim() };
+    } else if (marker.length >= current.marker.length && !rest.trim()) {
       current = null;
     }
   }
@@ -964,10 +999,17 @@ export function parseQuestionAnswers(request, text) {
   for (const [index, question] of questions.entries()) {
     const reply = replies[index];
     const options = question.options || [];
+    const byLabel = (label) => label
+      ? options.filter((option) => option.label.toLowerCase() === label.toLowerCase())
+      : [];
     const picks = question.multi_select ? reply.split(/[\s,，、]+/u).filter(Boolean) : [reply];
-    const chosen = picks.every((pick) => /^\d+$/.test(pick) && Number(pick) >= 1 && Number(pick) <= options.length)
+    let chosen = picks.every((pick) => /^\d+$/.test(pick) && Number(pick) >= 1 && Number(pick) <= options.length)
       ? picks.map((pick) => options[Number(pick) - 1])
-      : options.filter((option) => option.label.toLowerCase() === reply.toLowerCase());
+      : byLabel(reply);
+    if (!chosen.length && question.multi_select) {
+      const named = reply.split(/[,，、]/u).map((label) => byLabel(label.trim()));
+      if (named.length > 1 && named.every((matches) => matches.length)) chosen = named.flat();
+    }
     if (chosen.length) {
       for (const option of chosen) answers.push({ id: question.id, label: option.label, value: option.label });
     } else if (question.allow_free_text || !options.length) {
@@ -1042,4 +1084,64 @@ export function activeTurnBlock(detail, state = {}) {
       runningTurn.id || activeTurnId || "(unknown)"
     }. Wait for it to finish or send /interrupt.`
   };
+}
+
+export function turnTerminalStatus(record) {
+  if (record.event === "turn.completed") return record.payload?.turn?.status || "completed";
+  if (record.event !== "turn.lifecycle") return null;
+  const status = record.payload?.turn?.status || record.payload?.status;
+  return ["failed", "canceled", "interrupted"].includes(status) ? status : null;
+}
+
+export function turnOutcomeText({ status, text, error }) {
+  if (status === "completed") return text.trim() || "Turn completed.";
+  return `Turn ${status}.${error ? `\n${error}` : ""}`;
+}
+
+export async function observeTurn({
+  fetchEvents,
+  threadId,
+  turnId,
+  sinceSeq,
+  responseText = "",
+  timeoutMs,
+  saveCursor,
+  onDelta = (text) => text,
+  onApproval = async () => {},
+  onTerminal,
+  onTimeout = async () => {}
+}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  let text = responseText;
+  let latestSeq = Number(sinceSeq || 0);
+  try {
+    const response = await fetchEvents(latestSeq, controller.signal);
+    if (!response.ok) throw new Error(compactRuntimeError(response.status, await readJsonSafe(response)));
+    for await (const record of readThreadEvents(response, threadId)) {
+      if (record.event === "stream.end") return false;
+      latestSeq = Math.max(latestSeq, Number(record.seq || 0));
+      if (turnId && record.turn_id === turnId) {
+        if (record.event === "item.delta" && record.payload?.kind === "agent_message") {
+          text = await onDelta(text + (record.payload.delta || ""));
+        }
+        if (record.event === "approval.required") await onApproval(record.payload || {});
+        const status = turnTerminalStatus(record);
+        if (status) {
+          const error = record.payload?.turn?.error || record.payload?.error || "";
+          await onTerminal({ status, text, error });
+          await saveCursor({ lastSeq: latestSeq, responseText: "" });
+          return true;
+        }
+      }
+      await saveCursor({ lastSeq: latestSeq, responseText: text });
+    }
+    return false;
+  } catch (error) {
+    if (error.name !== "AbortError") throw error;
+    await onTimeout(text);
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
 }

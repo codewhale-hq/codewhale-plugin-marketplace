@@ -3,7 +3,7 @@ import * as Lark from "@larksuiteoapi/node-sdk";
 import {
   activeTurnBlock,
   commandAction,
-  compactRuntimeError,
+  envFirst,
   helpText,
   incomingIdentity,
   isAllowed,
@@ -14,8 +14,10 @@ import {
   parseList,
   parseApprovalDecisionArgs,
   parseTextContent,
+  patchTurnCursor,
   preservedChatStateFields,
   splitMessage,
+  FEISHU_MAX_TEXT_CHARS,
   stripGroupPrefix
 } from "./lib.mjs";
 import {
@@ -24,12 +26,13 @@ import {
   createRuntimeClient,
   decideApproval as decideRuntimeApproval,
   listOwnedThreads,
-  readJsonSafe,
-  readThreadEvents,
   settleLegacyOwners,
   THREAD_NOT_OWNED_MESSAGE,
   ThreadOwnershipError,
-  ThreadStore as CoreThreadStore
+  ThreadStore as CoreThreadStore,
+  splitAtCodePoint,
+  observeTurn,
+  turnOutcomeText
 } from "../../bridge-core/src/lib.mjs";
 
 class ThreadStore extends CoreThreadStore {
@@ -42,24 +45,24 @@ const config = {
   appId: requiredEnv("FEISHU_APP_ID"),
   appSecret: requiredEnv("FEISHU_APP_SECRET"),
   domain: process.env.FEISHU_DOMAIN || "feishu",
-  runtimeUrl: (process.env.CODEWHALE_RUNTIME_URL || process.env.DEEPSEEK_RUNTIME_URL || "http://127.0.0.1:7878").replace(/\/+$/, ""),
-  runtimeToken: process.env.CODEWHALE_RUNTIME_TOKEN || process.env.DEEPSEEK_RUNTIME_TOKEN || requiredEnv("CODEWHALE_RUNTIME_TOKEN"),
-  workspace: process.env.CODEWHALE_WORKSPACE || process.env.DEEPSEEK_WORKSPACE || process.cwd(),
-  model: process.env.CODEWHALE_MODEL || process.env.DEEPSEEK_MODEL || "auto",
-  mode: process.env.CODEWHALE_MODE || process.env.DEEPSEEK_MODE || "agent",
-  allowShell: parseBool(process.env.CODEWHALE_ALLOW_SHELL ?? process.env.DEEPSEEK_ALLOW_SHELL, true),
-  trustMode: parseBool(process.env.CODEWHALE_TRUST_MODE ?? process.env.DEEPSEEK_TRUST_MODE, false),
-  autoApprove: parseBool(process.env.CODEWHALE_AUTO_APPROVE ?? process.env.DEEPSEEK_AUTO_APPROVE, false),
-  allowlist: parseList(process.env.CODEWHALE_CHAT_ALLOWLIST || process.env.DEEPSEEK_CHAT_ALLOWLIST),
-  allowUnlisted: parseBool(process.env.CODEWHALE_ALLOW_UNLISTED ?? process.env.DEEPSEEK_ALLOW_UNLISTED, false),
+  runtimeUrl: (envFirst(process.env, "CODEWHALE_RUNTIME_URL", "DEEPSEEK_RUNTIME_URL") || "http://127.0.0.1:7878").replace(/\/+$/, ""),
+  runtimeToken: envFirst(process.env, "CODEWHALE_RUNTIME_TOKEN", "DEEPSEEK_RUNTIME_TOKEN") || requiredEnv("CODEWHALE_RUNTIME_TOKEN"),
+  workspace: envFirst(process.env, "CODEWHALE_WORKSPACE", "DEEPSEEK_WORKSPACE") || process.cwd(),
+  model: envFirst(process.env, "CODEWHALE_MODEL", "DEEPSEEK_MODEL") || "auto",
+  mode: envFirst(process.env, "CODEWHALE_MODE", "DEEPSEEK_MODE") || "agent",
+  allowShell: parseBool(envFirst(process.env, "CODEWHALE_ALLOW_SHELL", "DEEPSEEK_ALLOW_SHELL"), true),
+  trustMode: parseBool(envFirst(process.env, "CODEWHALE_TRUST_MODE", "DEEPSEEK_TRUST_MODE"), false),
+  autoApprove: parseBool(envFirst(process.env, "CODEWHALE_AUTO_APPROVE", "DEEPSEEK_AUTO_APPROVE"), false),
+  allowlist: parseList(envFirst(process.env, "CODEWHALE_CHAT_ALLOWLIST", "DEEPSEEK_CHAT_ALLOWLIST")),
+  allowUnlisted: parseBool(envFirst(process.env, "CODEWHALE_ALLOW_UNLISTED", "DEEPSEEK_ALLOW_UNLISTED"), false),
   threadMapPath:
     process.env.FEISHU_THREAD_MAP_PATH ||
     "/var/lib/codewhale-feishu-bridge/thread-map.json",
   allowGroups: parseBool(process.env.FEISHU_ALLOW_GROUPS, false),
   requirePrefixInGroup: parseBool(process.env.FEISHU_REQUIRE_PREFIX_IN_GROUP, true),
   groupPrefix: process.env.FEISHU_GROUP_PREFIX || "/ds",
-  maxReplyChars: Number(process.env.FEISHU_MAX_REPLY_CHARS || 3500),
-  turnTimeoutMs: Number(process.env.CODEWHALE_TURN_TIMEOUT_MS || process.env.DEEPSEEK_TURN_TIMEOUT_MS || 900000)
+  maxReplyChars: clampReplyChars(process.env.FEISHU_MAX_REPLY_CHARS, 3500, FEISHU_MAX_TEXT_CHARS),
+  turnTimeoutMs: Number(envFirst(process.env, "CODEWHALE_TURN_TIMEOUT_MS", "DEEPSEEK_TURN_TIMEOUT_MS") || 900000)
 };
 
 const { runtimeJson, authHeaders } = createRuntimeClient(config);
@@ -80,6 +83,7 @@ const FEISHU_SYSTEM_PROMPT =
   "You are being controlled from a Feishu/Lark phone chat. Keep status updates concise. Ask for tool approvals when needed; do not assume mobile messages imply blanket approval.";
 
 const threadStore = await ThreadStore.open(config.threadMapPath);
+const activeTurnTasks = new Map();
 await settleLegacyOwners(
   threadStore,
   runtimeJson,
@@ -95,7 +99,7 @@ const dispatcher = new Lark.EventDispatcher({}).register({
   }
 });
 
-console.log("Starting DeepSeek Feishu bridge");
+console.log("Starting Codewhale Feishu bridge");
 console.log(`Runtime: ${config.runtimeUrl}`);
 console.log(`Workspace: ${config.workspace}`);
 if (!config.allowlist.length && !config.allowUnlisted) {
@@ -226,6 +230,8 @@ async function ensureThread(chatId, { forceNew = false } = {}) {
     threadId: thread.id,
     lastSeq: 0,
     activeTurnId: null,
+    activeReplyToMessageId: null,
+    responseText: "",
     updatedAt: new Date().toISOString()
   };
   await threadStore.recordThreadOwner(chatId, thread.id);
@@ -241,67 +247,89 @@ function turnActor(identity) {
 }
 
 async function runPrompt(chatId, prompt, identity) {
+  const replyTarget = identity?.messageId || null;
   if (!prompt.trim()) {
-    await sendText(chatId, helpText());
+    await sendText(chatId, helpText(), replyTarget ? { replyToMessageId: replyTarget } : undefined);
     return;
   }
   const actorId = turnActor(identity);
   if (!actorId) throw new ApprovalOwnershipError("turn needs its initiating human");
-  const state = await ensureThread(chatId);
-  // Use per-chat model for this turn (may differ from the thread's
-  // creation model if the user ran /model after the thread was created).
-  // / 使用 per-chat 模型执行本轮对话（如果用户在创建线程后切换过模型）。
-  const effectiveModel = state?.model || config.model;
-  const detail = await runtimeJson(`/v1/threads/${encodeURIComponent(state.threadId)}`);
-  const activeBlock = activeTurnBlock(detail, state);
-  if (activeBlock) {
-    await threadStore.patchChat(chatId, {
-      activeTurnId: activeBlock.turnId,
-      updatedAt: new Date().toISOString()
-    });
-    await sendText(chatId, activeBlock.message);
+  const hasTasks = typeof activeTurnTasks !== "undefined";
+  if (hasTasks && activeTurnTasks.has(chatId)) {
+    await sendText(
+      chatId,
+      "This chat already has an active turn or pending reply delivery. Wait for it to finish or send /interrupt.",
+      replyTarget ? { replyToMessageId: replyTarget } : undefined
+    );
     return;
   }
-  if (state.activeTurnId) {
-    await threadStore.patchChat(chatId, { activeTurnId: null });
-  }
-  const sinceSeq = Number(detail.latest_seq || state.lastSeq || 0);
-
-  const turnResponse = await runtimeJson(
-    `/v1/threads/${encodeURIComponent(state.threadId)}/turns`,
-    {
-      method: "POST",
-      body: {
-        prompt,
-        input_summary: prompt.slice(0, 200),
-        model: effectiveModel,
-        mode: config.mode,
-        allow_shell: config.allowShell,
-        trust_mode: config.trustMode,
-        auto_approve: config.autoApprove
-      }
+  const task = { chatId };
+  if (hasTasks) activeTurnTasks.set(chatId, task);
+  try {
+    const state = await ensureThread(chatId);
+    const turnReplyToMessageId = replyTarget || state?.replyToMessageId || null;
+    const deliveryOptions = { replyToMessageId: turnReplyToMessageId };
+    if (state?.activeTurnId) {
+      await sendText(
+        chatId,
+        `Thread already has active turn ${state.activeTurnId} pending delivery. Wait for it to finish or send /interrupt.`,
+        deliveryOptions
+      );
+      return;
     }
-  );
+    // Use per-chat model for this turn (may differ from the thread's
+    // creation model if the user ran /model after the thread was created).
+    // / 使用 per-chat 模型执行本轮对话（如果用户在创建线程后切换过模型）。
+    const effectiveModel = state?.model || config.model;
+    const detail = await runtimeJson(`/v1/threads/${encodeURIComponent(state.threadId)}`);
+    const activeBlock = activeTurnBlock(detail, state);
+    if (activeBlock) {
+      await sendText(chatId, activeBlock.message, deliveryOptions);
+      return;
+    }
+    const sinceSeq = Number(detail.latest_seq || state.lastSeq || 0);
 
-  const turnId = turnResponse.turn?.id;
-  // A turn the Runtime accepted keeps streaming even when its origin cannot be
-  // recorded; its approvals then fail closed and are decided from the TUI.
-  if (turnId && actorId) {
-    await threadStore.recordTurnOrigin(chatId, state.threadId, turnId, actorId);
-  }
-  await threadStore.patchChat(chatId, {
-    activeTurnId: turnId || null,
-    lastSeq: sinceSeq,
-    updatedAt: new Date().toISOString()
-  });
-  await sendText(chatId, `Started turn ${turnId || "(unknown)"}`);
+    const turnResponse = await runtimeJson(
+      `/v1/threads/${encodeURIComponent(state.threadId)}/turns`,
+      {
+        method: "POST",
+        body: {
+          prompt,
+          input_summary: prompt.slice(0, 200),
+          model: effectiveModel,
+          mode: config.mode,
+          allow_shell: config.allowShell,
+          trust_mode: config.trustMode,
+          auto_approve: config.autoApprove
+        }
+      }
+    );
 
-  if (await streamTurnEvents(chatId, state.threadId, turnId, sinceSeq)) {
-    await threadStore.finishObservedTurn(chatId, state.threadId, turnId);
+    const turnId = turnResponse.turn?.id;
+    // A turn the Runtime accepted keeps streaming even when its origin cannot be
+    // recorded; its approvals then fail closed and are decided from the TUI.
+    if (turnId && actorId) {
+      await threadStore.recordTurnOrigin(chatId, state.threadId, turnId, actorId);
+    }
+    await threadStore.patchChat(chatId, {
+      activeTurnId: turnId || null,
+      activeReplyToMessageId: turnReplyToMessageId,
+      lastSeq: sinceSeq,
+      responseText: "",
+      updatedAt: new Date().toISOString()
+    });
+    await sendText(chatId, `Started turn ${turnId || "(unknown)"}`, deliveryOptions);
+
+    if (await streamTurnEvents(chatId, state.threadId, turnId, sinceSeq, deliveryOptions)) {
+      await threadStore.finishObservedTurn(chatId, state.threadId, turnId);
+    }
+  } finally {
+    if (hasTasks && activeTurnTasks.get(chatId) === task) activeTurnTasks.delete(chatId);
   }
 }
 
 async function reattachActiveTurns(onlyThreadIds = null) {
+  const tasks = typeof activeTurnTasks === "undefined" ? null : activeTurnTasks;
   for (const [chatId, state] of threadStore.listChats()) {
     if (!state?.threadId || !state.activeTurnId) continue;
     if (onlyThreadIds && !onlyThreadIds.has(state.threadId)) continue;
@@ -312,122 +340,146 @@ async function reattachActiveTurns(onlyThreadIds = null) {
         !isAllowed(identity, config.allowlist, config.allowUnlisted)) continue;
     if (threadStore.ownershipPending(chatId, state.threadId)) continue;
     if (!threadStore.ownsThread(chatId, state.threadId)) {
-      await threadStore.patchChat(chatId, { activeTurnId: null, updatedAt: new Date().toISOString() });
-      continue;
-    }
-
-    const detail = await runtimeJson(`/v1/threads/${encodeURIComponent(state.threadId)}`);
-    const runningTurn = latestRunningTurn(detail);
-    if (!runningTurn) {
-      await threadStore.patchChat(chatId, {
+      await patchTurnCursor(threadStore, chatId, state.threadId, state.activeTurnId, {
         activeTurnId: null,
-        lastSeq: Number(detail.latest_seq || state.lastSeq || 0),
-        updatedAt: new Date().toISOString()
+        activeReplyToMessageId: null
       });
-      await sendText(chatId, `Bridge restarted. No active turn remains for ${state.threadId}.`);
       continue;
     }
+    if (tasks?.has(chatId)) continue;
 
-    const turnId = runningTurn.id || state.activeTurnId;
+    const threadId = state.threadId;
+    const turnId = state.activeTurnId;
     const sinceSeq = Number(state.lastSeq || 0);
-    await threadStore.patchChat(chatId, {
-      activeTurnId: turnId,
-      updatedAt: new Date().toISOString()
-    });
-    await sendText(
-      chatId,
-      `Bridge restarted. Reattaching to active turn ${turnId} from seq ${sinceSeq}.`
-    );
-    if (await streamTurnEvents(chatId, state.threadId, turnId, sinceSeq)) {
-      await threadStore.finishObservedTurn(chatId, state.threadId, turnId);
+    const replyToMessageId = state.activeReplyToMessageId ?? state.replyToMessageId ?? null;
+    const deliveryOptions = { replyToMessageId };
+    const task = { threadId, turnId };
+    tasks?.set(chatId, task);
+    try {
+      const detail = await runtimeJson(`/v1/threads/${encodeURIComponent(threadId)}`);
+      const turns = Array.isArray(detail?.turns) ? detail.turns : null;
+      const savedTurn = turns ? turns.find((turn) => turn?.id === turnId) || null : null;
+      if (turns && !savedTurn) {
+        await sendText(
+          chatId,
+          `Bridge restarted. Recorded turn ${turnId} was not found on ${threadId}.`,
+          deliveryOptions
+        );
+        await patchTurnCursor(threadStore, chatId, threadId, turnId, {
+          activeTurnId: null,
+          activeReplyToMessageId: null,
+          lastSeq: Number(detail.latest_seq || sinceSeq || 0),
+          responseText: ""
+        });
+        continue;
+      }
+
+      const isRunning = !savedTurn || ["queued", "in_progress"].includes(savedTurn.status);
+      if (isRunning) {
+        await sendText(
+          chatId,
+          `Bridge restarted. Reattaching to active turn ${turnId} from seq ${sinceSeq}.`,
+          deliveryOptions
+        );
+      }
+
+      const latestSeq = detail?.latest_seq != null ? Number(detail.latest_seq) : null;
+      const hasReplayEvents = isRunning || latestSeq === null || latestSeq > sinceSeq;
+      let completed = false;
+      if (hasReplayEvents) {
+        completed = await streamTurnEvents(chatId, threadId, turnId, sinceSeq, deliveryOptions);
+      }
+      if (!completed && savedTurn && !isRunning) {
+        const current = await threadStore.getChat(chatId);
+        if (current?.threadId === threadId && current?.activeTurnId === turnId) {
+          const fallbackText = turnOutcomeText({
+            status: savedTurn.status,
+            text: current.responseText || "",
+            error: savedTurn.error || ""
+          });
+          await sendText(chatId, fallbackText, deliveryOptions);
+          completed = true;
+        }
+      }
+      if (completed) {
+        await patchTurnCursor(threadStore, chatId, threadId, turnId, {
+          activeTurnId: null,
+          activeReplyToMessageId: null,
+          responseText: ""
+        });
+      }
+    } catch (error) {
+      console.error(`failed to reattach Feishu turn ${turnId} for ${chatId}`, error);
+    } finally {
+      if (tasks?.get(chatId) === task) tasks.delete(chatId);
     }
   }
 }
 
-async function streamTurnEvents(chatId, threadId, turnId, sinceSeq) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), config.turnTimeoutMs);
-  let responseText = "";
-  let latestSeq = sinceSeq;
+async function streamTurnEvents(chatId, threadId, turnId, sinceSeq, options = {}) {
   let sentProgressAt = Date.now();
-
-  try {
-    const response = await fetch(
-      `${config.runtimeUrl}/v1/threads/${encodeURIComponent(threadId)}/events?since_seq=${sinceSeq}`,
-      {
-        headers: authHeaders(),
-        signal: controller.signal
-      }
-    );
-    if (!response.ok) {
-      const body = await readJsonSafe(response);
-      throw new Error(compactRuntimeError(response.status, body));
-    }
-
-    for await (const record of readThreadEvents(response, threadId)) {
-      if (record.event === "stream.end") return false;
-      latestSeq = Math.max(latestSeq, Number(record.seq || 0));
-      await threadStore.patchChat(chatId, { lastSeq: latestSeq });
-
-      if (!turnId || record.turn_id !== turnId) continue;
-
-      if (record.event === "item.delta" && record.payload?.kind === "agent_message") {
-        responseText += record.payload.delta || "";
-        const now = Date.now();
-        if (responseText.length > config.maxReplyChars && now - sentProgressAt > 15000) {
-          await sendText(chatId, responseText.slice(0, config.maxReplyChars));
-          responseText = responseText.slice(config.maxReplyChars);
-          sentProgressAt = now;
-        }
-      }
-
-      if (record.event === "approval.required") {
-        const approval = record.payload || {};
-        await sendText(
-          chatId,
-          [
-            "Approval required",
-            `tool=${approval.tool_name || "unknown"}`,
-            `approval_id=${approval.approval_id || approval.id}`,
-            approval.description || "",
-            "",
-            `Reply /allow ${approval.approval_id || approval.id}`,
-            `Reply /deny ${approval.approval_id || approval.id}`
-          ]
-            .filter(Boolean)
-            .join("\n")
-        );
-      }
-
-      if (record.event === "turn.completed") {
-        const turn = record.payload?.turn || {};
-        const status = turn.status || "completed";
-        const error = turn.error ? `\n${turn.error}` : "";
-        if (status !== "completed") {
-          await sendText(chatId, `Turn ${status}.${error}`.trim());
-        } else {
-          await sendText(chatId, responseText.trim() || "Turn completed.");
-        }
-        return true;
-      }
-
-      if (record.event === "turn.lifecycle") {
-        const status = record.payload?.turn?.status || record.payload?.status;
-        if (["failed", "canceled", "interrupted"].includes(status)) {
-          await sendText(chatId, `Turn ${status}.`);
-          return true;
-        }
-      }
-    }
-  } catch (error) {
-    if (error.name === "AbortError") {
-      await sendText(chatId, `Turn observation timed out after ${Math.round(config.turnTimeoutMs / 1000)}s.`);
-      return false;
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeout);
-  }
+  let terminalDelivered = false;
+  const current = await threadStore.getChat(chatId);
+  const replyToMessageId = Object.prototype.hasOwnProperty.call(options || {}, "replyToMessageId")
+    ? (options.replyToMessageId || null)
+    : (current?.activeReplyToMessageId ?? current?.replyToMessageId ?? null);
+  const deliveryOptions = { replyToMessageId };
+  const initialResponseText =
+    current?.threadId === threadId && current?.activeTurnId === turnId
+      ? (current.responseText || "")
+      : "";
+  return observeTurn({
+    fetchEvents: (seq, signal) => fetch(
+      `${config.runtimeUrl}/v1/threads/${encodeURIComponent(threadId)}/events?since_seq=${seq}`,
+      { headers: authHeaders(), signal }
+    ),
+    threadId,
+    turnId,
+    sinceSeq,
+    responseText: initialResponseText,
+    timeoutMs: config.turnTimeoutMs,
+    saveCursor: (cursor) => patchTurnCursor(
+      threadStore,
+      chatId,
+      threadId,
+      turnId,
+      terminalDelivered
+        ? { ...cursor, activeTurnId: null, activeReplyToMessageId: null }
+        : cursor
+    ),
+    onDelta: async (text) => {
+      const now = Date.now();
+      if (text.length <= config.maxReplyChars || now - sentProgressAt <= 15000) return text;
+      const [head, rest] = splitAtCodePoint(text, config.maxReplyChars);
+      await sendText(chatId, head, deliveryOptions);
+      sentProgressAt = now;
+      return rest;
+    },
+    onApproval: (approval) => sendText(
+      chatId,
+      [
+        "Approval required",
+        `tool=${approval.tool_name || "unknown"}`,
+        `approval_id=${approval.approval_id || approval.id}`,
+        approval.description || "",
+        "",
+        `Reply /allow ${approval.approval_id || approval.id}`,
+        `Reply /deny ${approval.approval_id || approval.id}`
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      deliveryOptions
+    ),
+    onTerminal: async (outcome) => {
+      await sendText(chatId, turnOutcomeText(outcome), deliveryOptions);
+      terminalDelivered = true;
+    },
+    onTimeout: () => sendText(
+      chatId,
+      `Turn observation timed out after ${Math.round(config.turnTimeoutMs / 1000)}s.`,
+      deliveryOptions
+    )
+  });
 }
 
 async function sendStatus(chatId) {
@@ -487,6 +539,8 @@ async function resumeThread(chatId, args) {
     threadId,
     lastSeq: Number(detail.latest_seq || 0),
     activeTurnId: null,
+    activeReplyToMessageId: null,
+    responseText: "",
     updatedAt: new Date().toISOString()
   });
   await sendText(chatId, `Resumed thread ${threadId}`);
@@ -568,12 +622,15 @@ async function setChatModel(chatId, modelName) {
   await sendText(chatId, `Per-chat model set to: ${modelName}`);
 }
 
-async function sendText(chatId, text) {
+async function sendText(chatId, text, options = {}) {
   // Try reply API first — keeps bot responses inside the same Feishu
   // thread/topic instead of spawning new standalone topics.
   // / 优先使用 reply API，确保 bot 回复留在话题群的同一条话题内。
-  const state = await threadStore.getChat(chatId);
-  const replyToMessageId = state?.replyToMessageId || null;
+  const hasExplicitReplyTarget = Object.prototype.hasOwnProperty.call(options || {}, "replyToMessageId");
+  const state = hasExplicitReplyTarget ? null : await threadStore.getChat(chatId);
+  const replyToMessageId = hasExplicitReplyTarget
+    ? (options.replyToMessageId || null)
+    : (state?.replyToMessageId || null);
 
   const replyMessage =
     replyToMessageId
@@ -595,21 +652,33 @@ async function sendText(chatId, text) {
     };
     if (canReply) {
       try {
-        await replyMessage({
+        const result = await replyMessage({
           path: { message_id: replyToMessageId },
           data: body
         });
+        if (result?.code) {
+          throw new Error(`Feishu message reply failed (${result.code})`);
+        }
         continue;
       } catch (error) {
         canReply = false;
         console.warn("Feishu reply API failed; falling back to message create", error);
       }
     }
-    await createMessage({
+    const result = await createMessage({
       params: { receive_id_type: "chat_id" },
       data: { ...body, receive_id: chatId }
     });
+    if (result?.code) {
+      throw new Error(`Feishu message create failed (${result.code})`);
+    }
   }
+}
+
+function clampReplyChars(raw, fallback, max) {
+  const parsed = Number(raw || fallback);
+  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
+  return Math.min(Math.floor(parsed), max);
 }
 
 function requiredEnv(name) {

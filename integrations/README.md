@@ -15,6 +15,14 @@ model, workspace and allowlist. Run `codewhale serve --http` on loopback with
 its runtime token; read the selected bridge's README for its complete setup.
 No service is started merely by installing a plugin.
 
+When upgrading Feishu, check both the environment file and the variables
+inherited by the process. A blank `CODEWHALE_*` setting can now pick up an
+older `DEEPSEEK_*` value. Set `CODEWHALE_AUTO_APPROVE`, `CODEWHALE_TRUST_MODE`
+and `CODEWHALE_ALLOW_UNLISTED` explicitly to `false`. Verify the chat
+allowlist and shell setting before starting the bridge. Keep bridge logs
+and state files private because they can contain error details or partial
+replies.
+
 | Integration | Transport | Current scope |
 | --- | --- | --- |
 | [Telegram](telegram-bridge/README.md) | Bot API long polling | Existing commands, replies, thread control, approval buttons and reconnect handling |
