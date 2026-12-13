@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/codewhale-hq/Codewhale",
-  "commit": "de4681599d86a79cf29991a0d0a70a48b506ca37",
+  "commit": "d06c05f86448be29d1b5ed93c0ae20d3eef73bd9",
   "files": {
     "integrations/bridge-core/package.json": "25033f9e2720f3aa93cef149be99b0a2489afd8a72ed0592e800ad8185a8fdf8",
     "integrations/bridge-core/src/lib.mjs": "8996f343d288d8ab0c4c37e681254d90de0f4ce3fbf6bc39451e24dbfa32da13",
@@ -43,7 +43,7 @@
     "integrations/wecom-bridge/src/index.mjs": "04b14b5d2ba1a35e6dd19d31623b3b5a5529e5e2bb7a6dabca3c8c35af4a08b3",
     "integrations/wecom-bridge/src/lib.mjs": "4b2fff53288b25e50b3faec691e1d04cae1eeaeaa97e279d528a8f46315866aa",
     "integrations/wecom-bridge/test/lib.test.mjs": "0fa3a18c38be7532a9e8af55850645dae140a12b09b2f958ceb3f9e67c2d03fb",
-    "integrations/wecom-bridge/test/runtime.test.mjs": "47ea3bc7b9a4f2a60f20996f2b182f9dc8184322b49b789bbd2bd95f8e1fee23",
+    "integrations/wecom-bridge/test/runtime.test.mjs": "1c18f6adc737428a3e741f274dc8a72c8eb9a187b4790c924092ae1982bb19f9",
     "integrations/weixin-bridge/.env.example": "931a796f2e370abf7390e41ce8b3d4a56cda535161284f4b056f8b9697bf3ab2",
     "integrations/weixin-bridge/README.md": "ddd38784d2fb2f66798326d383b3341aa3d180c2372206b2cd87cf69a994bfeb",
     "integrations/weixin-bridge/package.json": "d5ebdb9ebd2fdfe355eee10c88f794b1bedb13e1545d58c57be888e3b5c1bdee",
