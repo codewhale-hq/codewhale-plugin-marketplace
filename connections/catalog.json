@@ -184,6 +184,18 @@
       "note": "Sign in with LogBrew and select the projects to share. Keep read-only access unless you want the agent to triage issues or set up projects."
     },
     {
+      "id": "revenue-scout",
+      "name": "Revenue Scout",
+      "url": "https://revenuescout.ai/api/mcp",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": false,
+      "category": "data",
+      "summary": "Read saved prospect records and evidence in your Revenue Scout workspace.",
+      "docs": "https://revenuescout.ai/product/agents",
+      "note": "Sign in with your Revenue Scout account. Start by reading a saved prospect record or its evidence. Prospect discovery can use credits."
+    },
+    {
       "id": "prisma",
       "name": "Prisma Postgres",
       "url": "https://mcp.prisma.io/mcp",
