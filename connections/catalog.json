@@ -378,6 +378,18 @@
       "note": "Official Hugging Face remote MCP server; public read access works without a key."
     },
     {
+      "id": "health-vietnam",
+      "name": "Health Vietnam",
+      "url": "https://healthvietnam.com/mcp",
+      "auth": "none",
+      "status": "documented",
+      "featured": true,
+      "category": "docs",
+      "summary": "Search multilingual medical guides, ICD-10/ATC hubs, and clinical calculators.",
+      "docs": "https://github.com/healthvietnam/healthvietnam.com/blob/main/mcp/README.md",
+      "note": "Official public read-only remote MCP server; no account or key required."
+    },
+    {
       "id": "github",
       "name": "GitHub",
       "url": "https://api.githubcopilot.com/mcp/readonly",
