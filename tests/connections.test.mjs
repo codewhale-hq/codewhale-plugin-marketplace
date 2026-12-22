@@ -85,4 +85,9 @@ test('OAuth setup uses the released CLI command shape and the existing doctor co
   assert.ok(output.includes('codewhale mcp add linear --url https://mcp.linear.app/mcp'));
   assert.ok(output.includes('codewhale doctor'));
   assert.ok(!output.includes('codewhale mcp doctor'));
+  assert.ok(output.includes('codewhale mcp login linear\n'));
+  const status = JSON.parse(run(t, ['doctor', 'linear']));
+  assert.equal(status.credential, 'interactive OAuth required');
+  assert.equal(status.authenticated, false);
+  assert.equal(status.tools_verified, false);
 });
