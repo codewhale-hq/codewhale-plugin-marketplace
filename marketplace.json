@@ -64,8 +64,8 @@
     },
     {
       "name": "computer-use",
-      "source": "https://github.com/codewhale-hq/codewhale-cu-plugin/releases/download/v0.17.5/computer-use.tar.gz",
-      "version": "0.17.5",
+      "source": "https://github.com/codewhale-hq/codewhale-cu-plugin/releases/download/v0.17.6/computer-use.tar.gz",
+      "version": "0.17.6",
       "description": "Control apps with Codewhale on macOS and Windows with background window capture, live MCP App viewport, native helper controls, and experimental Linux/Docker support.",
       "categories": [
         "productivity",
@@ -87,7 +87,7 @@
         "macos",
         "windows"
       ],
-      "sha256": "9b8acbd3594c5e647841e34864dc96d570c460279eb0b078bc600c5a2ca74d97"
+      "sha256": "e5b6691b19d98896b6d6c1f796624114ff5e96efbce3b5b2651eb59cd7ea3f47"
     },
     {
       "name": "design-review",

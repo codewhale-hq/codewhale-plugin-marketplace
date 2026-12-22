@@ -9,7 +9,7 @@
         {
           "path": "marketplace.json",
           "root": "repo",
-          "sha256": "89c3cfca187f91237898e2477f43d1bf69596d26f8cb33d8d9e96b0b3ae46251",
+          "sha256": "0b9c0609a8580ffea9d847a71650d9891323be381c6188a3e0cb2322577657d4",
           "bytes": 25100
         },
         {
@@ -127,7 +127,7 @@
           "bytes": 492
         }
       ],
-      "sealed_at": "2026-12-08T04:29:16.351Z"
+      "sealed_at": "2026-12-22T04:44:19.875Z"
     },
     "pages/wiki-evidence.md": {
       "title": "How WhaleWiki earns a fresh badge",
@@ -264,5 +264,5 @@
       "sealed_at": "2026-12-13T00:02:20.855Z"
     }
   },
-  "updated_at": "2026-12-13T00:02:20.855Z"
+  "updated_at": "2026-12-22T04:44:19.878Z"
 }
