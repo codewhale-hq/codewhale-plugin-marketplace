@@ -11,7 +11,13 @@
       "featured": true,
       "category": "payments",
       "summary": "Read Stripe account data, invoices and payment records.",
-      "enabledTools": ["get_stripe_account_info", "search_stripe_documentation", "stripe_api_search", "stripe_api_details", "stripe_api_read"],
+      "enabledTools": [
+        "get_stripe_account_info",
+        "search_stripe_documentation",
+        "stripe_api_search",
+        "stripe_api_details",
+        "stripe_api_read"
+      ],
       "docs": "https://docs.stripe.com/mcp",
       "note": "Review scopes and start with read-only tools in a test environment. Installation is not permission for a financial action."
     },
@@ -276,7 +282,14 @@
       "featured": true,
       "category": "payments",
       "summary": "Look up PayPal sandbox invoices, orders and refunds.",
-      "enabledTools": ["list_invoices", "get_invoice", "get_order", "get_refund", "list_products", "show_product_details"],
+      "enabledTools": [
+        "list_invoices",
+        "get_invoice",
+        "get_order",
+        "get_refund",
+        "list_products",
+        "show_product_details"
+      ],
       "docs": "https://developer.paypal.com/tools/mcp-server/",
       "note": "Official PayPal sandbox server scoped by default to read-only invoice, order and product lookups."
     },
@@ -289,7 +302,11 @@
       "featured": true,
       "category": "payments",
       "summary": "Search Shopify products, compare offers and inspect variants.",
-      "enabledTools": ["search_catalog", "lookup_catalog", "get_product"],
+      "enabledTools": [
+        "search_catalog",
+        "lookup_catalog",
+        "get_product"
+      ],
       "docs": "https://shopify.dev/docs/agents",
       "note": "Public product catalog MCP endpoint scoped to catalog search and product lookup."
     },
