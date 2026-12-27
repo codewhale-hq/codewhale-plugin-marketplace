@@ -377,6 +377,30 @@
       "summary": "Read repositories, issues and pull requests through GitHub's official read-only MCP.",
       "docs": "https://github.com/github/github-mcp-server",
       "note": "Use a fine-grained personal access token with only the repositories and permissions needed."
+    },
+    {
+      "id": "kling-ai",
+      "name": "Kling AI",
+      "url": "https://kling.ai/mcp/plugin",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": false,
+      "category": "productivity",
+      "summary": "Generate images, videos, and motion-control clips with Kling AI (Global).",
+      "docs": "https://kling.ai/app/mcp/guide",
+      "note": "Official Global Remote MCP server (Streamable HTTP); authorize with your Kling AI account via OAuth."
+    },
+    {
+      "id": "kling-ai-cn",
+      "name": "Kling AI (China Mainland)",
+      "url": "https://klingai.com/mcp/plugin",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": false,
+      "category": "productivity",
+      "summary": "Generate images, videos, and motion-control clips with Kling AI (China Mainland).",
+      "docs": "https://klingai.com/app/mcp/guide",
+      "note": "Official China Mainland Remote MCP server (Streamable HTTP); authorize with your klingai.com account via OAuth."
     }
   ]
 }
