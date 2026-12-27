@@ -13,6 +13,7 @@
     "check:web": "playwright test",
     "package:plugin": "node scripts/package-plugin.mjs",
     "connections": "node scripts/connections.mjs",
+    "connections:import": "node scripts/import-connections.mjs",
     "qualify": "node scripts/qualify-connections.mjs",
     "integrations": "node scripts/integrations.mjs",
     "skills": "node scripts/skills.mjs",
