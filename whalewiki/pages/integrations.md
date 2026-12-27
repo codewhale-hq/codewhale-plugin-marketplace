@@ -24,7 +24,8 @@ read, a second process and, where there is a sign-in, sign-out. On
 `--sign-in`. `npm run qualify -- preflight` records which sign-in each endpoint
 accepts from its public metadata: 14 take a client ID metadata document, 7
 more take dynamic registration, and GitHub needs a client registered ahead of
-time.
+time. It also asks each endpoint for `server/discover`: seven of the nine that
+answer without sign-in already list MCP revision 2026-07-28.
 
 `npm run connections -- list` shows the service recipes. `show <name>` prints
 documented setup commands or a configuration fragment. `doctor <name>` reports

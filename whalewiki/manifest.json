@@ -162,7 +162,7 @@
     },
     "pages/integrations.md": {
       "title": "Connections and inbound requests",
-      "page_sha256": "4ca2ee23b82d8045612dd9a8b25df347fe8fc4283939551d612fec59798f084b",
+      "page_sha256": "4669352807f9f5e87f38d0e97d5f02beed9bcce4d5c92b4af66443c3b37f9ad3",
       "sources": [
         {
           "path": "connections/catalog.json",
@@ -263,14 +263,14 @@
         {
           "path": "scripts/qualify-connections.mjs",
           "root": "repo",
-          "sha256": "7a9e780fba9a0946f16c94d058455df1fad9798867ebabce18b7e33921c46bbe",
-          "bytes": 18357
+          "sha256": "a47db888b7101bc0ed41fae9ce15610009f57b1b4dec37c590e0aa6a79eb0051",
+          "bytes": 18938
         },
         {
           "path": "connections/qualification/preflight.json",
           "root": "repo",
-          "sha256": "890df1ef4e9ec5e7de0cf63ff18a9ad66068f30b2e8774dcfee2a992610d2e20",
-          "bytes": 17210
+          "sha256": "eb37ac6004648ed8ee8082479af78614ab5f55483752454554582553ff16804d",
+          "bytes": 19376
         },
         {
           "path": "tests/qualification.test.mjs",
@@ -279,8 +279,8 @@
           "bytes": 6175
         }
       ],
-      "sealed_at": "2026-12-27T17:45:09.588Z"
+      "sealed_at": "2026-12-27T17:47:18.158Z"
     }
   },
-  "updated_at": "2026-12-27T17:45:09.747Z"
+  "updated_at": "2026-12-27T17:47:18.160Z"
 }

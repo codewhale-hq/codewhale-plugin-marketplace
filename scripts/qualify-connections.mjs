@@ -108,6 +108,12 @@ export async function preflightEntry(entry) {
     out.server = result.serverInfo?.name ?? null;
     out.server_capabilities = Object.keys(result.capabilities ?? {}).sort();
   }
+  const identity = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+    'io.modelcontextprotocol/clientInfo': { name: 'mcp-preflight', version: '0.1' }, 'io.modelcontextprotocol/clientCapabilities': {} };
+  const discover = await http('POST', entry.url, { headers: { ...mcp, 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': 'server/discover' },
+    body: { jsonrpc: '2.0', id: 'discover-1', method: 'server/discover', params: { _meta: identity } } });
+  out.discover_status = discover.status;
+  out.supported_versions = rpcResult(discover)?.supportedVersions ?? null;
   const prm = await firstJson([...(advertised ? [advertised] : []), ...wellKnown(entry.url, 'oauth-protected-resource')]);
   if (prm) {
     out.protected_resource_metadata = prm.url;

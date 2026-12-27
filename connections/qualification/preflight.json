@@ -1,11 +1,13 @@
 {
-  "checked_at": "2026-12-27T17:42:48.226Z",
+  "checked_at": "2026-12-27T17:47:04.338Z",
   "results": [
     {
       "id": "stripe",
       "url": "https://mcp.stripe.com",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.stripe.com/.well-known/oauth-protected-resource",
       "authorization_servers": [
         "https://access.stripe.com/mcp"
@@ -22,6 +24,8 @@
       "url": "https://mcp.linear.app/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.linear.app/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://mcp.linear.app"
@@ -38,6 +42,8 @@
       "url": "https://mcp.cloudflare.com/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://mcp.cloudflare.com"
@@ -60,6 +66,10 @@
         "prompts",
         "tools"
       ],
+      "discover_status": 200,
+      "supported_versions": [
+        "2026-07-28"
+      ],
       "sign_in": "none"
     },
     {
@@ -67,6 +77,8 @@
       "url": "https://mcp.railway.com",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.railway.com/.well-known/oauth-protected-resource",
       "authorization_servers": [
         "https://backboard.railway.com"
@@ -90,6 +102,10 @@
         "resources",
         "tools"
       ],
+      "discover_status": 200,
+      "supported_versions": [
+        "2026-07-28"
+      ],
       "protected_resource_metadata": "https://mcp.clerk.com/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://clerk.clerk.com"
@@ -106,6 +122,8 @@
       "url": "https://mcp.notion.com/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.notion.com/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://mcp.notion.com"
@@ -122,6 +140,8 @@
       "url": "https://mcp.figma.com/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.figma.com/.well-known/oauth-protected-resource",
       "authorization_servers": [
         "https://api.figma.com"
@@ -138,6 +158,8 @@
       "url": "https://mcp.sentry.dev/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.sentry.dev/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://mcp.sentry.dev"
@@ -154,6 +176,8 @@
       "url": "https://mcp.axiom.co/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.axiom.co/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://authorization.axiom.co"
@@ -170,6 +194,8 @@
       "url": "https://mcp.supabase.com/mcp?read_only=true",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.supabase.com/.well-known/oauth-protected-resource/mcp?read_only=true",
       "authorization_servers": [
         "https://api.supabase.com"
@@ -186,6 +212,8 @@
       "url": "https://mcp.atlassian.com/v2/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.atlassian.com/.well-known/oauth-protected-resource/v2/mcp",
       "authorization_servers": [
         "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3"
@@ -202,6 +230,8 @@
       "url": "https://mcp.neon.tech/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.neon.tech/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://mcp.neon.tech"
@@ -218,6 +248,8 @@
       "url": "https://mcp.posthog.com/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.posthog.com/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://oauth.posthog.com"
@@ -234,6 +266,8 @@
       "url": "https://mcp.prisma.io/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.prisma.io/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://auth.prisma.io"
@@ -250,6 +284,8 @@
       "url": "https://mcp.resend.com/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.resend.com/.well-known/oauth-protected-resource",
       "authorization_servers": [
         "https://api.resend.com"
@@ -266,6 +302,8 @@
       "url": "https://netlify-mcp.netlify.app/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://netlify-mcp.netlify.app/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://netlify-mcp.netlify.app/"
@@ -282,6 +320,8 @@
       "url": "https://mcp.expo.dev/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.expo.dev/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://mcp.expo.dev"
@@ -298,6 +338,8 @@
       "url": "https://mcp.semgrep.ai/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.semgrep.ai/.well-known/oauth-protected-resource",
       "authorization_servers": [
         "https://login.semgrep.dev/"
@@ -314,6 +356,8 @@
       "url": "https://mcp.intercom.com/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.intercom.com/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://mcp.intercom.com"
@@ -330,6 +374,8 @@
       "url": "https://mcp.cal.com/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.cal.com/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://mcp.cal.com"
@@ -346,6 +392,8 @@
       "url": "https://mcp.squareup.com/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.squareup.com/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://mcp.squareup.com"
@@ -362,6 +410,8 @@
       "url": "https://mcp.sandbox.paypal.com/mcp",
       "declared_auth": "oauth",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.sandbox.paypal.com/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://mcp.sandbox.paypal.com"
@@ -381,6 +431,10 @@
       "protocol_version": null,
       "server": null,
       "server_capabilities": [],
+      "discover_status": 200,
+      "supported_versions": [
+        "2026-07-28"
+      ],
       "protected_resource_metadata": "https://mcp.shop.com/.well-known/oauth-protected-resource",
       "authorization_servers": [
         "https://accounts.shop.app"
@@ -405,6 +459,10 @@
         "resources",
         "tools"
       ],
+      "discover_status": 200,
+      "supported_versions": [
+        "2026-07-28"
+      ],
       "sign_in": "none"
     },
     {
@@ -419,6 +477,10 @@
         "prompts",
         "resources",
         "tools"
+      ],
+      "discover_status": 200,
+      "supported_versions": [
+        "2026-07-28"
       ],
       "protected_resource_metadata": "https://mcp.context7.com/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
@@ -445,6 +507,8 @@
         "resources",
         "tools"
       ],
+      "discover_status": 400,
+      "supported_versions": null,
       "protected_resource_metadata": "https://mcp.exa.ai/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
         "https://auth.exa.ai"
@@ -466,6 +530,8 @@
       "server_capabilities": [
         "tools"
       ],
+      "discover_status": 200,
+      "supported_versions": null,
       "protected_resource_metadata": "https://knowledge-mcp.global.api.aws/.well-known/oauth-protected-resource",
       "authorization_servers": [],
       "sign_in": "none"
@@ -483,6 +549,10 @@
         "resources",
         "tools"
       ],
+      "discover_status": 200,
+      "supported_versions": [
+        "2026-07-28"
+      ],
       "sign_in": "none"
     },
     {
@@ -496,6 +566,10 @@
         "extensions",
         "resources",
         "tools"
+      ],
+      "discover_status": 200,
+      "supported_versions": [
+        "2026-07-28"
       ],
       "protected_resource_metadata": "https://huggingface.co/.well-known/oauth-protected-resource/mcp",
       "authorization_servers": [
@@ -513,6 +587,8 @@
       "url": "https://api.githubcopilot.com/mcp/readonly",
       "declared_auth": "bearer",
       "http_status": 401,
+      "discover_status": 401,
+      "supported_versions": null,
       "protected_resource_metadata": "https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/readonly",
       "authorization_servers": [
         "https://github.com/login/oauth"
