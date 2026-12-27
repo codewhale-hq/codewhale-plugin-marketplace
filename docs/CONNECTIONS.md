@@ -40,9 +40,43 @@ an existing config or copy tokens. `doctor` reports local prerequisites; it neve
 claims a token is authenticated or a tool works. It does not make network calls.
 
 [connections/catalog.json](../connections/catalog.json) contains the endpoint,
-auth method, qualification status and primary documentation. `documented` means
-the service documents the route; it does **not** mean this checkout completed
-its login. Use the official docs linked there before granting access.
+auth method, qualification status and primary documentation. The status is
+written by the qualification runner from a receipt, never by hand:
+
+| Status | Meaning |
+| --- | --- |
+| `qualified` | The released Codewhale client connected to the real endpoint, listed tools, made one read, did it again in a new process and, where there is a sign-in, lost access after sign-out |
+| `needs-sign-in` | The route is documented and answers; nobody has signed in to run it yet |
+| `needs-read` | It connects and lists tools, but the entry names no read to try |
+| `failed` | A step failed; the receipt says which |
+| `documented` | A sign-in-free route that has not been run |
+
+Clients list `qualified` entries. Anything else stays reachable by adding its
+URL by hand. Use the official docs linked in the entry before granting access.
+
+## Qualify a connection
+
+```sh
+npm run qualify -- preflight
+npm run qualify -- run
+npm run qualify -- run --sign-in --only linear
+npm run qualify -- apply
+```
+
+`preflight` reads each endpoint's public MCP and OAuth metadata and records
+which sign-in it accepts: a client ID metadata document, dynamic registration,
+or a client registered ahead of time. It sends no credential and registers
+nothing. `run` drives the `codewhale` on your `PATH` in a throwaway profile
+with usage reporting off, and writes one receipt per entry under
+`connections/qualification/`. Without `--sign-in` it runs only the entries that
+need none. With `--sign-in` it opens each vendor's consent page in turn; sign in
+with an account you are happy to test with, and the runner signs out again
+before it moves on. `apply` writes the statuses into the catalog.
+
+Each entry names its read under `qualify.read`: a tool, its arguments and,
+optionally, text the result must contain. Pick a read that changes nothing.
+A receipt records `kind`. A run against a local test server is a `fixture`
+and never changes a vendor entry's status.
 
 For a supported OAuth service, the ordinary terminal flow is:
 

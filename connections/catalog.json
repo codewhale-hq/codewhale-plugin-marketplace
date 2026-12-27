@@ -7,7 +7,7 @@
       "name": "Stripe",
       "url": "https://mcp.stripe.com",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "payments",
       "summary": "Read Stripe account data, invoices and payment records.",
@@ -26,7 +26,7 @@
       "name": "Linear",
       "url": "https://mcp.linear.app/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "dev",
       "summary": "Find, create and update issues and projects.",
@@ -38,7 +38,7 @@
       "name": "Cloudflare",
       "url": "https://mcp.cloudflare.com/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "cloud",
       "summary": "Manage Workers, DNS and the rest of your Cloudflare account.",
@@ -50,19 +50,27 @@
       "name": "Cloudflare Docs",
       "url": "https://docs.mcp.cloudflare.com/mcp",
       "auth": "none",
-      "status": "documented",
+      "status": "qualified",
       "featured": true,
       "category": "docs",
       "summary": "Search current Cloudflare documentation and Workers reference.",
       "docs": "https://developers.cloudflare.com/workers/",
-      "note": "Public Cloudflare documentation MCP server; no account or credential required."
+      "note": "Public Cloudflare documentation MCP server; no account or credential required.",
+      "qualify": {
+        "read": {
+          "tool": "search_cloudflare_documentation",
+          "arguments": {
+            "query": "Workers KV limits"
+          }
+        }
+      }
     },
     {
       "id": "railway",
       "name": "Railway",
       "url": "https://mcp.railway.com",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "cloud",
       "summary": "Manage Railway projects, services, deployments and logs.",
@@ -74,7 +82,7 @@
       "name": "Clerk",
       "url": "https://mcp.clerk.com/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "dev",
       "summary": "Manage Clerk apps, users, domains and SDK snippets.",
@@ -86,7 +94,7 @@
       "name": "Notion",
       "url": "https://mcp.notion.com/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "productivity",
       "summary": "Search, read and update your pages and databases.",
@@ -98,7 +106,7 @@
       "name": "Figma",
       "url": "https://mcp.figma.com/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "productivity",
       "summary": "Read designs and components from your Figma files.",
@@ -110,7 +118,7 @@
       "name": "Sentry",
       "url": "https://mcp.sentry.dev/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "data",
       "summary": "Look into errors and performance problems in your projects.",
@@ -122,7 +130,7 @@
       "name": "Axiom",
       "url": "https://mcp.axiom.co/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "data",
       "summary": "Query logs, metrics and datasets with APL in Axiom.",
@@ -134,7 +142,7 @@
       "name": "Supabase",
       "url": "https://mcp.supabase.com/mcp?read_only=true",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "data",
       "summary": "Inspect Supabase databases in read-only mode.",
@@ -146,7 +154,7 @@
       "name": "Atlassian Rovo",
       "url": "https://mcp.atlassian.com/v2/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "dev",
       "summary": "Search Jira issues and Confluence pages.",
@@ -158,7 +166,7 @@
       "name": "Neon",
       "url": "https://mcp.neon.tech/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "data",
       "summary": "Manage Neon Serverless Postgres projects and branches.",
@@ -170,7 +178,7 @@
       "name": "PostHog",
       "url": "https://mcp.posthog.com/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "data",
       "summary": "Query product analytics, insights and experiments in PostHog.",
@@ -182,7 +190,7 @@
       "name": "Prisma Postgres",
       "url": "https://mcp.prisma.io/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "data",
       "summary": "Manage Prisma Postgres databases and inspect schemas.",
@@ -194,7 +202,7 @@
       "name": "Resend",
       "url": "https://mcp.resend.com/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "productivity",
       "summary": "Inspect Resend domains, emails and sending activity.",
@@ -206,7 +214,7 @@
       "name": "Netlify",
       "url": "https://netlify-mcp.netlify.app/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "cloud",
       "summary": "Manage Netlify sites, builds and deployments.",
@@ -218,7 +226,7 @@
       "name": "Expo",
       "url": "https://mcp.expo.dev/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "cloud",
       "summary": "Build, test and manage Expo and EAS mobile apps.",
@@ -230,7 +238,7 @@
       "name": "Semgrep",
       "url": "https://mcp.semgrep.ai/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "dev",
       "summary": "Run static security scans and review Semgrep findings.",
@@ -242,7 +250,7 @@
       "name": "Intercom",
       "url": "https://mcp.intercom.com/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "productivity",
       "summary": "Look up customer conversations and contacts.",
@@ -254,7 +262,7 @@
       "name": "Cal.com",
       "url": "https://mcp.cal.com/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "productivity",
       "summary": "Check availability and manage Cal.com bookings and event types.",
@@ -266,7 +274,7 @@
       "name": "Square",
       "url": "https://mcp.squareup.com/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "payments",
       "summary": "Look up payments, orders and inventory.",
@@ -278,7 +286,7 @@
       "name": "PayPal Sandbox",
       "url": "https://mcp.sandbox.paypal.com/mcp",
       "auth": "oauth",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": true,
       "category": "payments",
       "summary": "Look up PayPal sandbox invoices, orders and refunds.",
@@ -298,7 +306,7 @@
       "name": "Shop by Shopify",
       "url": "https://mcp.shop.com",
       "auth": "none",
-      "status": "documented",
+      "status": "qualified",
       "featured": true,
       "category": "payments",
       "summary": "Search Shopify products, compare offers and inspect variants.",
@@ -308,79 +316,141 @@
         "get_product"
       ],
       "docs": "https://shopify.dev/docs/agents",
-      "note": "Public product catalog MCP endpoint scoped to catalog search and product lookup."
+      "note": "Public product catalog MCP endpoint scoped to catalog search and product lookup.",
+      "qualify": {
+        "read": {
+          "tool": "search_catalog",
+          "arguments": {
+            "catalog": {
+              "query": "water bottle"
+            }
+          }
+        }
+      }
     },
     {
       "id": "deepwiki",
       "name": "DeepWiki",
       "url": "https://mcp.deepwiki.com/mcp",
       "auth": "none",
-      "status": "documented",
+      "status": "qualified",
       "featured": true,
       "category": "docs",
       "summary": "Ask questions about any public GitHub repository.",
       "docs": "https://docs.devin.ai/work-with-devin/deepwiki-mcp",
-      "note": "Public server; no account or key required."
+      "note": "Public server; no account or key required.",
+      "qualify": {
+        "read": {
+          "tool": "read_wiki_structure",
+          "arguments": {
+            "repoName": "modelcontextprotocol/servers"
+          }
+        }
+      }
     },
     {
       "id": "context7",
       "name": "Context7",
       "url": "https://mcp.context7.com/mcp",
       "auth": "none",
-      "status": "documented",
+      "status": "qualified",
       "featured": true,
       "category": "docs",
       "summary": "Fetch version-accurate library documentation and code examples.",
       "docs": "https://github.com/upstash/context7",
-      "note": "Public server; no account or key required."
+      "note": "Public server; no account or key required.",
+      "qualify": {
+        "read": {
+          "tool": "resolve-library-id",
+          "arguments": {
+            "libraryName": "React",
+            "query": "state hooks"
+          }
+        }
+      }
     },
     {
       "id": "exa",
       "name": "Exa",
       "url": "https://mcp.exa.ai/mcp",
       "auth": "none",
-      "status": "documented",
+      "status": "qualified",
       "featured": true,
       "category": "docs",
       "summary": "Search web pages and technical references through Exa.",
       "docs": "https://docs.exa.ai/reference/exa-mcp",
-      "note": "Public server; no account or key required."
+      "note": "Public server; no account or key required.",
+      "qualify": {
+        "read": {
+          "tool": "web_search_exa",
+          "arguments": {
+            "query": "Model Context Protocol specification",
+            "objective": "find the official specification site"
+          }
+        }
+      }
     },
     {
       "id": "aws-knowledge",
       "name": "AWS Knowledge",
       "url": "https://knowledge-mcp.global.api.aws",
       "auth": "none",
-      "status": "documented",
+      "status": "qualified",
       "featured": true,
       "category": "docs",
       "summary": "Search AWS documentation and check regional availability.",
       "docs": "https://docs.aws.amazon.com/",
-      "note": "Official public AWS documentation MCP endpoint; no credential required."
+      "note": "Official public AWS documentation MCP endpoint; no credential required.",
+      "qualify": {
+        "read": {
+          "tool": "aws___search_documentation",
+          "arguments": {
+            "search_phrase": "S3 lifecycle rules"
+          }
+        }
+      }
     },
     {
       "id": "microsoft-learn",
       "name": "Microsoft Learn",
       "url": "https://learn.microsoft.com/api/mcp",
       "auth": "none",
-      "status": "documented",
+      "status": "qualified",
       "featured": true,
       "category": "docs",
       "summary": "Find Microsoft documentation and code examples.",
       "docs": "https://learn.microsoft.com/en-us/training/support/mcp",
-      "note": "Official public Microsoft Learn MCP server; no account or key required."
+      "note": "Official public Microsoft Learn MCP server; no account or key required.",
+      "qualify": {
+        "read": {
+          "tool": "microsoft_docs_search",
+          "arguments": {
+            "query": "Azure Functions triggers"
+          }
+        }
+      }
     },
     {
       "id": "huggingface",
       "name": "Hugging Face",
       "url": "https://huggingface.co/mcp",
       "auth": "none",
-      "status": "documented",
+      "status": "qualified",
       "featured": true,
       "category": "docs",
       "summary": "Search Hugging Face models, datasets, papers and Spaces.",
       "docs": "https://huggingface.co/docs/hub/en/mcp",
-      "note": "Official Hugging Face remote MCP server; public read access works without a key."
+      "note": "Official Hugging Face remote MCP server; public read access works without a key.",
+      "qualify": {
+        "read": {
+          "tool": "hub_repo_details",
+          "arguments": {
+            "repo_ids": [
+              "openai-community/gpt2"
+            ]
+          }
+        }
+      }
     },
     {
       "id": "github",
@@ -388,12 +458,13 @@
       "url": "https://api.githubcopilot.com/mcp/readonly",
       "auth": "bearer",
       "env": "GITHUB_PERSONAL_ACCESS_TOKEN",
-      "status": "documented",
+      "status": "needs-sign-in",
       "featured": false,
       "category": "dev",
       "summary": "Read repositories, issues and pull requests through GitHub's official read-only MCP.",
       "docs": "https://github.com/github/github-mcp-server",
       "note": "Use a fine-grained personal access token with only the repositories and permissions needed."
     }
-  ]
+  ],
+  "qualified_at": "2026-12-27"
 }

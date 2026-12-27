@@ -1,0 +1,528 @@
+{
+  "checked_at": "2026-12-27T17:42:48.226Z",
+  "results": [
+    {
+      "id": "stripe",
+      "url": "https://mcp.stripe.com",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.stripe.com/.well-known/oauth-protected-resource",
+      "authorization_servers": [
+        "https://access.stripe.com/mcp"
+      ],
+      "issuer": "https://access.stripe.com/mcp",
+      "client_id_metadata_document": false,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "dynamic-registration"
+    },
+    {
+      "id": "linear",
+      "url": "https://mcp.linear.app/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.linear.app/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://mcp.linear.app"
+      ],
+      "issuer": "https://mcp.linear.app",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "cloudflare",
+      "url": "https://mcp.cloudflare.com/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://mcp.cloudflare.com"
+      ],
+      "issuer": "https://mcp.cloudflare.com",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "cloudflare-docs",
+      "url": "https://docs.mcp.cloudflare.com/mcp",
+      "declared_auth": "none",
+      "http_status": 200,
+      "protocol_version": "2025-11-25",
+      "server": "docs-ai-search",
+      "server_capabilities": [
+        "prompts",
+        "tools"
+      ],
+      "sign_in": "none"
+    },
+    {
+      "id": "railway",
+      "url": "https://mcp.railway.com",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.railway.com/.well-known/oauth-protected-resource",
+      "authorization_servers": [
+        "https://backboard.railway.com"
+      ],
+      "issuer": "https://backboard.railway.com",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": false,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "clerk",
+      "url": "https://mcp.clerk.com/mcp",
+      "declared_auth": "oauth",
+      "http_status": 200,
+      "protocol_version": "2025-11-25",
+      "server": "Clerk MCP Server",
+      "server_capabilities": [
+        "extensions",
+        "resources",
+        "tools"
+      ],
+      "protected_resource_metadata": "https://mcp.clerk.com/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://clerk.clerk.com"
+      ],
+      "issuer": "https://clerk.clerk.com",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "none"
+    },
+    {
+      "id": "notion",
+      "url": "https://mcp.notion.com/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.notion.com/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://mcp.notion.com"
+      ],
+      "issuer": "https://mcp.notion.com",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "figma",
+      "url": "https://mcp.figma.com/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.figma.com/.well-known/oauth-protected-resource",
+      "authorization_servers": [
+        "https://api.figma.com"
+      ],
+      "issuer": "https://api.figma.com",
+      "client_id_metadata_document": false,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "dynamic-registration"
+    },
+    {
+      "id": "sentry",
+      "url": "https://mcp.sentry.dev/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.sentry.dev/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://mcp.sentry.dev"
+      ],
+      "issuer": "https://mcp.sentry.dev",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "axiom",
+      "url": "https://mcp.axiom.co/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.axiom.co/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://authorization.axiom.co"
+      ],
+      "issuer": "https://authorization.axiom.co",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "supabase",
+      "url": "https://mcp.supabase.com/mcp?read_only=true",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.supabase.com/.well-known/oauth-protected-resource/mcp?read_only=true",
+      "authorization_servers": [
+        "https://api.supabase.com"
+      ],
+      "issuer": "https://api.supabase.com",
+      "client_id_metadata_document": false,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": false,
+      "sign_in": "dynamic-registration"
+    },
+    {
+      "id": "atlassian",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.atlassian.com/.well-known/oauth-protected-resource/v2/mcp",
+      "authorization_servers": [
+        "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3"
+      ],
+      "issuer": "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "neon",
+      "url": "https://mcp.neon.tech/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.neon.tech/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://mcp.neon.tech"
+      ],
+      "issuer": "https://mcp.neon.tech",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "posthog",
+      "url": "https://mcp.posthog.com/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.posthog.com/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://oauth.posthog.com"
+      ],
+      "issuer": "https://oauth.posthog.com",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "prisma",
+      "url": "https://mcp.prisma.io/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.prisma.io/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://auth.prisma.io"
+      ],
+      "issuer": "https://auth.prisma.io",
+      "client_id_metadata_document": false,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": false,
+      "sign_in": "dynamic-registration"
+    },
+    {
+      "id": "resend",
+      "url": "https://mcp.resend.com/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.resend.com/.well-known/oauth-protected-resource",
+      "authorization_servers": [
+        "https://api.resend.com"
+      ],
+      "issuer": "https://api.resend.com",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "netlify",
+      "url": "https://netlify-mcp.netlify.app/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://netlify-mcp.netlify.app/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://netlify-mcp.netlify.app/"
+      ],
+      "issuer": "https://netlify-mcp.netlify.app/",
+      "client_id_metadata_document": false,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": false,
+      "sign_in": "dynamic-registration"
+    },
+    {
+      "id": "expo",
+      "url": "https://mcp.expo.dev/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.expo.dev/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://mcp.expo.dev"
+      ],
+      "issuer": "https://mcp.expo.dev",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "semgrep",
+      "url": "https://mcp.semgrep.ai/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.semgrep.ai/.well-known/oauth-protected-resource",
+      "authorization_servers": [
+        "https://login.semgrep.dev/"
+      ],
+      "issuer": "https://login.semgrep.dev",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "intercom",
+      "url": "https://mcp.intercom.com/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.intercom.com/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://mcp.intercom.com"
+      ],
+      "issuer": "https://mcp.intercom.com",
+      "client_id_metadata_document": false,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "dynamic-registration"
+    },
+    {
+      "id": "calcom",
+      "url": "https://mcp.cal.com/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.cal.com/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://mcp.cal.com"
+      ],
+      "issuer": "https://mcp.cal.com",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "square",
+      "url": "https://mcp.squareup.com/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.squareup.com/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://mcp.squareup.com"
+      ],
+      "issuer": "https://mcp.squareup.com",
+      "client_id_metadata_document": false,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "dynamic-registration"
+    },
+    {
+      "id": "paypal-sandbox",
+      "url": "https://mcp.sandbox.paypal.com/mcp",
+      "declared_auth": "oauth",
+      "http_status": 401,
+      "protected_resource_metadata": "https://mcp.sandbox.paypal.com/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://mcp.sandbox.paypal.com"
+      ],
+      "issuer": "https://mcp.sandbox.paypal.com",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "client-id-metadata-document"
+    },
+    {
+      "id": "shop",
+      "url": "https://mcp.shop.com",
+      "declared_auth": "none",
+      "http_status": 200,
+      "protocol_version": null,
+      "server": null,
+      "server_capabilities": [],
+      "protected_resource_metadata": "https://mcp.shop.com/.well-known/oauth-protected-resource",
+      "authorization_servers": [
+        "https://accounts.shop.app"
+      ],
+      "issuer": "https://accounts.shop.app",
+      "client_id_metadata_document": true,
+      "dynamic_registration": false,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "none"
+    },
+    {
+      "id": "deepwiki",
+      "url": "https://mcp.deepwiki.com/mcp",
+      "declared_auth": "none",
+      "http_status": 200,
+      "protocol_version": "2025-11-25",
+      "server": "DeepWiki",
+      "server_capabilities": [
+        "logging",
+        "prompts",
+        "resources",
+        "tools"
+      ],
+      "sign_in": "none"
+    },
+    {
+      "id": "context7",
+      "url": "https://mcp.context7.com/mcp",
+      "declared_auth": "none",
+      "http_status": 200,
+      "protocol_version": "2025-11-25",
+      "server": "Context7",
+      "server_capabilities": [
+        "extensions",
+        "prompts",
+        "resources",
+        "tools"
+      ],
+      "protected_resource_metadata": "https://mcp.context7.com/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://clerk.context7.com",
+        "https://context7.com"
+      ],
+      "issuer": "https://clerk.context7.com",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "none"
+    },
+    {
+      "id": "exa",
+      "url": "https://mcp.exa.ai/mcp",
+      "declared_auth": "none",
+      "http_status": 200,
+      "protocol_version": "2025-11-25",
+      "server": "exa-search-server",
+      "server_capabilities": [
+        "extensions",
+        "prompts",
+        "resources",
+        "tools"
+      ],
+      "protected_resource_metadata": "https://mcp.exa.ai/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://auth.exa.ai"
+      ],
+      "issuer": "https://auth.exa.ai",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "none"
+    },
+    {
+      "id": "aws-knowledge",
+      "url": "https://knowledge-mcp.global.api.aws",
+      "declared_auth": "none",
+      "http_status": 200,
+      "protocol_version": "2025-03-26",
+      "server": "AWSKnowledgeMCP",
+      "server_capabilities": [
+        "tools"
+      ],
+      "protected_resource_metadata": "https://knowledge-mcp.global.api.aws/.well-known/oauth-protected-resource",
+      "authorization_servers": [],
+      "sign_in": "none"
+    },
+    {
+      "id": "microsoft-learn",
+      "url": "https://learn.microsoft.com/api/mcp",
+      "declared_auth": "none",
+      "http_status": 200,
+      "protocol_version": "2025-11-25",
+      "server": "Microsoft Learn MCP Server",
+      "server_capabilities": [
+        "logging",
+        "prompts",
+        "resources",
+        "tools"
+      ],
+      "sign_in": "none"
+    },
+    {
+      "id": "huggingface",
+      "url": "https://huggingface.co/mcp",
+      "declared_auth": "none",
+      "http_status": 200,
+      "protocol_version": "2025-11-25",
+      "server": "co.huggingface/mcp",
+      "server_capabilities": [
+        "extensions",
+        "resources",
+        "tools"
+      ],
+      "protected_resource_metadata": "https://huggingface.co/.well-known/oauth-protected-resource/mcp",
+      "authorization_servers": [
+        "https://huggingface.co"
+      ],
+      "issuer": "https://huggingface.co",
+      "client_id_metadata_document": true,
+      "dynamic_registration": true,
+      "pkce_s256": true,
+      "revocation_endpoint": true,
+      "sign_in": "none"
+    },
+    {
+      "id": "github",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "declared_auth": "bearer",
+      "http_status": 401,
+      "protected_resource_metadata": "https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp/readonly",
+      "authorization_servers": [
+        "https://github.com/login/oauth"
+      ],
+      "issuer": "https://github.com/login/oauth",
+      "client_id_metadata_document": false,
+      "dynamic_registration": false,
+      "pkce_s256": true,
+      "revocation_endpoint": false,
+      "sign_in": "pre-registered-client"
+    }
+  ]
+}

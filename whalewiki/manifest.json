@@ -39,8 +39,8 @@
         {
           "path": "package.json",
           "root": "repo",
-          "sha256": "12f37dd215845a9e689dc77d796afb69c5df01fd1cce0857a2c5ed1dd81e4fed",
-          "bytes": 1157
+          "sha256": "e4e3093762b3ab39621ac74936b24673fc08121c407919f09646f38be31a9d36",
+          "bytes": 1212
         },
         {
           "path": "scripts/skills.mjs",
@@ -127,7 +127,7 @@
           "bytes": 492
         }
       ],
-      "sealed_at": "2026-12-22T04:44:19.875Z"
+      "sealed_at": "2026-12-27T17:45:09.746Z"
     },
     "pages/wiki-evidence.md": {
       "title": "How WhaleWiki earns a fresh badge",
@@ -162,13 +162,13 @@
     },
     "pages/integrations.md": {
       "title": "Connections and inbound requests",
-      "page_sha256": "a5570bcf3b9ccf000b4db42d4c2abed9d6471a43d2ec77553d0ee56f35b2ae94",
+      "page_sha256": "4ca2ee23b82d8045612dd9a8b25df347fe8fc4283939551d612fec59798f084b",
       "sources": [
         {
           "path": "connections/catalog.json",
           "root": "repo",
-          "sha256": "411b606b90ea01ca4cbbc025310c9ff47e530aaf4f437eab496dba3c0e1075c2",
-          "bytes": 13972
+          "sha256": "781c988a8bb86c77d52ab00ef5aa6506ad79b9c166000fe09b2ce269641974a5",
+          "bytes": 15825
         },
         {
           "path": "scripts/connections.mjs",
@@ -179,8 +179,8 @@
         {
           "path": "docs/CONNECTIONS.md",
           "root": "repo",
-          "sha256": "4e9de2b6ea9befd2d878b8995dc48fd08959abe2c0ec446faaca06b092285302",
-          "bytes": 5111
+          "sha256": "ae97b61b7ad75331f11c534e78c5ff2c536bb3789b419e86d021d21f792e744a",
+          "bytes": 6812
         },
         {
           "path": "integrations/upstream.json",
@@ -259,10 +259,28 @@
           "root": "repo",
           "sha256": "c8bb2dca3a0414c60bb4baf6b9f9682201f56db9f3d09924af39b124a1674e9b",
           "bytes": 14694
+        },
+        {
+          "path": "scripts/qualify-connections.mjs",
+          "root": "repo",
+          "sha256": "7a9e780fba9a0946f16c94d058455df1fad9798867ebabce18b7e33921c46bbe",
+          "bytes": 18357
+        },
+        {
+          "path": "connections/qualification/preflight.json",
+          "root": "repo",
+          "sha256": "890df1ef4e9ec5e7de0cf63ff18a9ad66068f30b2e8774dcfee2a992610d2e20",
+          "bytes": 17210
+        },
+        {
+          "path": "tests/qualification.test.mjs",
+          "root": "repo",
+          "sha256": "3bbda40e3d3afe3ad0b8b8f446b0d725aa98c47363b1974c60b64ecc77413638",
+          "bytes": 6175
         }
       ],
-      "sealed_at": "2026-12-22T05:53:30.286Z"
+      "sealed_at": "2026-12-27T17:45:09.588Z"
     }
   },
-  "updated_at": "2026-12-22T05:53:30.288Z"
+  "updated_at": "2026-12-27T17:45:09.747Z"
 }

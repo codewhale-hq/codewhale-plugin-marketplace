@@ -42,7 +42,7 @@ for (const [label, extraEnv, expected] of [
     assert.equal(status.credential, expected);
     assert.equal(status.authenticated, false);
     assert.equal(status.tools_verified, false);
-    assert.equal(status.status, 'documented');
+    assert.equal(status.status, 'needs-sign-in');
     assert.ok(!output.includes(syntheticKey));
   });
 }
@@ -58,7 +58,7 @@ test('trusted MCP catalog has unique ids, valid categories, concise summaries, a
     assert.equal(new URL(c.url).protocol, 'https:');
     assert.ok(typeof c.summary === 'string' && c.summary.trim().length > 0, `${c.id}: summary`);
     assert.ok(ALLOWED_CATEGORIES.has(c.category), `${c.id}: invalid category ${c.category}`);
-    assert.equal(c.status, 'documented', `${c.id}: status`);
+    assert.ok(['qualified', 'failed', 'needs-sign-in', 'needs-read', 'documented'].includes(c.status), `${c.id}: status ${c.status}`);
   }
   const byId = Object.fromEntries(catalog.connections.map(c => [c.id, c]));
   for (const required of ['stripe', 'linear', 'cloudflare', 'cloudflare-docs', 'railway', 'clerk', 'axiom', 'expo', 'calcom', 'huggingface', 'github']) {
@@ -71,7 +71,7 @@ test('trusted MCP catalog has unique ids, valid categories, concise summaries, a
   assert.equal(byId.github.featured, false);
 });
 
-for (const connection of catalog.connections.filter(c => c.auth === 'bearer' && c.status === 'documented')) {
+for (const connection of catalog.connections.filter(c => c.auth === 'bearer')) {
   test(`${connection.id} uses the native host bearer field, without a nested extension or secret`, t => {
     const output = run(t, ['show', connection.id], { [connection.env]: syntheticKey });
     const config = JSON.parse(output.slice(output.indexOf('{'), output.lastIndexOf('}') + 1));

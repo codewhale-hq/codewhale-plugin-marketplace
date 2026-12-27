@@ -15,6 +15,17 @@ OAuth and public endpoints eligible for Desktop sync (`Stripe`, `Linear`,
 The counts describe available recipes. Authentication and live service checks
 are separate steps.
 
+Each entry's `status` is written from a receipt under
+`connections/qualification/`. `npm run qualify -- run` drives the released
+`codewhale` client in a throwaway profile through connect, list tools, one
+read, a second process and, where there is a sign-in, sign-out. On
+2026-12-27 the eight sign-in-free entries qualified this way on Codewhale
+0.10.6; the other 23 are `needs-sign-in` until someone runs them with
+`--sign-in`. `npm run qualify -- preflight` records which sign-in each endpoint
+accepts from its public metadata: 14 take a client ID metadata document, 7
+more take dynamic registration, and GitHub needs a client registered ahead of
+time.
+
 `npm run connections -- list` shows the service recipes. `show <name>` prints
 documented setup commands or a configuration fragment. `doctor <name>` reports
 local prerequisites without contacting the service, changing configuration or
@@ -139,6 +150,7 @@ remain unfinished. No live Slack/Linear service or model call is claimed here.
 ## Source basis
 
 - `connections/catalog.json` and `scripts/connections.mjs`: service setup and qualification.
+- `scripts/qualify-connections.mjs`, `connections/qualification/preflight.json` and `tests/qualification.test.mjs`: the runner, the recorded sign-in methods and the status contract.
 - `docs/CONNECTIONS.md`: host authentication boundary and service documentation.
 - `integrations/upstream.json` and `integrations/README.md`: source ownership and setup.
 - `scripts/integrations.mjs`: package routing and explicit startup.
