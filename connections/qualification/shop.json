@@ -3,34 +3,34 @@
   "id": "shop",
   "url": "https://mcp.shop.com",
   "kind": "live",
-  "ran_at": "2026-12-27T17:41:18.335Z",
+  "ran_at": "2026-12-27T20:35:42.378Z",
   "client": {
     "name": "codewhale",
     "version": "0.10.6",
-    "commit": "dfa552124663",
+    "commit": "90932a28abc6",
     "os": "darwin-arm64"
   },
   "sign_in": "none",
   "steps": {
     "connect": {
       "result": "pass",
-      "ms": 929,
+      "ms": 1291,
       "detail": "Note: this command ran in its own process; it does not attach to a running TUI or exec session. | In a running session, use in-session discovery: search for the server name or an mcp_<server>_ tool name, or call one of its tools directly."
     },
     "list_tools": {
       "result": "pass",
-      "ms": 971,
+      "ms": 1541,
       "tools": 26
     },
     "read": {
       "result": "pass",
-      "ms": 1357,
+      "ms": 1536,
       "tool": "search_catalog",
       "bytes": 54687
     },
     "restart": {
       "result": "pass",
-      "ms": 990,
+      "ms": 1119,
       "tools": 26
     },
     "revoke": {

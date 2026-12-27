@@ -1,28 +1,37 @@
 #!/usr/bin/env node
 // Qualify catalog connections through the real Codewhale client.
 //
-//   preflight   read each endpoint's public MCP and OAuth metadata; sends no credential
+//   check       the unattended check: public metadata for every entry and, for
+//               servers that need no account, one read through the client
+//   preflight   print everything one server says about itself; writes nothing
 //   run         connect, list tools, one read, restart, revoke, in an isolated profile
-//   report      summarize the receipts on disk
-//   apply       write each entry's status into the catalog from its receipt
+//   report      summarize what is on disk
+//   apply       write each entry's status into the catalog from its evidence
 //
-// A receipt records what ran. `kind` is `live` for a vendor's real endpoint and
-// `fixture` for a local test server; a fixture pass never qualifies a vendor entry.
-import { spawnSync } from 'node:child_process';
+// Evidence lives in connections/qualification: a full receipt for each entry
+// that qualified, and one row per entry in checks.json for the rest. `kind` is
+// `live` for a vendor's real endpoint and `fixture` for a local test server; a
+// fixture pass never qualifies a vendor entry.
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inTurn, openReads, preflightEntry, USABLE_ROUTES } from './connection-preflight.mjs';
 
 export const RECEIPT_SCHEMA = 'codewhale.connection-qualification/1';
+export const CHECKS_SCHEMA = 'codewhale.connection-checks/1';
 export const STEPS = ['connect', 'list_tools', 'read', 'restart', 'revoke'];
 export const STATUSES = ['qualified', 'failed', 'needs-sign-in', 'needs-read', 'documented'];
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const USER_AGENT = 'mcp-preflight/0.1';
+const FAILING_RUNS = 2;
+const GUESSES = 3;
+const WANTS_ACCOUNT = /unauthori[sz]ed|forbidden|authenticat|authori[sz]ation|\b40[13]\b/i;
 
 function parseArgs(argv) {
   const options = { only: null, codewhale: 'codewhale', catalog: path.join(ROOT, 'connections/catalog.json'),
-    out: path.join(ROOT, 'connections/qualification'), home: null, signIn: false, kind: 'live', suiteOut: null, timeout: 120 };
+    out: path.join(ROOT, 'connections/qualification'), home: null, signIn: false, kind: 'live', suiteOut: null, timeout: 120,
+    jobs: 8, clients: 3, metadataOnly: false, resume: false, carry: null };
   const rest = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -35,11 +44,17 @@ function parseArgs(argv) {
     else if (arg === '--suite-out') options.suiteOut = path.resolve(value());
     else if (arg === '--kind') options.kind = value();
     else if (arg === '--timeout') options.timeout = Number(value());
+    else if (arg === '--jobs') options.jobs = Number(value());
+    else if (arg === '--clients') options.clients = Number(value());
+    else if (arg === '--carry') options.carry = path.resolve(value());
     else if (arg === '--sign-in') options.signIn = true;
+    else if (arg === '--metadata-only') options.metadataOnly = true;
+    else if (arg === '--resume') options.resume = true;
     else if (arg.startsWith('--')) throw new Error(`unknown option ${arg}`);
     else rest.push(arg);
   }
   if (!['live', 'fixture'].includes(options.kind)) throw new Error('--kind must be live or fixture');
+  for (const name of ['jobs', 'clients', 'timeout']) if (!(options[name] >= 1)) throw new Error(`--${name} must be 1 or more`);
   return { command: rest[0] ?? 'report', options };
 }
 
@@ -55,98 +70,25 @@ function selected(catalog, only) {
   return entries;
 }
 
-async function http(method, url, { body, headers = {} } = {}) {
-  try {
-    const response = await fetch(url, { method, redirect: 'follow', signal: AbortSignal.timeout(25_000),
-      headers: { 'User-Agent': USER_AGENT, ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
-    return { status: response.status, headers: response.headers, text: await response.text() };
-  } catch (error) {
-    return { status: null, headers: new Headers(), text: `${error.name}: ${error.message}` };
-  }
-}
-
-function rpcResult(response) {
-  let text = response.text;
-  if ((response.headers.get('content-type') ?? '').includes('text/event-stream')) {
-    text = text.split('\n').find(line => line.startsWith('data:'))?.slice(5) ?? '';
-  }
-  try { return JSON.parse(text).result ?? null; } catch { return null; }
-}
-
-function wellKnown(base, suffix) {
-  const url = new URL(base);
-  const tail = url.pathname.replace(/\/+$/, '');
-  const urls = [];
-  if (tail) urls.push(`${url.origin}/.well-known/${suffix}${tail}`);
-  urls.push(`${url.origin}/.well-known/${suffix}`);
-  if (tail && suffix === 'openid-configuration') urls.push(`${url.origin}${tail}/.well-known/${suffix}`);
-  return urls;
-}
-
-async function firstJson(urls) {
-  for (const url of urls) {
-    const response = await http('GET', url, { headers: { Accept: 'application/json' } });
-    if (response.status === 200) {
-      try { return { url, json: JSON.parse(response.text) }; } catch { /* try the next location */ }
-    }
-  }
-  return null;
-}
-
-export async function preflightEntry(entry) {
-  const out = { id: entry.id, url: entry.url, declared_auth: entry.auth };
-  const mcp = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' };
-  const first = await http('POST', entry.url, { headers: mcp, body: { jsonrpc: '2.0', id: 1, method: 'initialize',
-    params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'mcp-preflight', version: '0.1' } } } });
-  out.http_status = first.status;
-  if (first.status === null) return { ...out, sign_in: 'unreachable', error: first.text.slice(0, 200) };
-  const challenge = first.headers.get('www-authenticate');
-  const advertised = challenge?.match(/resource_metadata="?([^",\s]+)/)?.[1];
-  if (first.status === 200) {
-    const result = rpcResult(first) ?? {};
-    out.protocol_version = result.protocolVersion ?? null;
-    out.server = result.serverInfo?.name ?? null;
-    out.server_capabilities = Object.keys(result.capabilities ?? {}).sort();
-  }
-  const identity = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28',
-    'io.modelcontextprotocol/clientInfo': { name: 'mcp-preflight', version: '0.1' }, 'io.modelcontextprotocol/clientCapabilities': {} };
-  const discover = await http('POST', entry.url, { headers: { ...mcp, 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': 'server/discover' },
-    body: { jsonrpc: '2.0', id: 'discover-1', method: 'server/discover', params: { _meta: identity } } });
-  out.discover_status = discover.status;
-  out.supported_versions = rpcResult(discover)?.supportedVersions ?? null;
-  const prm = await firstJson([...(advertised ? [advertised] : []), ...wellKnown(entry.url, 'oauth-protected-resource')]);
-  if (prm) {
-    out.protected_resource_metadata = prm.url;
-    out.authorization_servers = prm.json.authorization_servers ?? [];
-  }
-  const issuer = out.authorization_servers?.[0] ?? ([401, 403].includes(first.status) ? new URL(entry.url).origin : null);
-  if (issuer) {
-    const meta = await firstJson([...wellKnown(issuer, 'oauth-authorization-server'), ...wellKnown(issuer, 'openid-configuration')]);
-    if (meta) {
-      out.issuer = meta.json.issuer ?? issuer;
-      out.client_id_metadata_document = Boolean(meta.json.client_id_metadata_document_supported);
-      out.dynamic_registration = Boolean(meta.json.registration_endpoint);
-      out.pkce_s256 = (meta.json.code_challenge_methods_supported ?? []).includes('S256');
-      out.revocation_endpoint = Boolean(meta.json.revocation_endpoint);
-    }
-  }
-  if (first.status === 200) out.sign_in = 'none';
-  else if (out.client_id_metadata_document) out.sign_in = 'client-id-metadata-document';
-  else if (out.dynamic_registration) out.sign_in = 'dynamic-registration';
-  else if (out.issuer) out.sign_in = 'pre-registered-client';
-  else out.sign_in = 'unknown';
-  return out;
-}
-
 function cli(options, home, args, { inherit = false, timeout } = {}) {
   const started = Date.now();
-  const result = spawnSync(options.codewhale, [...(options.codewhalePrefix ?? []), ...args], {
-    env: { ...process.env, CODEWHALE_HOME: home, NO_COLOR: '1' },
-    encoding: 'utf8', timeout: (timeout ?? options.timeout) * 1000, maxBuffer: 64 * 1024 * 1024,
-    stdio: inherit ? ['inherit', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'],
+  return new Promise(resolve => {
+    const child = spawn(options.codewhale, [...(options.codewhalePrefix ?? []), ...args], {
+      env: { ...process.env, CODEWHALE_HOME: home, NO_COLOR: '1' },
+      stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    let error;
+    const timer = setTimeout(() => { error = `no result in ${timeout ?? options.timeout} seconds`; child.kill('SIGKILL'); }, (timeout ?? options.timeout) * 1000);
+    child.stdout?.setEncoding('utf8').on('data', text => { stdout += text; });
+    child.stderr?.setEncoding('utf8').on('data', text => { stderr += text; });
+    child.on('error', failure => { error = failure.message; });
+    child.on('close', code => {
+      clearTimeout(timer);
+      resolve({ code, stdout, stderr, ms: Date.now() - started, failed: code !== 0 || Boolean(error), error });
+    });
   });
-  return { code: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '', ms: Date.now() - started,
-    failed: result.status !== 0 || Boolean(result.error), error: result.error?.message };
 }
 
 const tail = (text, length = 240) => text.trim().split('\n').filter(Boolean).slice(-2).join(' | ').slice(0, length);
@@ -157,20 +99,35 @@ function parseJson(text) {
   try { return JSON.parse(text.slice(start)); } catch { return null; }
 }
 
-function clientIdentity(options, home) {
-  const version = cli(options, home, ['--version']);
+async function clientIdentity(options, home) {
+  const version = await cli(options, home, ['--version']);
   const match = version.stdout.match(/codewhale\s+(\S+)(?:\s+\(([0-9a-f]+)\))?/);
   if (version.failed || !match) throw new Error(`cannot run ${options.codewhale} --version: ${version.error ?? tail(version.stderr)}`);
   return { name: 'codewhale', version: match[1], commit: match[2] ?? null, os: `${os.platform()}-${os.arch()}` };
 }
 
-function listTools(options, home, id) {
-  const run = cli(options, home, ['mcp', 'tools', id, '--json']);
+async function listTools(options, home, id) {
+  const run = await cli(options, home, ['mcp', 'tools', id, '--json']);
   const tools = parseJson(run.stdout);
   return { run, names: Array.isArray(tools) ? tools.map(tool => tool.name).sort() : null };
 }
 
-export function qualifyEntry(entry, options, home, client) {
+async function tryRead(options, home, id, read) {
+  const call = await cli(options, home, ['mcp', 'call', id, read.tool, JSON.stringify(read.arguments ?? {}), '--json']);
+  const payload = parseJson(call.stdout);
+  const text = (payload?.content ?? []).map(part => part.text ?? '').join('\n');
+  const bytes = Buffer.byteLength(text || JSON.stringify(payload?.structuredContent ?? ''));
+  const ok = !call.failed && payload && !payload.isError && bytes > 2 && (!read.expect || text.toLowerCase().includes(read.expect.toLowerCase()));
+  return ok
+    ? { result: 'pass', ms: call.ms, tool: read.tool, bytes }
+    : { result: 'fail', ms: call.ms, tool: read.tool,
+        detail: call.failed ? call.error ?? tail(call.stderr || call.stdout) : payload?.isError ? `tool error: ${text.slice(0, 160)}` : read.expect && bytes > 2 ? `result lacks ${JSON.stringify(read.expect)}` : 'empty result' };
+}
+
+// `guesses` are reads the server itself marks read-only and that need no
+// arguments. They are tried only when the entry names no read, and a guess
+// that fails says nothing about the server: the entry still needs a read.
+export async function qualifyEntry(entry, options, home, client, guesses = []) {
   const steps = {};
   const receipt = { schema: RECEIPT_SCHEMA, id: entry.id, url: entry.url, kind: options.kind, ran_at: new Date().toISOString(),
     client, sign_in: entry.auth, steps, verdict: 'failed' };
@@ -190,7 +147,7 @@ export function qualifyEntry(entry, options, home, client) {
     return receipt;
   }
 
-  const add = cli(options, home, ['mcp', 'add', entry.id, '--url', entry.url,
+  const add = await cli(options, home, ['mcp', 'add', entry.id, '--url', entry.url,
     ...(entry.auth === 'bearer' ? ['--bearer-token-env-var', entry.env] : [])]);
   if (add.failed) {
     steps.connect = { result: 'fail', ms: add.ms, detail: `add: ${add.error ?? tail(add.stderr || add.stdout)}` };
@@ -199,54 +156,52 @@ export function qualifyEntry(entry, options, home, client) {
   }
   if (entry.auth === 'oauth') {
     console.error(`\n== ${entry.name}: sign in when the browser opens. Use an account you are happy to test with. ==`);
-    const login = cli(options, home, ['mcp', 'login', entry.id], { inherit: true, timeout: 600 });
+    const login = await cli(options, home, ['mcp', 'login', entry.id], { inherit: true, timeout: 600 });
     if (login.failed) {
       steps.connect = { result: 'fail', ms: login.ms, detail: `login exited ${login.code ?? login.error}` };
       skipRest('list_tools', 'sign-in failed');
-      cleanup();
+      await cleanup();
       return receipt;
     }
   }
-  const connect = cli(options, home, ['mcp', 'connect', entry.id]);
+  const connect = await cli(options, home, ['mcp', 'connect', entry.id]);
   const connected = !connect.failed && /connected/i.test(connect.stdout + connect.stderr);
-  steps.connect = { result: connected ? 'pass' : 'fail', ms: connect.ms, detail: tail(connect.stdout || connect.stderr) };
+  steps.connect = { result: connected ? 'pass' : 'fail', ms: connect.ms, detail: connect.error ?? tail(connect.stdout || connect.stderr) };
   if (!connected) {
     skipRest('list_tools', 'connect failed');
-    cleanup();
+    await cleanup();
     return receipt;
   }
 
-  const first = listTools(options, home, entry.id);
+  const first = await listTools(options, home, entry.id);
   steps.list_tools = first.names?.length
     ? { result: 'pass', ms: first.run.ms, tools: first.names.length }
     : { result: 'fail', ms: first.run.ms, detail: tail(first.run.stderr || first.run.stdout) || 'no tools listed' };
 
   const read = entry.qualify?.read;
-  if (!read) {
-    steps.read = { result: 'not-run', detail: 'the catalog entry defines no qualify.read call' };
-  } else if (first.names && !first.names.includes(read.tool)) {
+  if (read && first.names && !first.names.includes(read.tool)) {
     steps.read = { result: 'fail', tool: read.tool, detail: 'the server does not list this tool' };
+  } else if (read) {
+    steps.read = await tryRead(options, home, entry.id, read);
   } else {
-    const call = cli(options, home, ['mcp', 'call', entry.id, read.tool, JSON.stringify(read.arguments ?? {}), '--json']);
-    const payload = parseJson(call.stdout);
-    const text = (payload?.content ?? []).map(part => part.text ?? '').join('\n');
-    const bytes = Buffer.byteLength(text || JSON.stringify(payload?.structuredContent ?? ''));
-    const ok = !call.failed && payload && !payload.isError && bytes > 2 && (!read.expect || text.toLowerCase().includes(read.expect.toLowerCase()));
-    steps.read = ok
-      ? { result: 'pass', ms: call.ms, tool: read.tool, bytes }
-      : { result: 'fail', ms: call.ms, tool: read.tool,
-          detail: call.failed ? tail(call.stderr || call.stdout) : payload?.isError ? `tool error: ${text.slice(0, 160)}` : read.expect && bytes > 2 ? `result lacks ${JSON.stringify(read.expect)}` : 'empty result' };
+    const tried = [];
+    for (const tool of guesses.filter(name => first.names?.includes(name)).slice(0, GUESSES)) {
+      const attempt = await tryRead(options, home, entry.id, { tool });
+      if (attempt.result === 'pass') { steps.read = attempt; break; }
+      tried.push(`${tool}: ${attempt.detail}`);
+    }
+    steps.read ??= { result: 'not-run', detail: tried.length ? `no read worked; ${tried.join('; ')}`.slice(0, 400) : 'the entry names no read, and the server marks none that needs no arguments' };
   }
 
-  const again = listTools(options, home, entry.id);
+  const again = await listTools(options, home, entry.id);
   const same = again.names && first.names && again.names.join('\n') === first.names.join('\n');
   steps.restart = same
     ? { result: 'pass', ms: again.run.ms, tools: again.names.length }
     : { result: 'fail', ms: again.run.ms, detail: again.names ? 'a new process listed different tools' : tail(again.run.stderr || again.run.stdout) || 'no tools after restart' };
 
   if (entry.auth === 'oauth') {
-    const logout = cli(options, home, ['mcp', 'logout', entry.id]);
-    const after = listTools(options, home, entry.id);
+    const logout = await cli(options, home, ['mcp', 'logout', entry.id]);
+    const after = await listTools(options, home, entry.id);
     const lost = !logout.failed && !(after.names?.length);
     steps.revoke = lost
       ? { result: 'pass', ms: logout.ms, detail: 'tools are no longer reachable after sign-out' }
@@ -254,7 +209,7 @@ export function qualifyEntry(entry, options, home, client) {
   } else {
     steps.revoke = { result: 'not-applicable', detail: entry.auth === 'none' ? 'no sign-in to revoke' : 'the credential lives in the operator environment' };
   }
-  cleanup();
+  await cleanup();
 
   const results = STEPS.map(step => steps[step].result);
   if (results.every(result => result === 'pass' || result === 'not-applicable')) receipt.verdict = 'qualified';
@@ -269,76 +224,241 @@ export function readReceipts(directory) {
     .filter(receipt => receipt.schema === RECEIPT_SCHEMA);
 }
 
-export function statusFor(entry, receipt) {
-  if (!receipt || receipt.kind !== 'live' || receipt.url !== entry.url) return entry.auth === 'none' ? 'documented' : 'needs-sign-in';
-  return STATUSES.includes(receipt.verdict) ? receipt.verdict : 'failed';
+export function readChecks(directory) {
+  const file = path.join(directory, 'checks.json');
+  if (!fs.existsSync(file)) return { schema: CHECKS_SCHEMA, checked_at: null, listed: [], left_out: [] };
+  const checks = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (checks.schema !== CHECKS_SCHEMA) throw new Error(`${file}: not ${CHECKS_SCHEMA}`);
+  return checks;
 }
 
-export function summarize(catalog, receipts) {
+// One row per line, so a change to one server is a change to one line.
+export function writeChecks(directory, checks) {
+  const rows = list => (list.length ? `[\n${[...list].sort((a, b) => (a.id < b.id ? -1 : 1)).map(row => `    ${JSON.stringify(row)}`).join(',\n')}\n  ]` : '[]');
+  const file = path.join(directory, 'checks.json');
+  fs.writeFileSync(`${file}.tmp`, `{\n  "schema": ${JSON.stringify(CHECKS_SCHEMA)},\n  "checked_at": ${JSON.stringify(checks.checked_at)},\n  "listed": ${rows(checks.listed)},\n  "left_out": ${rows(checks.left_out)}\n}\n`);
+  fs.renameSync(`${file}.tmp`, file);
+}
+
+const failedStep = receipt => {
+  const step = STEPS.find(name => receipt.steps[name]?.result === 'fail');
+  return step && `${step}: ${receipt.steps[step].detail}`;
+};
+
+// What this run found, in the few words the table keeps.
+export function finding(entry, seen, receipt) {
+  const row = { id: entry.id, url: entry.url, answer: seen.answer, ...(seen.route ? { route: seen.route } : {}), ...(seen.issuer ? { issuer: seen.issuer } : {}),
+    ...(seen.takes_secret ? { takes_secret: seen.takes_secret } : {}) };
+  if (receipt && receipt.verdict !== 'qualified') row.run = receipt.verdict;
+  const detail = seen.detail ?? (receipt?.verdict === 'failed' ? failedStep(receipt) : receipt?.verdict === 'needs-read' && receipt.steps.read.detail.startsWith('no read worked') ? receipt.steps.read.detail : null);
+  return detail ? { ...row, detail: detail.replace(/\s+/g, ' ').slice(0, 200) } : row;
+}
+
+// Why a listed entry does not work today, or null if it does.
+export function problem(entry, row) {
+  if (row.answer === 'none') return row.detail;
+  if (row.takes_secret) return `its ${row.takes_secret} tool takes a password or key`;
+  if (row.run === 'failed') return row.detail ?? 'the client run failed';
+  if (entry.auth === 'none' && row.answer !== 'open') return 'now asks for a sign-in';
+  if (entry.auth === 'oauth' && !USABLE_ROUTES.has(row.route)) return row.detail ?? 'no longer offers a sign-in a new client can use';
+  return null;
+}
+
+// A server gets a second chance before it counts as failed: the days of
+// failing checks are kept, and one good check clears them. A server that turns
+// automated reads away tells us nothing, so its last real finding stands. What
+// the client found stands until the client runs again (`client` is its verdict
+// in this check, or null), and a person's failed `run` until it gets through.
+export function record(previous, row, { trouble = null, client = null, today }) {
+  const known = previous?.url === row.url ? previous : null;
+  if (row.answer === 'refused' && known) return { ...known, unread_since: known.unread_since ?? today };
+  const now = { ...row, ...(client === null && row.answer === known?.answer && known.run ? { run: known.run } : {}) };
+  const same = known && ['answer', 'route', 'issuer', 'run'].every(key => known[key] === now[key]);
+  const failing = known?.failing ?? [];
+  return { ...now, since: same ? known.since : today,
+    ...(known?.run_failed && client !== 'qualified' ? { run_failed: known.run_failed } : {}),
+    ...(trouble ? { failing: failing.length >= FAILING_RUNS || failing.includes(today) ? failing : [...failing, today] } : {}) };
+}
+
+export function statusFor(entry, receipt, row) {
+  const current = row?.url === entry.url ? row : null;
+  if (current?.run_failed || (current?.failing ?? []).length >= FAILING_RUNS) return 'failed';
+  if (receipt?.kind === 'live' && receipt.url === entry.url && receipt.verdict === 'qualified') return 'qualified';
+  if (entry.auth !== 'none') return 'needs-sign-in';
+  return current?.run === 'needs-read' ? 'needs-read' : 'documented';
+}
+
+// A candidate has no `auth` until the check shows how a person would connect:
+// by signing in, if a new client can, or without an account. One harmless read
+// does not show that a server is useful without an account, so the second needs
+// `open`, set by someone who looked. Returns how to list it, or why not.
+export function settle(candidate, receipt, row) {
+  if (row.answer === 'none') return { reason: 'no answer' };
+  if (row.answer === 'refused') return { reason: 'turns automated reads away' };
+  if (row.takes_secret) return { reason: 'asks for a password or key through a tool' };
+  if (candidate.open && row.answer === 'open') {
+    if (receipt?.verdict === 'qualified' && receipt.url === candidate.url) return { auth: 'none', status: 'qualified', read: candidate.qualify?.read ?? { tool: receipt.steps.read.tool } };
+    if (row.run === 'needs-read') return { auth: 'none', status: 'needs-read' };
+  }
+  // Our client got in and then could not work with it; signing in will not help.
+  if (row.run === 'failed' && !WANTS_ACCOUNT.test(row.detail ?? '')) return { reason: 'the client run failed' };
+  if (USABLE_ROUTES.has(row.route)) return { auth: 'oauth', status: 'needs-sign-in' };
+  if (row.route === 'registered-apps') return { reason: 'only apps the vendor registered' };
+  if (row.route === 'unusable') return { reason: 'a sign-in our clients refuse' };
+  if (row.answer === 'sign-in' || row.run === 'failed') return { reason: 'asks for a key, offers no sign-in' };
+  if (candidate.open) return { reason: 'the client has not run it yet' };
+  return { reason: 'answers without an account, but nobody has confirmed that is enough' };
+}
+
+export function summarize(catalog, receipts, checks = { listed: [] }) {
   const byId = new Map(receipts.map(receipt => [receipt.id, receipt]));
+  const rows = new Map(checks.listed.map(row => [row.id, row]));
   const counts = Object.fromEntries(STATUSES.map(status => [status, 0]));
-  for (const entry of catalog.connections) counts[statusFor(entry, byId.get(entry.id))] += 1;
+  for (const entry of catalog.connections) counts[statusFor(entry, byId.get(entry.id), rows.get(entry.id))] += 1;
   return { entries: catalog.connections.length, ...counts,
     needs_sign_in: counts['needs-sign-in'], needs_read: counts['needs-read'] };
 }
 
-function table(catalog, receipts) {
+function table(catalog, receipts, checks) {
   const byId = new Map(receipts.map(receipt => [receipt.id, receipt]));
-  const mark = { pass: 'pass', fail: 'FAIL', 'not-applicable': 'n/a', 'not-run': '-' };
-  const lines = [`${'id'.padEnd(18)} ${'status'.padEnd(14)} ${STEPS.map(step => step.padEnd(10)).join(' ')} detail`];
+  const rows = new Map(checks.listed.map(row => [row.id, row]));
+  const lines = [`${'id'.padEnd(28)} ${'status'.padEnd(14)} ${'answer'.padEnd(8)} ${'route'.padEnd(13)} ${'checked'.padEnd(10)} detail`];
   for (const entry of catalog.connections) {
     const receipt = byId.get(entry.id);
-    const failed = receipt && STEPS.map(step => receipt.steps[step]).find(step => step?.result === 'fail');
-    lines.push(`${entry.id.padEnd(18)} ${statusFor(entry, receipt).padEnd(14)} ${STEPS.map(step => (mark[receipt?.steps[step]?.result] ?? '-').padEnd(10)).join(' ')} ${failed?.detail ?? ''}`.trimEnd());
+    const row = rows.get(entry.id);
+    const detail = [row?.run_failed, row?.detail, row?.failing && `failing ${row.failing.join(', ')}`, row?.unread_since && `not readable since ${row.unread_since}`].filter(Boolean).join('; ');
+    lines.push(`${entry.id.padEnd(28)} ${statusFor(entry, receipt, row).padEnd(14)} ${(row?.answer ?? '-').padEnd(8)} ${(row?.route ?? '-').padEnd(13)} ${(receipt?.ran_at ?? checks.checked_at ?? '-').slice(0, 10).padEnd(10)} ${detail}`.trimEnd());
   }
   return lines.join('\n');
+}
+
+async function pool(items, size, work) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: Math.min(size, queue.length) }, async () => { while (queue.length) await work(queue.shift()); }));
+}
+
+// Throwaway client profiles, one per client that may run at once.
+async function withProfiles(options, count, work) {
+  const base = options.home ?? fs.mkdtempSync(path.join(os.tmpdir(), 'codewhale-qualify-'));
+  const free = Array.from({ length: count }, (_, index) => path.join(base, `profile-${index + 1}`));
+  const waiting = [];
+  try {
+    for (const home of free) fs.mkdirSync(home, { recursive: true });
+    const client = await clientIdentity(options, free[0]);
+    for (const home of free) await cli(options, home, ['config', 'set', 'telemetry', 'false']);
+    const borrow = async use => {
+      const home = free.pop() ?? await new Promise(resolve => waiting.push(resolve));
+      try { return await use(home); } finally { const next = waiting.shift(); if (next) next(home); else free.push(home); }
+    };
+    return await work(client, borrow);
+  } finally {
+    if (!options.home) {
+      try {
+        if (process.platform !== 'win32') spawnSync('chmod', ['-R', 'u+w', base]);
+        fs.rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+      } catch (error) {
+        console.error(`warning: could not remove the temporary profile ${base}: ${error.code ?? error.message}`);
+      }
+    }
+  }
+}
+
+const saveReceipt = (options, receipt) => fs.writeFileSync(path.join(options.out, `${receipt.id}.json`), `${JSON.stringify(receipt, null, 2)}\n`);
+
+export async function check(catalog, options, now = new Date()) {
+  const today = now.toISOString();
+  const checks = readChecks(options.out);
+  const previous = new Map(checks.listed.map(row => [row.id, row]));
+  const carried = options.carry && fs.existsSync(options.carry) ? JSON.parse(fs.readFileSync(options.carry, 'utf8')) : null;
+  if (carried && carried.checked_at > (checks.checked_at ?? '')) {
+    for (const row of carried.listed) if (row.failing && previous.get(row.id)?.url === row.url) previous.set(row.id, { ...previous.get(row.id), failing: row.failing });
+  }
+  const known = new Set(catalog.connections.map(entry => entry.id));
+  const rows = new Map([...previous].filter(([id]) => known.has(id)));
+  const entries = selected(catalog, options.only).filter(entry => !options.resume || rows.get(entry.id)?.url !== entry.url);
+  const receipts = [];
+  const troubles = [];
+  let done = 0;
+  const save = () => writeChecks(options.out, { ...checks, checked_at: options.only ? checks.checked_at : today, listed: [...rows.values()] });
+
+  const one = async (entry, runClient) => {
+    const seen = await preflightEntry(entry);
+    const named = entry.qualify?.read?.tool;
+    const marked = seen.tools?.find(tool => tool.name === named)?.annotations?.readOnlyHint === true;
+    let receipt = null;
+    if (runClient && seen.answer === 'open' && (entry.auth ?? 'none') === 'none' && (!named || marked || !seen.tools.some(tool => tool.name === named))) {
+      receipt = await runClient({ ...entry, auth: 'none' }, openReads(seen.tools));
+    }
+    const row = finding(entry, seen, receipt);
+    const trouble = entry.auth ? problem(entry, row) : null;
+    rows.set(entry.id, record(previous.get(entry.id), row, { trouble, client: receipt?.verdict ?? null, today: today.slice(0, 10) }));
+    if (trouble) troubles.push(entry.id);
+    if (receipt?.verdict === 'qualified') { receipts.push(receipt); if (!entry.auth) saveReceipt(options, receipt); }
+    done += 1;
+    if (!entry.auth && done % 10 === 0) save();
+    console.error(`${String(done).padStart(4)}/${entries.length} ${entry.id.padEnd(28)} ${row.answer}${row.route ? ` ${row.route}` : ''}${receipt ? ` ${receipt.verdict}` : ''}${row.detail ? ` (${row.detail})` : ''}`);
+  };
+  if (options.metadataOnly) await pool(entries, options.jobs, entry => one(entry, null));
+  else await withProfiles(options, options.clients, (client, borrow) => pool(entries, options.jobs, entry => one(entry,
+    (target, guesses) => borrow(home => inTurn(target.url, async () => {
+      const receipt = await qualifyEntry(target, options, home, client, guesses);
+      return receipt.verdict === 'failed' && !WANTS_ACCOUNT.test(failedStep(receipt)) ? qualifyEntry(target, options, home, client, guesses) : receipt;
+    })))));
+
+  // When this many listed servers fail at once, the fault is here, not there.
+  if (entries.length >= 20 && troubles.length > entries.length / 4) {
+    throw new Error(`${troubles.length} of ${entries.length} entries failed at once; nothing was recorded. Check this machine's network and run it again.`);
+  }
+  for (const receipt of receipts) saveReceipt(options, receipt);
+  save();
 }
 
 async function main() {
   const { command, options } = parseArgs(process.argv.slice(2));
   const catalog = loadCatalog(options.catalog);
   if (command === 'preflight') {
-    const results = [];
-    const entries = selected(catalog, options.only);
-    for (let i = 0; i < entries.length; i += 8) results.push(...await Promise.all(entries.slice(i, i + 8).map(preflightEntry)));
-    fs.mkdirSync(options.out, { recursive: true });
-    fs.writeFileSync(path.join(options.out, 'preflight.json'), `${JSON.stringify({ checked_at: new Date().toISOString(), results }, null, 2)}\n`);
-    for (const item of results) console.log(`${item.id.padEnd(18)} http=${String(item.http_status).padEnd(4)} sign-in=${item.sign_in}`);
+    await pool(selected(catalog, options.only), options.jobs, async entry => {
+      const { tools, ...seen } = await preflightEntry(entry);
+      console.log(options.only ? JSON.stringify({ ...seen, ...(tools ? { tools: tools.length, open_reads: openReads(tools) } : {}) }, null, 2)
+        : `${entry.id.padEnd(28)} http=${String(seen.http_status).padEnd(4)} ${seen.answer} ${seen.route ?? ''} ${seen.detail ?? ''}`.trimEnd());
+    });
     return 0;
   }
+  if (!['check', 'run', 'report', 'apply'].includes(command)) throw new Error(`unknown command ${command}`);
+  fs.mkdirSync(options.out, { recursive: true });
+  if (command === 'check') await check(catalog, options);
   if (command === 'run') {
-    const home = options.home ?? fs.mkdtempSync(path.join(os.tmpdir(), 'codewhale-qualify-'));
-    fs.mkdirSync(home, { recursive: true });
-    fs.mkdirSync(options.out, { recursive: true });
-    try {
-      const client = clientIdentity(options, home);
-      cli(options, home, ['config', 'set', 'telemetry', 'false']);
+    const checks = readChecks(options.out);
+    const rows = new Map(checks.listed.map(row => [row.id, row]));
+    await withProfiles(options, 1, async (client, borrow) => {
       for (const entry of selected(catalog, options.only)) {
-        const receipt = qualifyEntry(entry, options, home, client);
-        if (receipt.verdict !== 'needs-sign-in') fs.writeFileSync(path.join(options.out, `${entry.id}.json`), `${JSON.stringify(receipt, null, 2)}\n`);
-        console.error(`${entry.id.padEnd(18)} ${receipt.verdict}`);
+        const receipt = await borrow(home => qualifyEntry(entry, options, home, client));
+        const { run_failed: _, failing: __, ...row } = rows.get(entry.id)?.url === entry.url ? rows.get(entry.id) : { id: entry.id, url: entry.url };
+        if (receipt.verdict === 'qualified') { saveReceipt(options, receipt); rows.set(entry.id, row); }
+        if (receipt.verdict === 'failed') rows.set(entry.id, { ...row, run_failed: `${receipt.ran_at.slice(0, 10)} ${failedStep(receipt)}`.replace(/\s+/g, ' ').slice(0, 200) });
+        if (options.kind === 'live') writeChecks(options.out, { ...checks, listed: [...rows.values()] });
+        console.error(`${entry.id.padEnd(28)} ${receipt.verdict}${receipt.verdict === 'failed' ? ` (${failedStep(receipt)})` : ''}`);
       }
-    } finally {
-      if (!options.home) {
-        try {
-          if (process.platform !== 'win32') spawnSync('chmod', ['-R', 'u+w', home]);
-          fs.rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
-        } catch (error) {
-          console.error(`warning: could not remove the temporary profile ${home}: ${error.code ?? error.message}`);
-        }
-      }
-    }
+    });
   }
-  if (!['run', 'report', 'apply'].includes(command)) throw new Error(`unknown command ${command}`);
   const receipts = readReceipts(options.out);
+  const checks = readChecks(options.out);
   if (command === 'apply') {
     const byId = new Map(receipts.map(receipt => [receipt.id, receipt]));
-    for (const entry of catalog.connections) entry.status = statusFor(entry, byId.get(entry.id));
+    const rows = new Map(checks.listed.map(row => [row.id, row]));
+    for (const entry of catalog.connections) {
+      const row = rows.get(entry.id);
+      const status = statusFor(entry, byId.get(entry.id), row);
+      if (status !== entry.status) console.log(`${entry.id}: ${entry.status} -> ${status}${status === 'failed' ? ` (${row.run_failed ?? problem(entry, row) ?? row.detail})` : ''}`);
+      entry.status = status;
+      if (status === 'qualified') entry.qualify ??= { read: { tool: byId.get(entry.id).steps.read.tool } };
+    }
+    catalog.checked_at = checks.checked_at?.slice(0, 10) ?? catalog.checked_at;
     catalog.qualified_at = receipts.map(receipt => receipt.ran_at).sort().at(-1)?.slice(0, 10) ?? catalog.qualified_at;
     fs.writeFileSync(options.catalog, `${JSON.stringify(catalog, null, 2)}\n`);
   }
-  const summary = summarize(catalog, receipts);
-  console.log(table(catalog, receipts));
+  const summary = summarize(catalog, receipts, checks);
+  if (command === 'report') console.log(table(catalog, receipts, checks));
   console.log(`\n${JSON.stringify(summary)}`);
   if (options.suiteOut) {
     const live = receipts.filter(receipt => receipt.kind === 'live');

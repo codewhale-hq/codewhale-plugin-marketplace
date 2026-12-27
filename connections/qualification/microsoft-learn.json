@@ -3,34 +3,34 @@
   "id": "microsoft-learn",
   "url": "https://learn.microsoft.com/api/mcp",
   "kind": "live",
-  "ran_at": "2026-12-27T17:41:48.232Z",
+  "ran_at": "2026-12-27T20:35:48.557Z",
   "client": {
     "name": "codewhale",
     "version": "0.10.6",
-    "commit": "dfa552124663",
+    "commit": "90932a28abc6",
     "os": "darwin-arm64"
   },
   "sign_in": "none",
   "steps": {
     "connect": {
       "result": "pass",
-      "ms": 1445,
+      "ms": 1081,
       "detail": "Note: this command ran in its own process; it does not attach to a running TUI or exec session. | In a running session, use in-session discovery: search for the server name or an mcp_<server>_ tool name, or call one of its tools directly."
     },
     "list_tools": {
       "result": "pass",
-      "ms": 1434,
+      "ms": 991,
       "tools": 3
     },
     "read": {
       "result": "pass",
-      "ms": 1867,
+      "ms": 1613,
       "tool": "microsoft_docs_search",
       "bytes": 29827
     },
     "restart": {
       "result": "pass",
-      "ms": 1358,
+      "ms": 1209,
       "tools": 3
     },
     "revoke": {
