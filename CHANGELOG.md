@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Loop 0.2.0 reports elapsed time and the exit reason across hook restarts.
+- Office 0.2.0 previews a copy and verifies that the original document still matches the preview.
+- Web Artifacts Builder 0.2.0 supports optional plain-text credits. Previewing a single file now serves only that file.
+
 - Vercel Workflow 0.1.1 clarifies the optional Vercel connection. The CLI workflow is unchanged.
 - Added Notion Workflow 0.1.0 for page search and cited briefs with two read tools.
 - Linear Workflow 0.2.0 adds read-only handoffs and checks for stale edits. Upgrades require Codewhale browser sign-in for reviewed plugins. Existing Linear API keys are no longer read.

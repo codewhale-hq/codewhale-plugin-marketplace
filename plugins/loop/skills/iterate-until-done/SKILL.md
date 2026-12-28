@@ -21,6 +21,10 @@ command to run.
 - `--until <phrase>` ends the loop early when the final line of a reply is exactly that phrase. Quote it if it has spaces.
 - Flags go at the end of the command so the prompt is not misread.
 
+For a progress question use `/loop-status`. Relay the run ID, iteration,
+elapsed time and phase or exit reason. A status check leaves the run alone.
+After a restart, check the existing run before suggesting another loop.
+
 ## Writing the prompt
 
 The same prompt is used on every iteration, and each iteration sees the files the previous ones changed. So:

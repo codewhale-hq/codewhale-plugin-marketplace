@@ -32,22 +32,38 @@ node scripts/office.mjs doc examples/report.md --out report.docx
 node scripts/office.mjs profile examples/sales.csv
 node scripts/office.mjs pivot examples/sales.csv --by region --value revenue
 node scripts/office.mjs chart by-region.csv --x region --y sum_revenue --out chart.svg --png
+node scripts/office.mjs preview deck.pptx         # read-only copy and a fresh preview folder
 node scripts/office.mjs render deck.pptx          # PDF + PNG per page + contact sheet
 node scripts/office.mjs recalc book.xlsx          # computed values, formula error count
 node scripts/office.mjs text any.pptx             # text of a .pptx, .docx or .xlsx
 ```
 
+## Preview a document without editing it
+
+`preview` accepts `.pptx`, `.docx` and `.xlsx` files. It passes a read-only copy
+to LibreOffice, checks that the source bytes and the copy still match the
+original digest, then removes the copy. Each run creates a separate folder
+under `<name>-previews` or the parent chosen with `--out`. Open the PDF or
+the numbered PNGs there. A contact sheet is included when available.
+
+`preview.json` records the source SHA-256, page list and DPI. Use it to check
+which revision you previewed. A failed conversion or a changed input stops
+the check. The original file remains editable. The preview contains its
+content, so treat it as private. Preview resolution defaults to 60 DPI
+and accepts integer values from 24 through 300.
+
 ## Prerequisites and data destinations
 
-Node 22 or newer. The visual check (`render`, `recalc`) uses LibreOffice
+Node 22 or newer. The visual check (`preview`, `render`, `recalc`) uses LibreOffice
 (`soffice`) and, for PNG pages, Poppler's `pdftoppm`; the contact sheet and PNG
 charts use ImageMagick (`magick`). Without them the files are still built and
 the skills say the layout or formulas are unverified.
 
-The helper reads only the files you name and writes only the outputs you name
-(plus a temporary LibreOffice profile it deletes). It makes no network
-requests. The skills run in your selected model and provider, so data you hand
-them goes where your session sends prompts.
+The Node helper reads the inputs and their referenced images and writes
+the selected outputs. Preview also creates a temporary copy and LibreOffice
+profile. The helper makes no network requests of its own. External renderers
+have their own settings for linked document content. Your selected model
+and provider receive data included in prompts.
 
 ## What success and failure look like
 
@@ -65,6 +81,6 @@ them goes where your session sends prompts.
 Decks are rebuilt from a JSON spec, so editing an existing deck does not keep
 its custom masters or animations. Charts in slides are images or editable bar
 shapes, not native Office charts. Speaker notes go to a `.notes.md` file next
-to the deck, not into the .pptx. On macOS, LibreOffice does not start inside
-Codewhale's `workspace-write` shell sandbox; `render` and `recalc` then exit 1
-with that explanation instead of passing, and need a run outside the sandbox.
+to the deck, not into the .pptx. If a shell sandbox prevents LibreOffice
+from starting, report the layout or formula check as incomplete. Open the
+file in a suitable viewer to inspect it before handoff.

@@ -38,6 +38,8 @@ on a CDN, say what it costs and run `check --allow-network`.
    ipsum; if you lack data, build with clearly labelled sample data the user can
    replace, and keep it in one object at the top of the script.
 2. **Scaffold.** `wab.mjs new <dir> --template single|react --title "Name"`.
+   Include `--credit "Text"` only when the user requests attribution. Keep
+   their exact wording as plain text. Never add branding or tracking by default.
    The directory must be new or empty. Read the generated file before editing it.
 3. **Write the page.** Follow the build rules below. Replace the starter content
    entirely; do not ship the starter's checklist.
@@ -48,7 +50,7 @@ on a CDN, say what it costs and run `check --allow-network`.
    viewport, unreplaced placeholders, files over the size limit, any `src`/`href`
    to a separate file, any network-loaded resource, and strings shaped like API
    keys or private keys. Fix every error. A warning needs a reason to keep it.
-6. **Preview and look.** `wab.mjs preview <file-or-dir>` serves on
+6. **Preview and look.** `wab.mjs preview <file.html>` serves only that file on
    `127.0.0.1` and prints the URL; it keeps running until stopped, so start it
    in the background. If a browser tool is available (the Browser pane,
    Chromewhale, Computer Use or a Playwright MCP), open the URL, read the console

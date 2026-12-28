@@ -61,7 +61,7 @@ the message hook did not run. Check `/plugin list` (trusted and enabled), then
 | Command | Effect |
 | --- | --- |
 | `/loop <prompt> [--max N] [--until <phrase>]` | Starts a loop and runs iteration 1 now. |
-| `/loop-status` | Reports the loop's status. The plugin works it out; the model only relays one line. |
+| `/loop-status` | Shows one saved run, iteration, elapsed time and time remaining or the reason it stopped. |
 | `/cancel-loop` | Cancels the loop. The plugin does it; the model only acknowledges. A continuation already queued is dropped. |
 
 - `--max N` is the most iterations it will run, 1 to 50, default 10. It cannot
@@ -74,6 +74,11 @@ the message hook did not run. Check `/plugin list` (trusted and enabled), then
   finds the earlier work in the workspace and continues. A loop is exactly as
   good as the check you give it: name something it can verify, like a test
   command.
+
+Status is calculated from the existing workspace state. Checking it after
+a restart leaves the deadline and iteration intact, starts no timer and
+queues no messages. At the six-hour deadline the status reads `expired`
+even if the last turn never returned. A new run replaces the old status.
 
 ## Safety
 

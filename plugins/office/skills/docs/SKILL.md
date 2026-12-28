@@ -49,10 +49,11 @@ warning (exit 1) and a visible placeholder; fix it before handing over.
 ## 3. Check it
 
 ```sh
-node <plugin-dir>/scripts/office.mjs render report.docx --out report-render
+node <plugin-dir>/scripts/office.mjs preview report.docx --out report-previews
 ```
 
-View every page image: headings in order, tables not cut off, images sized
+Use the new folder reported by the read-only preview. Check `preview.json`
+for the source hash and page list. Inspect every page image for headings in order, tables not cut off, images sized
 sensibly, no orphan heading at a page bottom. `office.mjs text report.docx`
 gives the plain text for a final proofread. Without LibreOffice, say the layout
 is unchecked.
@@ -60,4 +61,4 @@ is unchecked.
 ## 4. Hand over
 
 Path, page count, the summary in two sentences, and the sources used. A PDF copy
-is in the render folder if the user needs one.
+is in the preview folder if the user needs one.

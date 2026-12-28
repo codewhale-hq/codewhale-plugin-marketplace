@@ -4,13 +4,13 @@
   "pages": {
     "pages/extensions.md": {
       "title": "Choose and ship an extension",
-      "page_sha256": "c36bb139133697803d567e2df738cd6c37377ef6a986e0c76b458d1f2f371830",
+      "page_sha256": "e1f7cc49ae0754984d507d2a5d4fd3c4c043edd9966b4f80b64de6cf8c254839",
       "sources": [
         {
           "path": "marketplace.json",
           "root": "repo",
-          "sha256": "7ccb6734bd5531d2e83db0839fc1ac6c0ec77d2d9baa4a2246b7b5f289160095",
-          "bytes": 25715
+          "sha256": "5f850dcafc2582fbc69327917a2b15f326fb80241f652c2c9861426919b935a2",
+          "bytes": 25595
         },
         {
           "path": "dsh/index.json",
@@ -105,8 +105,8 @@
         {
           "path": "plugins/office/README.md",
           "root": "repo",
-          "sha256": "35444a60cd38b7cee027ca36f59b48416a97af6df790663c20cfe5330c421721",
-          "bytes": 3830
+          "sha256": "d60d78574a150e9a1d5bbbc49d24b176031f93b3996d7051abb915104163f0d4",
+          "bytes": 4739
         },
         {
           "path": ".github/workflows/bump-first-party.yml",
@@ -137,9 +137,27 @@
           "root": "repo",
           "sha256": "ac2e13371d796592524bf6690e091e0785c90b7329359569ca3ea87f71ff0b3f",
           "bytes": 2412
+        },
+        {
+          "path": "plugins/loop/scripts/loop.mjs",
+          "root": "repo",
+          "sha256": "bded4ce76416d4bfce2b058c8c520c334b21aefc326d9d41258857a8c390f17b",
+          "bytes": 27246
+        },
+        {
+          "path": "plugins/office/scripts/preview.mjs",
+          "root": "repo",
+          "sha256": "d7571603378f27946cc0f517e74c473aadc3b01ded08cf64313ec3dbaa946693",
+          "bytes": 2320
+        },
+        {
+          "path": "plugins/web-artifacts-builder/scripts/wab.mjs",
+          "root": "repo",
+          "sha256": "697840db04a31e5f5f4d7894ca46d081a8da951d7d996738d09b46fd2b309799",
+          "bytes": 14329
         }
       ],
-      "sealed_at": "2026-12-28T09:32:36.216Z"
+      "sealed_at": "2026-12-28T09:41:01.603Z"
     },
     "pages/wiki-evidence.md": {
       "title": "How WhaleWiki earns a fresh badge",
@@ -372,5 +390,5 @@
       "sealed_at": "2026-12-28T09:31:28.136Z"
     }
   },
-  "updated_at": "2026-12-28T09:32:36.217Z"
+  "updated_at": "2026-12-28T09:41:01.604Z"
 }

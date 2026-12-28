@@ -517,8 +517,8 @@
     {
       "name": "loop",
       "source": "path:plugins/loop",
-      "version": "0.1.0",
-      "description": "Run a task again and again until it is done: /loop <prompt> [--max N] [--until <phrase>] re-prompts the session after every reply, with a hard iteration cap, a completion phrase and /cancel-loop.",
+      "version": "0.2.0",
+      "description": "Repeat a task with a hard limit and an optional completion phrase. Check elapsed time and exit reason with /loop-status, or stop with /cancel-loop.",
       "categories": [
         "agents",
         "productivity"
@@ -540,8 +540,8 @@
     {
       "name": "office",
       "source": "path:plugins/office",
-      "version": "0.1.0",
-      "description": "Make real PowerPoint, Excel and Word files and analyze CSV data with Node alone: decks, workbooks with live formulas, reports from Markdown, data profiles and charts, with a rendered check of every page.",
+      "version": "0.2.0",
+      "description": "Build PowerPoint, Excel and Word files, analyze CSV data and preview a read-only copy with a source check. Preview needs LibreOffice and Poppler.",
       "categories": [
         "docs",
         "data"
@@ -598,8 +598,8 @@
     {
       "name": "web-artifacts-builder",
       "source": "path:plugins/web-artifacts-builder",
-      "version": "0.1.0",
-      "description": "Build a self-contained single-file or small React and Tailwind page locally, check that it is really self-contained, and preview it on loopback.",
+      "version": "0.2.0",
+      "description": "Build and check a self-contained HTML or React page with optional plain-text credit and a local preview of just the selected file.",
       "categories": [
         "design",
         "dev"

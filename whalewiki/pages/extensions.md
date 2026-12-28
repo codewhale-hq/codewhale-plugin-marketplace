@@ -124,6 +124,14 @@ checks catalog wiring, README links, and `dsh/index.json`.
 Publisher submissions use separate pull requests for identity changes and
 package review. See `CONTRIBUTING.md` for submission steps.
 
+## Check local workflow output
+
+`/loop-status` reports elapsed time and the phase or exit reason from one
+saved run. It queues no new work. Office's `preview` command renders a
+read-only copy and checks the original file digest before returning the
+page list. Web Artifacts Builder's `new --credit` option adds plain text
+only when requested. Preview an exact HTML filename to serve only that file.
+
 ## Package before review
 
 From a development checkout, run `npm run package:plugin -- whalewiki` or select

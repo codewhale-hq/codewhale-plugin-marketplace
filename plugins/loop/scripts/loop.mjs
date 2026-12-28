@@ -147,17 +147,41 @@ export function writeState(workspace, state) {
 }
 
 export function isStale(state, now = Date.now()) {
-  return state.status === 'active' && now - Date.parse(state.updated_at) > STALE_MS;
+  return state.status === 'active' && (now >= Date.parse(state.deadline_at)
+    || now - Date.parse(state.updated_at) > STALE_MS);
 }
 
 export const STALLED_MS = 2 * 60e3; // between a finished turn and the next iteration is normally seconds
 
+function duration(ms) {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  if (hours) return hours + 'h ' + minutes + 'm';
+  return minutes ? minutes + 'm ' + (seconds % 60) + 's' : seconds + 's';
+}
+
+// State survives hook process restarts. Compute progress on demand, without
+// refreshing updated_at, scheduling a new turn or starting a background timer.
 export function describe(state, now = Date.now()) {
-  const goal = state.until ? `until the last line of a reply is "${state.until}"` : 'with no completion phrase';
-  const base = `Loop ${state.id.slice(0, 8)} is ${state.status}: iteration ${state.iteration} of at most ${state.max}, ${goal}.`;
-  const stalled = state.status === 'active' && !state.turn_open && now - Date.parse(state.updated_at) > STALLED_MS;
-  const note = state.reason ?? (stalled ? 'No iteration has started for a while, so it may have stalled. /cancel-loop clears it.' : '');
-  return note ? `${base} ${note}` : base;
+  const deadline = Date.parse(state.deadline_at);
+  const expired = state.status === 'active' && now >= deadline;
+  const status = expired ? 'expired' : state.status;
+  const updated = Date.parse(state.updated_at);
+  const created = Date.parse(state.created_at);
+  const end = status === 'active' ? now : expired ? deadline : updated;
+  const elapsed = Number.isFinite(created) ? ' ' + duration(end - created) + ' elapsed.' : '';
+  const progress = 'Loop ' + state.id.slice(0, 8) + ' is ' + status + ': iteration '
+    + state.iteration + ' of at most ' + state.max + '.' + elapsed;
+  if (status !== 'active') {
+    const reason = expired ? 'Stopped at the loop time limit.' : state.reason;
+    return reason ? progress + ' ' + reason : progress;
+  }
+  const goal = state.until ? ' Waiting for the final line "' + state.until + '".' : '';
+  const phase = state.turn_open ? 'Turn in progress.' : 'Waiting for the next turn.';
+  const stalled = !state.turn_open && now - updated > STALLED_MS;
+  const note = stalled ? ' It may have stalled. /cancel-loop clears it.' : '';
+  return progress + ' ' + phase + ' ' + duration(deadline - now) + ' until the time limit.' + goal + note;
 }
 
 // ------------------------------------------------------------------ prompts
@@ -498,7 +522,7 @@ function advance(workspace, session, id, n) {
     if (!s || s.id !== id) return ignored('that loop is no longer current.');
     if (s.status !== 'active') return ignored(describe(s));
     if (s.owner_session !== session) return ignored('that loop belongs to a different Codewhale session.');
-    if (Date.now() > Date.parse(s.deadline_at)) {
+    if (Date.now() >= Date.parse(s.deadline_at)) {
       s.status = 'expired';
       s.reason = 'Stopped at the loop time limit.';
       writeState(workspace, s);
@@ -566,7 +590,7 @@ export async function turnEnd(payload, env = process.env) {
   const state = claimTurn(workspace, payload);
   if (!state) return 'ignored';
 
-  if (Date.now() > Date.parse(state.deadline_at)) {
+  if (Date.now() >= Date.parse(state.deadline_at)) {
     finish(workspace, state.id, 'expired', 'Stopped at the loop time limit.');
     return 'expired';
   }

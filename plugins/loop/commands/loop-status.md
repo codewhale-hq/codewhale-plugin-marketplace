@@ -4,4 +4,6 @@ usage: /loop-status
 
 <<loop-status>>
 
-The loop plugin's message hook answers this command without the model. If you can read this text, that hook did not run: do nothing else, and tell the user that the loop plugin is not active.
+The message hook reads the latest saved run and supplies a progress notice.
+If you see this fallback, tell the user the loop plugin is inactive. Do not
+start a turn, resume the old run or change any files.

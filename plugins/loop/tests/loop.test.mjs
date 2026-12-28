@@ -862,3 +862,48 @@ test('the largest prompt stays under the host message limit', () => {
   const s = {id: 'a'.repeat(32), iteration: 50, max: 50, prompt: 'p'.repeat(8000), until: 'u'.repeat(200)};
   assert.ok(iterationPrompt(s).length < 32000);
 });
+
+test('status survives hook restarts without refreshing or requeuing a running loop', UNIX_ONLY, async () => {
+  const box = sandbox();
+  const sock = await fakeSocket(box);
+  try {
+    const {state} = await started(box);
+    const getStatus = async () => said(await run('gate', submit(box, '<<loop-status>>'), box.env));
+    for (let n = 0; n < 2; n++) {
+      const message = await getStatus();
+      assert.ok(message.includes(state.id.slice(0, 8)));
+      assert.match(message, /active: iteration 1 of at most 3/);
+      assert.match(message, /elapsed\. Turn in progress/);
+      assert.match(message, /until the time limit/);
+      assert.deepEqual(readState(box.ws), state);
+    }
+    await run('gate', submit(box, '<<loop-cancel>>'), box.env);
+    const cancelled = readState(box.ws);
+    assert.match(await getStatus(), /cancelled: iteration 1 .*Cancelled by the user/);
+    assert.equal(describe(cancelled, Date.now() + MAX_AGE_MS), describe(cancelled));
+    assert.deepEqual(sock.received, []);
+    const restarted = await started(box);
+    assert.notEqual(restarted.state.id, state.id);
+    const current = await getStatus();
+    assert.ok(current.includes(restarted.state.id.slice(0, 8)));
+    assert.doesNotMatch(current, /Cancelled by the user/);
+    assert.deepEqual(sock.received, []);
+  } finally { await sock.close(); box.cleanup(); }
+});
+
+test('a deadline reached with no final hook is visible and permits a fresh start', UNIX_ONLY, async () => {
+  const box = sandbox();
+  const sock = await fakeSocket(box);
+  try {
+    const {state} = await started(box);
+    const now = Date.now();
+    state.created_at = new Date(now - MAX_AGE_MS).toISOString();
+    state.deadline_at = new Date(now).toISOString();
+    writeState(box.ws, state);
+    assert.match(describe(readState(box.ws), now), /expired: iteration 1 .*6h 0m elapsed.*time limit/);
+    const fresh = await started(box);
+    assert.notEqual(fresh.state.id, state.id);
+    assert.equal(fresh.state.iteration, 1);
+    assert.deepEqual(sock.received, []);
+  } finally { await sock.close(); box.cleanup(); }
+});

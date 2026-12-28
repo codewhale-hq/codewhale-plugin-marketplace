@@ -2,7 +2,7 @@
 // web-artifacts-builder engine: scaffold, check, build and preview a page that
 // ships as ONE self-contained HTML file. Node 22+, no npm dependencies.
 //
-//   wab.mjs new <dir> [--template single|react] [--title "Name"]
+//   wab.mjs new <dir> [--template single|react] [--title "Name"] [--credit "Text"]
 //   wab.mjs check <file.html> [--json] [--max-kb N] [--allow-network]
 //   wab.mjs build <react-project-dir>        (runs npm install + npm run build)
 //   wab.mjs preview <file-or-dir> [--port N]  (loopback only; Ctrl-C to stop)
@@ -66,14 +66,23 @@ function copyTree(from, to, fill) {
   }
 }
 
-export function scaffold(dir, { template = "single", title } = {}) {
+export function scaffold(dir, { template = "single", title, credit } = {}) {
+  if (credit !== undefined && (typeof credit !== "string" || !credit.trim()
+    || credit.length > 120 || /[\u0000-\u001f\u007f]/u.test(credit))) {
+    throw new Error("credit must be a single line of text, 1 to 120 characters");
+  }
   if (!["single", "react"].includes(template)) throw new Error(`unknown template '${template}' (use single or react)`);
   const target = path.resolve(dir);
   if (fs.existsSync(target) && fs.readdirSync(target).length) throw new Error(`${target} already exists and is not empty; choose a new directory`);
   const name = title || path.basename(target);
   const fill = (text, file) => {
     const safe = file.endsWith(".jsx") ? escapeJsx(name) : escapeHtml(name);
-    return text.replaceAll("{{TITLE}}", safe).replaceAll("{{NAME}}", slug(name));
+    // A replacement callback preserves literal dollar sequences in user text.
+    const filled = text.replaceAll("{{NAME}}", slug(name)).replaceAll("{{TITLE}}", () => safe);
+    if (credit === undefined || file !== "index.html") return filled;
+    const footer = '<footer style="padding:1rem;text-align:center;font-size:.875rem;overflow-wrap:anywhere">'
+      + escapeHtml(credit.trim()) + '</footer>';
+    return filled.replace("</body>", () => footer + "\n</body>");
   };
   copyTree(path.join(TEMPLATES, template), target, fill);
   return { dir: target, template, entry: template === "single" ? "index.html" : "dist/index.html (after build)" };
@@ -186,6 +195,7 @@ export async function startPreview(target, { port = 0, host = "127.0.0.1" } = {}
     try { rel = decodeURIComponent(new URL(req.url, "http://x").pathname); } catch { return send(400, "bad request"); }
     if (rel.includes("\0")) return send(400, "bad request");
     if (rel === "/") rel = "/" + index;
+    if (isFile && rel !== "/" + index) return send(404, "not found");
     const file = path.join(root, rel);
     let real;
     try { real = fs.realpathSync(file); } catch { return send(404, "not found"); }
@@ -209,6 +219,7 @@ function parse(argv) {
     const a = argv[i];
     if (a.startsWith("--")) {
       const key = a.slice(2);
+      if (key === "credit" && (!argv[i + 1] || argv[i + 1].startsWith("--"))) throw new Error("missing --credit text");
       if (["json", "allow-network"].includes(key)) flags[key] = true;
       else flags[key] = argv[++i];
     } else rest.push(a);
@@ -217,7 +228,7 @@ function parse(argv) {
 }
 
 const USAGE = `usage:
-  wab.mjs new <dir> [--template single|react] [--title "Name"]
+  wab.mjs new <dir> [--template single|react] [--title "Name"] [--credit "Text"]
   wab.mjs check <file.html> [--json] [--max-kb N] [--allow-network]
   wab.mjs build <react-project-dir>
   wab.mjs preview <file-or-dir> [--port N]`;
@@ -227,7 +238,7 @@ async function main(argv) {
   const { flags, rest } = parse(args);
   if (cmd === "new") {
     if (!rest[0]) throw new Error(USAGE);
-    const r = scaffold(rest[0], { template: flags.template, title: flags.title });
+    const r = scaffold(rest[0], { template: flags.template, title: flags.title, credit: flags.credit });
     console.log(`created ${r.template} template in ${r.dir}\nnext: ${r.template === "react" ? `wab.mjs build ${r.dir}` : `wab.mjs preview ${r.dir}`}`);
   } else if (cmd === "check") {
     if (!rest[0]) throw new Error(USAGE);
