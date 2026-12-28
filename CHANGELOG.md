@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Vercel Workflow 0.1.1 clarifies the optional Vercel connection. The CLI workflow is unchanged.
+- Added Notion Workflow 0.1.0 for page search and cited briefs with two read tools.
+- Linear Workflow 0.2.0 adds read-only handoffs and checks for stale edits. Upgrades require Codewhale browser sign-in for reviewed plugins. Existing Linear API keys are no longer read.
+- GitHub Workflow 0.2.0 adds `/pr brief`, checks the reviewed revision before posting and reports incomplete thread counts. Both GitHub and Linear now expose a fixed list of tools.
+
 - Computer Use now installs version 0.17.6, which reads web pages and Electron apps, lands clicks and drags in more Mac apps, and can see minimized windows.
 - Fixed the WeCom reply checks on Windows and in folders with spaces or a number sign.
 

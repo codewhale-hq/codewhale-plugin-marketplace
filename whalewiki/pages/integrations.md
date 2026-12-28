@@ -33,8 +33,8 @@ client in a throwaway profile through connect, list tools, one read the server
 marks read-only, and a second process. It signs in nowhere and registers nothing.
 A listed server becomes `failed` on its second bad day in a row, and one good day
 clears it. `run --sign-in` is for a person, who signs in and has the runner sign
-out again. On 2026-12-27, 37 entries had qualified on Codewhale 0.10.6 without an
-account; 1,197 need a sign-in or a key that nobody has run yet.
+out again. The catalog checked on 2026-12-28 records 38 entries qualified without
+an account and 1,197 awaiting a sign-in or key.
 
 New entries come from `scripts/import-connections.mjs`. Its rules accept only a
 vendor's own server: a registry name that is a verified domain, a fixed https
@@ -53,24 +53,22 @@ configuration fragment. `doctor <name>` reports local prerequisites without
 contacting the service, changing configuration or claiming authentication. It
 never prints token values.
 
-OAuth belongs to the host connection owner. Plugin-contributed MCP servers
-cannot use the current interactive OAuth login path. The catalog therefore
-keeps service setup outside installable URL wrappers.
-
-`cloudflare-workflow`, `github-workflow`, `linear-workflow` and `vercel-workflow`
-are installable plugins that sit beside those recipes under different ids. They add reviewed
-skills and commands. `github-workflow` and `linear-workflow` declare the service's remote MCP with a
-bearer token read from an environment variable, because plugin MCP cannot run
-OAuth; `cloudflare-workflow` and `vercel-workflow` ship no MCP and use CLI workflows. Both MCP
-endpoints answered 401 without a token when checked, and no authenticated call
-has been made, so tool names in those skills are unverified against a live
-account.
+Codewhale handles browser sign-in for reviewed, enabled plugin servers on
+builds that support it. `linear-workflow` uses this for triage and handoffs.
+`notion-workflow` exposes only page search and fetch. Use the namespaced
+server in `codewhale mcp list` for login and logout in the current workspace.
+The independent `github-workflow` uses a token from the host environment and
+a tool filter for pull requests and issues. Cloudflare and Vercel workflows
+rely on CLI setup. A validated plugin package tells you nothing about live
+account access or available tool names after sign-in.
 
 For bearer connections like `github`, the generated server entry keeps the
 token in the host environment through the native `bearer_token_env_var` field, or
 `env_headers` when the key goes in a header of its own.
 The directory's `doctor` command only checks whether the variable is present:
-it does not contact the service or validate the key.
+it does not contact the service or validate the key. The live qualification
+runner checks for redirects before sending a key. Services that require a
+custom key header need a separate live check.
 
 ## Existing chat adapters
 

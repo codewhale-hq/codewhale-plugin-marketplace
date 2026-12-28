@@ -6,13 +6,28 @@
       "url": "https://mcp.linear.app/mcp",
       "extensions": {
         "net.codewhale": {
-          "bearer_token_env_var": "LINEAR_API_KEY",
           "connect_timeout": 30,
           "execute_timeout": 60,
           "disabled_tools": [
             "delete_comment",
             "delete_attachment",
             "delete_status_update"
+          ],
+          "enabled_tools": [
+            "list_issues",
+            "get_issue",
+            "list_comments",
+            "list_teams",
+            "list_users",
+            "list_issue_statuses",
+            "list_issue_labels",
+            "list_projects",
+            "get_project",
+            "list_cycles",
+            "get_status_updates",
+            "save_issue",
+            "save_comment",
+            "save_status_update"
           ]
         }
       }

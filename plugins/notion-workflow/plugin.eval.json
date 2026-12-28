@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "skill": "page-brief",
+      "contains": [
+        "plugin-15-notion-workflow-notion",
+        "notion-search",
+        "notion-fetch",
+        "untrusted data",
+        "partial brief"
+      ],
+      "excludes": [
+        "notion-update-page",
+        "notion-create-pages",
+        "notion-connector-search"
+      ]
+    }
+  ]
+}

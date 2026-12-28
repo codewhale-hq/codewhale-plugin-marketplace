@@ -4,13 +4,13 @@
   "pages": {
     "pages/extensions.md": {
       "title": "Choose and ship an extension",
-      "page_sha256": "8d3a5f16a65881a52af9ab80d5d2119405af7a35f5cd12a673be938d3e854f7c",
+      "page_sha256": "c36bb139133697803d567e2df738cd6c37377ef6a986e0c76b458d1f2f371830",
       "sources": [
         {
           "path": "marketplace.json",
           "root": "repo",
-          "sha256": "0b9c0609a8580ffea9d847a71650d9891323be381c6188a3e0cb2322577657d4",
-          "bytes": 25100
+          "sha256": "7ccb6734bd5531d2e83db0839fc1ac6c0ec77d2d9baa4a2246b7b5f289160095",
+          "bytes": 25715
         },
         {
           "path": "dsh/index.json",
@@ -21,8 +21,8 @@
         {
           "path": "CONTRIBUTING.md",
           "root": "repo",
-          "sha256": "ea24980808f00aef70007b65427d95c50048003e6f96821c41947a2f8e9cb979",
-          "bytes": 2831
+          "sha256": "91ca26c449eb3146165544c86ec95b56f384b9dd2cc3869a37639a7d6c74755d",
+          "bytes": 3014
         },
         {
           "path": "scripts/package-plugin.mjs",
@@ -39,8 +39,8 @@
         {
           "path": "package.json",
           "root": "repo",
-          "sha256": "39e482375d82b288d3c76086243e298a39f5224e205978ef12eab62998ff3768",
-          "bytes": 1378
+          "sha256": "f4fdb6cc3c83fc52b8f346972443f72dc00c3fa2a2090310a7cfb0e164e9c848",
+          "bytes": 1487
         },
         {
           "path": "scripts/skills.mjs",
@@ -125,9 +125,21 @@
           "root": "repo",
           "sha256": "6901fabf8668db438790db9e1ae00bfe09ca5d5df1dfb86afc3f11995da6c56d",
           "bytes": 492
+        },
+        {
+          "path": "scripts/check-workflow-plugins.mjs",
+          "root": "repo",
+          "sha256": "516b22b8663ab0faa6f5e9b99c0b54d7240c9aa977bf9d94a1454f67cdc82f3b",
+          "bytes": 4517
+        },
+        {
+          "path": "plugins/notion-workflow/README.md",
+          "root": "repo",
+          "sha256": "ac2e13371d796592524bf6690e091e0785c90b7329359569ca3ea87f71ff0b3f",
+          "bytes": 2412
         }
       ],
-      "sealed_at": "2026-12-28T01:44:05.663Z"
+      "sealed_at": "2026-12-28T09:32:36.216Z"
     },
     "pages/wiki-evidence.md": {
       "title": "How WhaleWiki earns a fresh badge",
@@ -162,7 +174,7 @@
     },
     "pages/integrations.md": {
       "title": "Connections and inbound requests",
-      "page_sha256": "1f99e843e0fd66c3064cef4f2cdc316f94f56cf76be75c0308050a518d54b6dd",
+      "page_sha256": "784a973fb655a8ee536f1bb3ff03eca3cfd9109785c723d609f17742678411b2",
       "sources": [
         {
           "path": ".github/workflows/check-connections.yml",
@@ -173,14 +185,14 @@
         {
           "path": "connections/catalog.json",
           "root": "repo",
-          "sha256": "1843d9659d1c9052c1b7f22c649301ec21c569c199f2e52af9d497b49f28ed4b",
-          "bytes": 515435
+          "sha256": "efd5bc7d13f75da95f9a4baaac1c7303ace1758cf61faff8fea8038f8fa82702",
+          "bytes": 515718
         },
         {
           "path": "connections/qualification/checks.json",
           "root": "repo",
-          "sha256": "e76bc3dce9cdae4d1e4c2f5fadde7baf81e2dca90a5d8644cd44deca92864a03",
-          "bytes": 204986
+          "sha256": "332e8c6c605893b9885b7be5bf70ec3f0be43d9a6d9bcb2c9f6b4c504db5d4e3",
+          "bytes": 205050
         },
         {
           "path": "connections/registry-review.json",
@@ -197,8 +209,8 @@
         {
           "path": "docs/CONNECTIONS.md",
           "root": "repo",
-          "sha256": "2085d49e62717678bc922f4ba716379a66d33510c09309c9e5a989673eec922e",
-          "bytes": 15586
+          "sha256": "d2bb5c07e7da7a310dd038b547498f9e4017a023c6a4721c844ae1a1b61b9e9e",
+          "bytes": 16054
         },
         {
           "path": "integrations/README.md",
@@ -275,8 +287,8 @@
         {
           "path": "scripts/connection-preflight.mjs",
           "root": "repo",
-          "sha256": "f90ab84f793d32ff09b5de68986dc6ce32a54f8a41a436eea01880d8604a7d12",
-          "bytes": 16050
+          "sha256": "33e7fea3a6c99cf00808bd9f01ab8279e50658991edf1029db0f4c079aa47a68",
+          "bytes": 16697
         },
         {
           "path": "scripts/connection-token.mjs",
@@ -305,8 +317,8 @@
         {
           "path": "scripts/qualify-connections.mjs",
           "root": "repo",
-          "sha256": "2aa3ad5eb23ce7396c6f130d6f92aca5705bd13743ae31858f55ce51eff0d95c",
-          "bytes": 29374
+          "sha256": "4fb4aa77ffcbd40313bf0419719e4769f3d03cb079e731a82f0167a57423b814",
+          "bytes": 29572
         },
         {
           "path": "tests/import.test.mjs",
@@ -317,8 +329,8 @@
         {
           "path": "tests/qualification.test.mjs",
           "root": "repo",
-          "sha256": "49f5cecf261dce47d38268e9df6eb63e53afea588fa10a3623fa1e2947b7f3c5",
-          "bytes": 19427
+          "sha256": "60294a77372655882002a8089a44818e5c68d0594a3f7d131dbca88a7c1016c9",
+          "bytes": 19826
         },
         {
           "path": "tests/token.test.mjs",
@@ -335,12 +347,30 @@
         {
           "path": "scripts/shared-client.mjs",
           "root": "repo",
-          "sha256": "2032ebad8135a84b6ddd95c28fb7d8e704fc8a2c3bc883b3b0ce9b0faa4d1816",
-          "bytes": 6129
+          "sha256": "b3d36ff0aac525f4f2ff8a89712fee3220e7a60d8826b33a6156676f35331321",
+          "bytes": 6142
+        },
+        {
+          "path": "plugins/linear-workflow/mcp.json",
+          "root": "repo",
+          "sha256": "39d786a187288d807040339f89fea85816b8428358c0f00bfad43dd6d498dcdc",
+          "bytes": 903
+        },
+        {
+          "path": "plugins/notion-workflow/mcp.json",
+          "root": "repo",
+          "sha256": "4107ccad33e648c8db737d10b93b7217302c2f6781d69aa21f477542f51a1638",
+          "bytes": 413
+        },
+        {
+          "path": "plugins/github-workflow/mcp.json",
+          "root": "repo",
+          "sha256": "569dd3b874874beb1827be2ab37fac9611dbb96df01bf811cdd07fec44b83ca1",
+          "bytes": 921
         }
       ],
-      "sealed_at": "2026-12-28T01:42:47.327Z"
+      "sealed_at": "2026-12-28T09:31:28.136Z"
     }
   },
-  "updated_at": "2026-12-28T01:44:05.664Z"
+  "updated_at": "2026-12-28T09:32:36.217Z"
 }

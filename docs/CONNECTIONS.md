@@ -28,18 +28,23 @@ useful tool. Their history remains in Git. The centralized
 Most take a sign-in. 10 entries take a key instead (`"auth": "bearer"`), and
 `token` says [where to make it and how it is sent](#services-that-take-a-key).
 
-Four installable plugins sit on top of services that also have a connection
-recipe: `cloudflare-workflow`, `github-workflow`, `linear-workflow` and
-`vercel-workflow`. They are named differently from the recipe ids (`cloudflare`,
-`github`, `linear`, `vercel`) on purpose, so a recipe and a plugin never share an
-id. What they add is real work, not a URL: pull request review and issue triage,
-issue claim and status updates, and deploy, environment and log workflows, each
-with a rule that shared writes need your approval. `github-workflow` and `linear-workflow` do carry a remote MCP endpoint
-and read a token you provide from an environment variable, because plugin MCP
-cannot run the interactive login yet. If you want browser OAuth instead, add the
-server at user level with the commands below and do not enable the plugin's
-copy. `vercel-workflow` ships no MCP server; it uses your Vercel CLI login.
-Neither the recipe nor the plugin proves the other works.
+Five plugins add workflows for services in this catalog. A plugin and the
+corresponding connection have separate IDs, reviews and access. Choose one
+MCP server per service in a workspace to avoid duplicate tools.
+
+| Plugin | Setup and scope |
+| --- | --- |
+| [Linear](../plugins/linear-workflow/README.md) | Codewhale browser sign-in for issue handoffs, triage and approved updates. Upgrading from 0.1.0 requires sign-in. |
+| [Notion](../plugins/notion-workflow/README.md) | Codewhale browser sign-in for finding pages and preparing cited briefs. Only search and fetch tools are enabled. |
+| [GitHub](../plugins/github-workflow/README.md) | Your GitHub token for PR reviews and approved posts. The plugin uses the full endpoint with a tool filter. The separate recipe uses the read-only endpoint. |
+| [Cloudflare](../plugins/cloudflare-workflow/README.md) | Preflight and deploy workflows using the CLI and optional connections. |
+| [Vercel](../plugins/vercel-workflow/README.md) | Deploy, environment and log workflows using the Vercel CLI. |
+
+For Linear and Notion use a Codewhale build that supports sign-in for reviewed
+plugin MCP servers. After review and enablement, look up the namespaced server
+with `codewhale mcp list` in the same workspace. Follow the plugin's login and
+logout instructions. Check the account and requested access in the browser.
+The plugin tool filter may expose fewer actions than the provider grant.
 
 ## Find the correct setup
 

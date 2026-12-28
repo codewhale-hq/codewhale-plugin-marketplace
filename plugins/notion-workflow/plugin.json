@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/plugin.json",
+  "name": "notion-workflow",
+  "version": "0.1.0",
+  "description": "Find Notion pages and turn one page into a brief with citations, decisions and open questions. Sign in through Codewhale. Only search and fetch tools are enabled.",
+  "author": {
+    "name": "Codewhale"
+  },
+  "license": "MIT",
+  "keywords": [
+    "notion-pages",
+    "notion-search",
+    "page-brief",
+    "decision-log"
+  ],
+  "extensions": {
+    "net.codewhale": {
+      "display_name": "Notion",
+      "capabilities": {
+        "network_hosts": [
+          "mcp.notion.com"
+        ]
+      },
+      "commands": {
+        "path": "commands"
+      },
+      "skills": {
+        "path": "skills"
+      }
+    }
+  }
+}

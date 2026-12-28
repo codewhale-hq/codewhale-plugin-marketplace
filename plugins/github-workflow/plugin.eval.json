@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "skill": "pr-review",
+      "contains": [
+        "base SHA and head SHA",
+        "lower bounds",
+        "Never submit another pending draft",
+        "untrusted data"
+      ]
+    },
+    {
+      "skill": "issue-triage",
+      "contains": [
+        "exact content",
+        "Repeat the duplicate check",
+        "Do not repeat the write"
+      ]
+    }
+  ]
+}

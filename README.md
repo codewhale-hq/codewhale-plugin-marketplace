@@ -28,8 +28,9 @@ open `whalewiki/whalewiki.html`. Run `npm run check:wiki` to check its evidence.
 | Keep working until a task is done | [Loop](plugins/loop/README.md) | `/loop` re-prompts the session with a hard iteration cap, a completion phrase and `/cancel-loop`. macOS and Linux; needs `[control_socket] enabled = true` |
 | Review a user interface | [Design review](plugins/design-review/README.md) | Design critique, WCAG accessibility audit with a static scanner and contrast calculator, and UX copy review |
 | Build a single-page web artifact | [Web artifacts builder](plugins/web-artifacts-builder/README.md) | Scaffold, build to one self-contained HTML file, check it and preview it on loopback only |
-| Work with GitHub pull requests and issues | [GitHub workflow](plugins/github-workflow/README.md) | PR review and issue triage over GitHub's official remote MCP with your own token; never posts without your approval |
-| Work with Linear issues | [Linear workflow](plugins/linear-workflow/README.md) | Triage, evidence-based claim and status updates over Linear's official remote MCP with your own API key; shared writes need your approval |
+| Work with GitHub pull requests and issues | [GitHub workflow](plugins/github-workflow/README.md) | Review a specific revision or check open threads with `/pr brief`. Bring a GitHub token and approve posts |
+| Work with Linear issues | [Linear workflow](plugins/linear-workflow/README.md) | Sign in through Codewhale for handoffs, triage and status drafts. Check ownership before claiming work |
+| Brief a Notion page | [Notion workflow](plugins/notion-workflow/README.md) | Find pages and cite decisions, owners and deadlines. Codewhale handles sign-in and exposes only search and fetch tools |
 | See how each way of adding a plugin works | [Sample plugins](plugins/samples/README.md) | Reference fixtures for native extensions (`hello-extension`), DSH packages and Claude-format bundles (kept out of the public catalog) |
 | Use Telegram, WeChat, WeCom or Feishu | [Chat integrations](integrations/README.md) | Existing Core bridges, packaged here with source provenance |
 | Receive Slack mentions or Linear webhooks | [Webhook bridge](integrations/webhook-bridge/README.md) | Signed, allowlisted intake, durable queue and explicit runtime dispatch; reply delivery remains open |
@@ -62,6 +63,10 @@ artifacts, refuses symlinks, enforces the size cap and never overwrites an exist
 package. Install only the directory returned by a successful packaging run: an
 existing `dist/<name>` can contain older code. Pass `--out /another/output/directory`
 for a later build. A clean clone can use the catalog's `path:` sources directly.
+
+Run `npm run check:workflows` for an offline check of the packaged GitHub,
+Linear and Notion workflow endpoints, tool filters and sign-in instructions.
+See the [connection guide](docs/CONNECTIONS.md) for account setup.
 
 Computer Use is released by its [canonical repository](https://github.com/codewhale-hq/codewhale-cu-plugin).
 Its catalog entry pins `computer-use.tar.gz` to the published
