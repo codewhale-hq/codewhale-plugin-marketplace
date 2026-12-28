@@ -127,7 +127,12 @@ package review. See `CONTRIBUTING.md` for submission steps.
 ## Check local workflow output
 
 `/loop-status` reports elapsed time and the phase or exit reason from one
-saved run. It queues no new work. Office's `preview` command renders a
+saved run. It queues no new work. The command preview keeps the slash command
+visible, including when you cancel with `/cancel-loop`. Follow-up messages
+name the run and iteration. Only the session that started the loop can run
+the final summary.
+
+Office's `preview` command renders a
 read-only copy and checks the original file digest before returning the
 page list. Web Artifacts Builder's `new --credit` option adds plain text
 only when requested. Preview an exact HTML filename to serve only that file.

@@ -4,7 +4,7 @@
   "pages": {
     "pages/extensions.md": {
       "title": "Choose and ship an extension",
-      "page_sha256": "e1f7cc49ae0754984d507d2a5d4fd3c4c043edd9966b4f80b64de6cf8c254839",
+      "page_sha256": "e907a1acbaa8ad21e6619deb997afcf0e2c5e3482891707e58aa1c23ebc7396d",
       "sources": [
         {
           "path": "marketplace.json",
@@ -141,8 +141,8 @@
         {
           "path": "plugins/loop/scripts/loop.mjs",
           "root": "repo",
-          "sha256": "bded4ce76416d4bfce2b058c8c520c334b21aefc326d9d41258857a8c390f17b",
-          "bytes": 27246
+          "sha256": "272e6096efce1c9a029e1efa5d73e56102993b072bebdd77e1dd5d6c16cf7f5b",
+          "bytes": 28170
         },
         {
           "path": "plugins/office/scripts/preview.mjs",
@@ -155,9 +155,27 @@
           "root": "repo",
           "sha256": "697840db04a31e5f5f4d7894ca46d081a8da951d7d996738d09b46fd2b309799",
           "bytes": 14329
+        },
+        {
+          "path": "plugins/loop/commands/loop.md",
+          "root": "repo",
+          "sha256": "1d37dab31520ea1e3c359a12e81cc6868bcd71f51cbb0ecc7914a92eaab5841d",
+          "bytes": 206
+        },
+        {
+          "path": "plugins/loop/commands/cancel-loop.md",
+          "root": "repo",
+          "sha256": "3aae411226a9a4ee93777a1531c3d315cdd7ce3697d9c4947004fbab72d431ba",
+          "bytes": 152
+        },
+        {
+          "path": "plugins/loop/commands/loop-status.md",
+          "root": "repo",
+          "sha256": "c74afd6a53e24dfd357fce81ed65f75c7780e83a9e75cd8edac367b7312def76",
+          "bytes": 120
         }
       ],
-      "sealed_at": "2026-12-28T09:41:01.603Z"
+      "sealed_at": "2026-12-28T10:15:12.576Z"
     },
     "pages/wiki-evidence.md": {
       "title": "How WhaleWiki earns a fresh badge",
@@ -390,5 +408,5 @@
       "sealed_at": "2026-12-28T09:31:28.136Z"
     }
   },
-  "updated_at": "2026-12-28T09:41:01.604Z"
+  "updated_at": "2026-12-28T10:15:12.577Z"
 }

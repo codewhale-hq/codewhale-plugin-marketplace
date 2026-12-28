@@ -49,8 +49,11 @@ async function fakeModel(replies, delayMs = 0) {
       }
       const parsed = JSON.parse(body || '{}');
       const idx = requests.length;
-      const last = [...parsed.messages].reverse().find((m) => m.role === 'user');
-      const lastText = typeof last?.content === 'string' ? last.content : (last?.content ?? []).map((b) => b.text ?? '').join('\n');
+      // The Engine appends internal project and skills context after the first user message.
+      const messages = parsed.messages.filter((m) => m.role === 'user').map(({content}) =>
+        typeof content === 'string' ? content : (content ?? []).map((b) => b.text ?? '').join('\n'));
+      const lastText = messages.findLast((text) =>
+        !/^<codewhale:runtime_event kind="(?:skills_context|project_instructions)" visibility="internal">/.test(text)) ?? '';
       requests.push(lastText.split('<turn_meta')[0].trim());
       const text = replies[Math.min(idx, replies.length - 1)];
       const base = {id: `c${idx}`, object: 'chat.completion.chunk', created: 1, model: 'fake-model'};
@@ -95,10 +98,12 @@ async function session(name, model, {controlSocket = true} = {}) {
     'enabled = true',
     '',
   ].join('\n'));
-  const tmux = (...args) => execFileSync('tmux', args, {encoding: 'utf8'});
+  const env = {
+    HOME: root, CODEWHALE_HOME: home, PATH: process.env.PATH, TERM: 'xterm-256color', LANG: 'en_US.UTF-8',
+    CODEWHALE_NO_UPDATE_CHECK: '1', CODEWHALE_SECRET_BACKEND: 'file',
+  };
+  const tmux = (...args) => execFileSync('tmux', ['-S', path.join(root, 'tmux.sock'), '-f', '/dev/null', ...args], {encoding: 'utf8', env});
   const id = `${name}-${process.pid}`;
-  tmux('new-session', '-d', '-s', id, '-x', '150', '-y', '45', '-c', ws,
-    `env CODEWHALE_HOME=${home} HOME=${root} TERM=xterm-256color ${BIN}`);
   const api = {
     root, home, ws,
     screen: () => tmux('capture-pane', '-p', '-t', id),
@@ -121,29 +126,49 @@ async function session(name, model, {controlSocket = true} = {}) {
       try { return JSON.parse(fs.readFileSync(path.join(ws, '.codewhale', 'loop', 'state.json'), 'utf8')); } catch { return null; }
     },
     stop() {
+      model.close();
+      let pid;
+      try { pid = Number(tmux('display-message', '-p', '-t', id, '#{pane_pid}').trim()); } catch { /* gone */ }
       try { tmux('kill-session', '-t', id); } catch { /* already gone */ }
+      for (let i = 0; pid > 1 && i < 50; i++) {
+        try { process.kill(pid, 0); } catch { break; }
+        execFileSync('sleep', ['0.1']);
+      }
       try { fs.chmodSync(root, 0o700); execFileSync('chmod', ['-R', 'u+w', root]); } catch { /* best effort */ }
-      fs.rmSync(root, {recursive: true, force: true});
+      fs.rmSync(root, {recursive: true, force: true, maxRetries: 8, retryDelay: 150});
     },
   };
-  await api.until('the TUI to start', () => api.screen().includes('fake-model'), 30000);
-  // The real review-and-trust flow: install, read the tokens off `show`, trust them, enable, reload.
-  api.send(`/plugin install ${PLUGIN}`);
-  const hashes = await api.until('the plugin review', () => {
-    const s = api.screen();
-    const content = /Content hash: (\w{64})/.exec(s)?.[1];
-    const capability = /Capability hash: (\w{64})/.exec(s)?.[1];
-    return content && capability ? {content, capability} : null;
-  });
-  api.send(`/plugin trust loop ${hashes.content}.${hashes.capability}`);
-  await api.until('trust', () => api.screen().includes("'loop': trusted"));
-  api.send('/plugin enable loop');
-  await api.until('enable', () => api.screen().includes("'loop': enabled"));
-  api.send('/plugin reload');
-  await sleep(2500);
-  api.send('/hooks list');
-  await api.until('both hooks to be listed', () => /loop-gate/.test(api.screen()) && /loop-turn-end/.test(api.screen()));
-  return api;
+  try {
+    tmux('new-session', '-d', '-s', id, '-x', '150', '-y', '45', '-c', ws, 'env', 'TERM=xterm-256color', BIN);
+    await api.until('the TUI to start', () => api.screen().includes('fake-model'), 30000);
+    await sleep(1200);
+    if (api.screen().includes('Trust this folder?')) {
+      const screen = api.screen();
+      assert.ok(screen.includes(fs.realpathSync(ws)) && screen.includes('Trust and continue'), 'only trust the empty scratch workspace');
+      api.key('1');
+      await api.until('the workspace prompt to close', () => !api.screen().includes('Trust this folder?'));
+    }
+    // The real review-and-trust flow: install, read the tokens off `show`, trust them, enable, reload.
+    api.send(`/plugin install ${PLUGIN}`);
+    const hashes = await api.until('the plugin review', () => {
+      const s = api.screen();
+      const content = /Content hash: (\w{64})/.exec(s)?.[1];
+      const capability = /Capability hash: (\w{64})/.exec(s)?.[1];
+      return content && capability ? {content, capability} : null;
+    });
+    api.send(`/plugin trust loop ${hashes.content}.${hashes.capability}`);
+    await api.until('trust', () => api.screen().includes("'loop': trusted"));
+    api.send('/plugin enable loop');
+    await api.until('enable', () => api.screen().includes("'loop': enabled"));
+    api.send('/plugin reload');
+    await sleep(2500);
+    api.send('/hooks list');
+    await api.until('both hooks to be listed', () => /loop-gate/.test(api.screen()) && /loop-turn-end/.test(api.screen()));
+    return api;
+  } catch (error) {
+    api.stop();
+    throw error;
+  }
 }
 
 const marker = (text) => /^\[loop \w+ (#\d+\/\d+|wrap-up)\]/.exec(text)?.[1] ?? text.slice(0, 40);
@@ -161,7 +186,11 @@ test('pty: a capped loop runs exactly --max iterations, then one wrap-up, then s
     for (const r of model.requests) assert.doesNotMatch(r, /<<loop/, 'no internal marker reaches the model');
     const state = tui.state();
     assert.deepEqual([state.status, state.iteration, state.max], ['capped', 3, 3]);
-  } finally { tui.stop(); model.close(); }
+    tui.send('/loop-status');
+    await tui.until('the saved loop status', () => model.requests.length >= 5);
+    assert.match(model.requests[4], /is capped: iteration 3 of at most 3\. .* elapsed\./);
+    assert.deepEqual(tui.state(), state, 'reading progress must leave the finished loop unchanged');
+  } finally { tui.stop(); }
 });
 
 test('pty: the completion phrase stops the loop, and only on its own final line', {skip: reason ?? false}, async () => {
@@ -178,7 +207,7 @@ test('pty: the completion phrase stops the loop, and only on its own final line'
     await sleep(5000);
     assert.deepEqual(model.requests.map(marker), ['#1/8', '#2/8', '#3/8']);
     assert.equal(tui.state().iteration, 3);
-  } finally { tui.stop(); model.close(); }
+  } finally { tui.stop(); }
 });
 
 test('pty: /cancel-loop mid-run ends it cleanly, with no marker text left behind', {skip: reason ?? false}, async () => {
@@ -203,7 +232,7 @@ test('pty: /cancel-loop mid-run ends it cleanly, with no marker text left behind
     assert.match(others[0], /^\[loop notice\]\nThe loop was cancelled after iteration \d+ of at most 20/);
     for (const r of others) assert.match(r, /^\[loop notice\]\n/);
     assert.doesNotMatch(tui.screen(), /<<loop-/, 'neither the screen nor the composer holds a leaked marker');
-  } finally { tui.stop(); model.close(); }
+  } finally { tui.stop(); }
 });
 
 test('pty: Esc ends the loop', {skip: reason ?? false}, async () => {
@@ -219,7 +248,7 @@ test('pty: Esc ends the loop', {skip: reason ?? false}, async () => {
     await sleep(6000);
     assert.equal(model.requests.length, seen);
     assert.match(tui.state().reason, /interrupted/);
-  } finally { tui.stop(); model.close(); }
+  } finally { tui.stop(); }
 });
 
 test('pty: your own messages pass through untouched and do not count as iterations', {skip: reason ?? false}, async () => {
@@ -238,7 +267,7 @@ test('pty: your own messages pass through untouched and do not count as iteratio
     assert.deepEqual(iterations.map(marker), ['#1/3', '#2/3', '#3/3']);
     assert.ok(model.requests.includes('hello, before any loop'));
     assert.ok(model.requests.includes('also mention lint'));
-  } finally { tui.stop(); model.close(); }
+  } finally { tui.stop(); }
 });
 
 test('pty: without [control_socket] /loop explains and starts nothing', {skip: reason ?? false}, async () => {
@@ -251,7 +280,7 @@ test('pty: without [control_socket] /loop explains and starts nothing', {skip: r
     assert.equal(tui.state(), null, 'no state was written');
     await sleep(3000);
     assert.equal(model.requests.length, 1);
-  } finally { tui.stop(); model.close(); }
+  } finally { tui.stop(); }
 });
 
 test('pty: editing the installed engine after trust is refused until it is reviewed again', {skip: reason ?? false}, async () => {
@@ -265,5 +294,5 @@ test('pty: editing the installed engine after trust is refused until it is revie
     await tui.until('the denial', () => /was denied: Plugin bundle loop reviewed source changed after review/.test(tui.screen().replace(/\s+/g, ' ')));
     assert.equal(model.requests.length, 0, 'the model was never asked');
     assert.equal(tui.state(), null);
-  } finally { tui.stop(); model.close(); }
+  } finally { tui.stop(); }
 });
