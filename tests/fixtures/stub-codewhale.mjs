@@ -32,7 +32,7 @@ if (verb === 'add') {
   delete state.signedIn[id];
   save();
 } else if (verb === 'connect') {
-  if (!server || behavior.connectFails || needsSignIn) fail(`MCP server ${id} failed: authorization required`);
+  if (!server || behavior.connectFails || needsSignIn) fail(`MCP server ${id} failed: ${typeof behavior.connectFails === 'string' ? behavior.connectFails : 'authorization required'}`);
   console.log(`Connected to MCP server: ${id}`);
 } else if (verb === 'tools') {
   if (!server || needsSignIn) fail('authorization required');
@@ -43,7 +43,7 @@ if (verb === 'add') {
   console.log(JSON.stringify(shown.map(name => ({ server: id, name, input_schema: {} }))));
 } else if (verb === 'call') {
   if (needsSignIn) fail('authorization required');
-  if (behavior.callError) console.log(JSON.stringify({ isError: true, content: [{ type: 'text', text: 'upstream refused' }] }));
+  if (behavior.callError) console.log(JSON.stringify({ isError: true, content: [{ type: 'text', text: typeof behavior.callError === 'string' ? behavior.callError : 'upstream refused' }] }));
   else console.log(JSON.stringify({ content: [{ type: 'text', text: behavior.callText ?? `result for ${args[3]} ${args[4]}` }] }));
 } else {
   fail(`unexpected mcp ${verb}`);

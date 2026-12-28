@@ -87,6 +87,49 @@ test('the runner tries only the reads it was given, and a guess that fails is no
   assert.match(refused.steps.read.detail, /no read worked; search: tool error: upstream refused/);
 });
 
+const key = 'synthetic-key-not-a-real-credential';
+const keyed = { ...open, id: 'keyed', url: 'https://keyed.example/mcp', auth: 'bearer', token: { url: 'https://keyed.example/keys' } };
+function withKey(t, value = key) {
+  if (value) process.env.KEYED_API_KEY = value;
+  t.after(() => { delete process.env.KEYED_API_KEY; });
+}
+
+test('an entry that takes a key waits for one, and says which variable to set', async t => {
+  const without = await qualify(t, keyed);
+  assert.equal(without.verdict, 'needs-sign-in');
+  assert.match(without.steps.connect.detail, /^set KEYED_API_KEY/);
+  withKey(t);
+  const own = await qualify(t, { ...keyed, token: { ...keyed.token, headers: [{ name: 'X-Api-Key' }] } });
+  assert.equal(own.verdict, 'needs-sign-in', 'the runner cannot set up a header of its own');
+  assert.equal((await qualify(t, keyed)).verdict, 'qualified');
+});
+
+test('a key a server repeats back is not kept', async t => {
+  withKey(t);
+  const echoed = await qualify(t, { ...keyed, qualify: { read: { tool: 'search', expect: 'parts' } } }, { callText: `you sent ${key}` });
+  assert.match(echoed.steps.read.detail, /result lacks/);
+  const refused = await qualify(t, keyed, { callError: `no access for ${key}` });
+  assert.match(refused.steps.read.detail, /no access for \[key\]/);
+  const unreachable = await qualify(t, keyed, { connectFails: `401 for ${key}` });
+  assert.match(unreachable.steps.connect.detail, /401 for \[key\]/);
+  for (const receipt of [echoed, refused, unreachable]) assert.ok(!JSON.stringify(receipt).includes(key));
+});
+
+test('a key is not sent to an address that sends callers on, or that is not https', async t => {
+  withKey(t);
+  const real = globalThis.fetch;
+  t.after(() => { globalThis.fetch = real; });
+  const asked = [];
+  globalThis.fetch = async (url, options) => { asked.push(options); return new Response(null, { status: 308, headers: { location: 'https://elsewhere.example/mcp' } }); };
+  const moved = await qualify(t, keyed, {}, { kind: 'live' });
+  assert.equal(moved.verdict, 'failed');
+  assert.equal(moved.steps.connect.detail, 'redirects to https://elsewhere.example; the key was not sent');
+  assert.equal(moved.steps.list_tools.result, 'not-run');
+  assert.ok(!JSON.stringify(asked).includes(key));
+  const plain = await qualify(t, { ...keyed, url: 'http://keyed.example/mcp' }, {}, { kind: 'live' });
+  assert.equal(plain.steps.connect.detail, 'not a public https address; the key was not sent');
+});
+
 test('only a live receipt for the same URL sets a status', () => {
   const live = { kind: 'live', url: open.url, verdict: 'qualified' };
   assert.equal(statusFor(open, live), 'qualified');
@@ -130,7 +173,8 @@ test('what counts as trouble depends on how the entry is listed', () => {
   assert.equal(problem(signedIn, row({ answer: 'sign-in', route: 'document' })), null);
   assert.equal(problem(signedIn, row({ route: 'both' })), null, 'a server that also answers without an account is fine');
   assert.equal(problem(signedIn, row({ answer: 'sign-in', route: 'registered-apps' })), 'no longer offers a sign-in a new client can use');
-  assert.equal(problem({ ...open, auth: 'bearer' }, row({ answer: 'sign-in', route: 'undeclared' })), null);
+  assert.equal(problem({ ...open, auth: 'bearer' }, row({ answer: 'sign-in', route: 'undeclared', refuses: 401 })), null);
+  assert.equal(problem({ ...open, auth: 'bearer' }, row()), 'no longer turns away a caller without a key');
 });
 
 test('a server that turns the check away keeps its last real finding', () => {
@@ -252,4 +296,12 @@ test('every status in the catalog is the one its evidence gives', () => {
   for (const id of rows.keys()) assert.ok(ids.has(id), `${id}: table row without a catalog entry`);
   const listed = new Set(catalog.connections.map(entry => entry.url));
   for (const row of checks.left_out) assert.ok(!listed.has(row.url), `${row.registry}: both listed and left out`);
+});
+
+test('a stale invalid issuer cannot be written back to either qualification table', t => {
+  const folder = temporary(t);
+  for (const table of ['listed', 'left_out']) {
+    const checks = { listed: [], left_out: [], [table]: [{ issuer: 'https://auth.example/?api_key=fixture' }] };
+    assert.throws(() => writeChecks(folder, checks), { message: 'Refusing to record an invalid issuer' });
+  }
 });

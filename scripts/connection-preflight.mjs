@@ -41,9 +41,9 @@ async function readText(response, enough, limit) {
   return text;
 }
 
-async function send(method, url, { headers = {}, body, enough, limit = MAX_BYTES } = {}) {
+async function send(method, url, { headers = {}, body, enough, limit = MAX_BYTES, redirect = 'follow' } = {}) {
   try {
-    const response = await fetch(url, { method, redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT_MS),
+    const response = await fetch(url, { method, redirect, signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: { 'User-Agent': USER_AGENT, ...headers }, body });
     return { status: response.status, headers: response.headers, url: response.url, text: await readText(response, enough, limit) };
   } catch (error) {
@@ -61,6 +61,19 @@ export function request(method, url, options = {}) {
     await pause(asked > 0 ? Math.min(asked, MAX_WAIT_MS) : 1_000);
     return send(method, url, options);
   });
+}
+
+// Why a key must not be sent to this address, or null. Asked without the key:
+// it is for the address in the catalog, not for one the server names.
+export async function sendsAway(url) {
+  if (!publicHttps(url)) return 'not a public https address';
+  const { status, headers, error } = await request('POST', url, { redirect: 'manual',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: HANDSHAKE_REVISION, capabilities: {}, clientInfo: CLIENT } }) });
+  if (status === null) return error;
+  if (status < 300 || status > 399) return null;
+  const location = headers.get('location');
+  return `redirects to ${location && URL.canParse(location, url) ? new URL(location, url).origin : 'an address it does not give'}`;
 }
 
 // The JSON-RPC answer to request `id` in a plain or event-stream body.
@@ -99,7 +112,8 @@ async function listTools(url, options) {
   let cursor;
   for (let page = 0; page < MAX_TOOL_PAGES; page += 1) {
     const params = { ...(options.modern ? modernMeta : {}), ...(cursor ? { cursor } : {}) };
-    const { reply } = await rpc(url, 'tools/list', params, { ...options, id: 10 + page });
+    const { reply, status } = await rpc(url, 'tools/list', params, { ...options, id: 10 + page });
+    if ([401, 403].includes(status)) options.refused = status;
     if (!Array.isArray(reply?.result?.tools)) return page ? tools : null;
     tools.push(...reply.result.tools);
     cursor = reply.result.nextCursor;
@@ -157,9 +171,15 @@ export function coversServer(resource, server) {
   return named.origin === server.origin && !named.hash && `${server.pathname.replace(/\/+$/, '')}/`.startsWith(prefix);
 }
 
+// RFC 8414 §2. Issuer identifiers cannot have a query or fragment.
+// Reject the entire identifier. Stripping parameters would change its identity.
+export function validIssuer(value) {
+  return typeof value === 'string' && !/[?#]/.test(value) && publicHttps(value);
+}
+
 function sameIssuer(published, listed) {
   const bare = value => (/^https:\/\/[^/?#]+\/$/.test(value) ? value.slice(0, -1) : value);
-  return typeof published === 'string' && published !== '' && bare(published) === bare(listed);
+  return validIssuer(published) && bare(published) === bare(listed);
 }
 
 // The rules a careful client applies before it sends anyone to a sign-in page
@@ -172,23 +192,33 @@ export async function signInRoute(serverUrl, advertised) {
   if (!resource.json) {
     if (resource.other) {
       const named = resource.other.resource;
-      return { route: 'unusable', detail: named && !coversServer(named, server) ? `its sign-in details are for ${String(named).slice(0, 80)}` : 'its sign-in details name no sign-in service' };
+      if (named && !coversServer(named, server)) {
+        const detail = validIssuer(named) ? `its sign-in details are for ${named.slice(0, 80)}` : 'its sign-in details name an invalid resource';
+        return { route: 'unusable', detail };
+      }
+      return { route: 'unusable', detail: 'its sign-in details name no sign-in service' };
     }
     const old = await firstJson(wellKnown(new URL(server.origin), 'oauth-authorization-server'), doc => Boolean(doc.token_endpoint));
     return old.json ? { route: 'unusable', detail: 'publishes sign-in details only where clients looked before June 2025' } : { route: 'undeclared' };
   }
-  const found = { resource_metadata: resource.url };
+  const found = validIssuer(resource.url) ? { resource_metadata: resource.url } : {};
   let why = 'its sign-in service publishes no details';
   for (const listed of list(resource.json.authorization_servers).filter(publicHttps).slice(0, MAX_ISSUERS)) {
+    if (!validIssuer(listed)) {
+      why = 'its sign-in service lists an invalid issuer';
+      continue;
+    }
     const issuer = new URL(listed);
     const root = issuer.pathname === '/';
     const { json: meta, other } = await firstJson([...wellKnown(issuer, 'oauth-authorization-server', { root }),
       ...wellKnown(issuer, 'openid-configuration', { root, append: true })], doc => sameIssuer(doc.issuer, listed));
     if (!meta) {
-      if (other) why = `its sign-in service calls itself ${String(other.issuer).slice(0, 80)}, not ${listed.slice(0, 80)}`;
+      if (other && !validIssuer(other.issuer)) why = 'its sign-in service returned an invalid issuer';
+      else if (other) why = `its sign-in service calls itself ${String(other.issuer).slice(0, 80)}, not ${listed.slice(0, 80)}`;
       continue;
     }
-    Object.assign(found, { issuer: meta.issuer, revocation_endpoint: Boolean(meta.revocation_endpoint) });
+    Object.assign(found, { issuer: meta.issuer, revocation_endpoint: Boolean(meta.revocation_endpoint),
+      issuer_in_response: meta.authorization_response_iss_parameter_supported === true });
     if (!list(meta.code_challenge_methods_supported).includes('S256')) return { ...found, route: 'unusable', detail: 'its sign-in does not offer PKCE with S256' };
     if (!publicHttps(meta.authorization_endpoint) || !publicHttps(meta.token_endpoint)) return { ...found, route: 'unusable', detail: 'its sign-in endpoints are not public https addresses' };
     const document = meta.client_id_metadata_document_supported === true;
@@ -209,6 +239,8 @@ const challenged = response => response.headers.get('cf-mitigated') === 'challen
 //                  (registered-apps, undeclared, unusable)
 //         refused  turns automated reads away, so nothing is known
 //         none     no MCP server answered
+// refuses: the 401 or 403 it gave a caller without an account, which is as far
+//          as a server that takes a key can be checked without one
 export async function preflightEntry(entry) {
   const out = { id: entry.id, url: entry.url };
   const hello = await rpc(entry.url, 'initialize', { protocolVersion: HANDSHAKE_REVISION, capabilities: {}, clientInfo: CLIENT });
@@ -218,6 +250,7 @@ export async function preflightEntry(entry) {
 
   const started = hello.reply?.result;
   let tools = null;
+  if ([401, 403].includes(hello.status) && !challenged(hello)) out.refuses = hello.status;
   if (hello.status !== 401) {
     const about = (await rpc(entry.url, 'server/discover', modernMeta, { revision: REVISION, modern: true, id: 2 })).reply?.result;
     if (about) out.supported_versions = list(about.supportedVersions);
@@ -228,6 +261,7 @@ export async function preflightEntry(entry) {
         server_capabilities: Object.keys(started.capabilities ?? {}).sort() });
       await rpc(entry.url, 'notifications/initialized', undefined, { ...options, id: null, retry: false });
       tools = await listTools(entry.url, options);
+      if (!tools && options.refused) out.refuses = options.refused;
       if (session) await request('DELETE', entry.url, { retry: false, headers: { 'Mcp-Session-Id': session, 'MCP-Protocol-Version': started.protocolVersion } });
     } else if (about) {
       tools = await listTools(entry.url, { revision: REVISION, modern: true });
@@ -243,7 +277,7 @@ export async function preflightEntry(entry) {
   const asks = started || [400, 401, 403, 406].includes(hello.status) || hello.reply?.error;
   if (asks && (usable || way.route === 'registered-apps' || (way.route === 'unusable' && !challenged(hello)))) return { ...out, answer: 'sign-in', ...way };
   if (challenged(hello)) return { ...out, answer: 'refused', detail: `HTTP ${hello.status} to an automated read` };
-  if (hello.status === 401 || (hello.status === 403 && asks)) return { ...out, answer: 'sign-in', ...way };
+  if (out.refuses || hello.status === 401 || (hello.status === 403 && asks)) return { ...out, answer: 'sign-in', ...way };
   return { ...out, answer: 'none', detail: started ? 'connects but lists no tools' : `HTTP ${hello.status}, not an MCP answer` };
 }
 

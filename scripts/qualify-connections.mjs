@@ -17,7 +17,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inTurn, openReads, preflightEntry, USABLE_ROUTES } from './connection-preflight.mjs';
+import { tokenEnv } from './connection-token.mjs';
+import { inTurn, openReads, preflightEntry, sendsAway, USABLE_ROUTES, validIssuer } from './connection-preflight.mjs';
 
 export const RECEIPT_SCHEMA = 'codewhale.connection-qualification/1';
 export const CHECKS_SCHEMA = 'codewhale.connection-checks/1';
@@ -70,6 +71,10 @@ function selected(catalog, only) {
   return entries;
 }
 
+// A server or the client may repeat a key back. Whatever they say is kept in a
+// receipt or printed, so the key is taken out before anything else sees it.
+const withoutSecret = (text, secret) => (secret ? text.replaceAll(secret, '[key]') : text);
+
 function cli(options, home, args, { inherit = false, timeout } = {}) {
   const started = Date.now();
   return new Promise(resolve => {
@@ -86,7 +91,7 @@ function cli(options, home, args, { inherit = false, timeout } = {}) {
     child.on('error', failure => { error = failure.message; });
     child.on('close', code => {
       clearTimeout(timer);
-      resolve({ code, stdout, stderr, ms: Date.now() - started, failed: code !== 0 || Boolean(error), error });
+      resolve({ code, stdout: withoutSecret(stdout, options.secret), stderr: withoutSecret(stderr, options.secret), ms: Date.now() - started, failed: code !== 0 || Boolean(error), error });
     });
   });
 }
@@ -134,6 +139,8 @@ export async function qualifyEntry(entry, options, home, client, guesses = []) {
   const skipRest = (from, detail) => {
     for (const step of STEPS.slice(STEPS.indexOf(from))) steps[step] ??= { result: 'not-run', detail };
   };
+  const keyIn = tokenEnv(entry);
+  if (entry.auth === 'bearer') options = { ...options, secret: process.env[keyIn] };
   const cleanup = () => cli(options, home, ['mcp', 'remove', entry.id]);
 
   if (entry.auth === 'oauth' && !options.signIn) {
@@ -141,14 +148,27 @@ export async function qualifyEntry(entry, options, home, client, guesses = []) {
     receipt.verdict = 'needs-sign-in';
     return receipt;
   }
-  if (entry.auth === 'bearer' && !process.env[entry.env]) {
-    skipRest('connect', `set ${entry.env} in this shell to qualify; the value is never written down`);
+  if (entry.auth === 'bearer' && entry.token?.headers) {
+    skipRest('connect', 'its key goes in a header of its own, which this runner does not set up; try it from the app');
     receipt.verdict = 'needs-sign-in';
     return receipt;
   }
+  if (entry.auth === 'bearer' && !options.secret) {
+    skipRest('connect', `set ${keyIn} in this shell to qualify; the value is never written down`);
+    receipt.verdict = 'needs-sign-in';
+    return receipt;
+  }
+  if (entry.auth === 'bearer' && options.kind === 'live') {
+    const elsewhere = await sendsAway(entry.url);
+    if (elsewhere) {
+      steps.connect = { result: 'fail', ms: 0, detail: `${elsewhere}; the key was not sent` };
+      skipRest('list_tools', 'connect failed');
+      return receipt;
+    }
+  }
 
   const add = await cli(options, home, ['mcp', 'add', entry.id, '--url', entry.url,
-    ...(entry.auth === 'bearer' ? ['--bearer-token-env-var', entry.env] : [])]);
+    ...(entry.auth === 'bearer' ? ['--bearer-token-env-var', keyIn] : [])]);
   if (add.failed) {
     steps.connect = { result: 'fail', ms: add.ms, detail: `add: ${add.error ?? tail(add.stderr || add.stdout)}` };
     skipRest('list_tools', 'connect failed');
@@ -234,6 +254,9 @@ export function readChecks(directory) {
 
 // One row per line, so a change to one server is a change to one line.
 export function writeChecks(directory, checks) {
+  for (const row of [...checks.listed, ...checks.left_out]) {
+    if (row.issuer !== undefined && !validIssuer(row.issuer)) throw new Error('Refusing to record an invalid issuer');
+  }
   const rows = list => (list.length ? `[\n${[...list].sort((a, b) => (a.id < b.id ? -1 : 1)).map(row => `    ${JSON.stringify(row)}`).join(',\n')}\n  ]` : '[]');
   const file = path.join(directory, 'checks.json');
   fs.writeFileSync(`${file}.tmp`, `{\n  "schema": ${JSON.stringify(CHECKS_SCHEMA)},\n  "checked_at": ${JSON.stringify(checks.checked_at)},\n  "listed": ${rows(checks.listed)},\n  "left_out": ${rows(checks.left_out)}\n}\n`);
@@ -248,7 +271,7 @@ const failedStep = receipt => {
 // What this run found, in the few words the table keeps.
 export function finding(entry, seen, receipt) {
   const row = { id: entry.id, url: entry.url, answer: seen.answer, ...(seen.route ? { route: seen.route } : {}), ...(seen.issuer ? { issuer: seen.issuer } : {}),
-    ...(seen.takes_secret ? { takes_secret: seen.takes_secret } : {}) };
+    ...(seen.takes_secret ? { takes_secret: seen.takes_secret } : {}), ...((entry.token || entry.auth === 'bearer') && seen.refuses ? { refuses: seen.refuses } : {}) };
   if (receipt && receipt.verdict !== 'qualified') row.run = receipt.verdict;
   const detail = seen.detail ?? (receipt?.verdict === 'failed' ? failedStep(receipt) : receipt?.verdict === 'needs-read' && receipt.steps.read.detail.startsWith('no read worked') ? receipt.steps.read.detail : null);
   return detail ? { ...row, detail: detail.replace(/\s+/g, ' ').slice(0, 200) } : row;
@@ -260,6 +283,7 @@ export function problem(entry, row) {
   if (row.takes_secret) return `its ${row.takes_secret} tool takes a password or key`;
   if (row.run === 'failed') return row.detail ?? 'the client run failed';
   if (entry.auth === 'none' && row.answer !== 'open') return 'now asks for a sign-in';
+  if (entry.auth === 'bearer' && !row.refuses) return row.detail ?? 'no longer turns away a caller without a key';
   if (entry.auth === 'oauth' && !USABLE_ROUTES.has(row.route)) return row.detail ?? 'no longer offers a sign-in a new client can use';
   return null;
 }
@@ -302,7 +326,9 @@ export function settle(candidate, receipt, row) {
   }
   // Our client got in and then could not work with it; signing in will not help.
   if (row.run === 'failed' && !WANTS_ACCOUNT.test(row.detail ?? '')) return { reason: 'the client run failed' };
-  if (USABLE_ROUTES.has(row.route)) return { auth: 'oauth', status: 'needs-sign-in' };
+  if (USABLE_ROUTES.has(row.route) && !candidate.key_only) return { auth: 'oauth', status: 'needs-sign-in' };
+  // A key cannot be checked without one; that the server asks for one can.
+  if (candidate.token) return row.refuses ? { auth: 'bearer', status: 'needs-sign-in' } : { reason: 'answers without the key its documentation asks for' };
   if (row.route === 'registered-apps') return { reason: 'only apps the vendor registered' };
   if (row.route === 'unusable') return { reason: 'a sign-in our clients refuse' };
   if (row.answer === 'sign-in' || row.run === 'failed') return { reason: 'asks for a key, offers no sign-in' };

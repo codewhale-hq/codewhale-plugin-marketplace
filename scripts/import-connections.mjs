@@ -1,21 +1,28 @@
 #!/usr/bin/env node
-// Turn official MCP Registry entries into entries of connections/catalog.json.
+// Turn official MCP Registry entries, and servers a vendor documents itself,
+// into entries of connections/catalog.json.
 //
 //   fetch    save the registry's latest entries, one JSON object per line
 //   review   say what the rules make of names nobody has decided on yet
 //   select   write a candidate for each name connections/registry-review.json lists
+//   vendors  write a candidate for each server connections/vendor-review.json lists
 //   add      put the candidates that passed the check into the catalog
 //
-// Between select and add the runner checks the candidates:
+// Between select or vendors and add the runner checks the candidates:
 //   npm run qualify -- check --catalog connections/candidates/catalog.json --out connections/candidates
 //
 // The rules decide what may be listed. The review file holds what a rule cannot
 // decide: which services matter, their category, and what to leave out and why.
+//
+// Many vendors publish their server only in their own documentation. Those are
+// accepted when a page on the vendor's own domain names the exact address, and
+// connections/vendor-review.json keeps that page and the day it was read.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import { publicHttps, registrable, request } from './connection-preflight.mjs';
+import { tokenProblem } from './connection-token.mjs';
 import { loadCatalog, readChecks, readReceipts, settle, writeChecks } from './qualify-connections.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -166,10 +173,50 @@ export async function candidate(registryEntry, decision, readPage) {
     ...(decision.read ? { qualify: { read: decision.read } } : {}), ...(decision.open ? { open: true } : {}) } };
 }
 
+const readable = text => text.replace(/\\u002[fF]|\\\/|&#x2[fF];|&#47;/g, '/').replace(/&(?:quot|apos|lt|gt|#34|#39|#x27);/g, ' ').replace(/\\u0026|&amp;/g, '&');
+
+// Whether a page names this exact address. A longer address that starts the
+// same way is another one. Code samples are often split into coloured spans.
+export function namesAddress(text, address) {
+  const bare = address.replace(/\/$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const exact = new RegExp(`${bare}/?(?![\\w/%?&=-]|\\.\\w)`);
+  const page = readable(text);
+  return exact.test(page) || exact.test(page.replace(/<[^>]*>/g, ''));
+}
+
+// One candidate from a server the vendor documents. `seen` says why nothing but
+// a person could read the page; without it the page has to name the address now.
+// `key_only` says why a sign-in the server announces is not open to a new client.
+export async function documented(id, decision, readPage) {
+  if (!/^[a-z][a-z0-9-]{1,63}$/.test(id)) throw new Error(`${id}: not an id`);
+  if (!CATEGORIES.has(decision.category)) throw new Error(`${id}: category ${JSON.stringify(decision.category)}`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(decision.read_on ?? '')) throw new Error(`${id}: say when its documentation was read`);
+  for (const why of ['seen', 'key_only']) if (decision[why] !== undefined && !(typeof decision[why] === 'string' && decision[why].length > 10)) throw new Error(`${id}: ${why} says why`);
+  if (decision.key_only && !decision.token) throw new Error(`${id}: say how its key is sent`);
+  if (!fixedHttps(decision.url)) return { drop: 'no fixed https address' };
+  const { hostname } = new URL(decision.url);
+  if (under(hostname, [...SHARED, ...MCP_HOSTS])) return { drop: 'shared hosting' };
+  if (!fixedHttps(decision.docs) || under(new URL(decision.docs).hostname, [...SHARED, ...MCP_HOSTS])) return { drop: "its documentation is not on the vendor's own site" };
+  if (decision.token) {
+    const problem = tokenProblem(decision.token);
+    if (problem) throw new Error(`${id}: ${problem}`);
+    const own = [decision.docs, decision.url, ...(decision.also ?? [])].map(url => registrable(new URL(url).hostname));
+    if (!own.includes(registrable(new URL(decision.token.url).hostname))) return { drop: "its key page is not on the vendor's own site" };
+  }
+  if (!decision.seen) {
+    const page = await readPage(decision.docs);
+    if (page.status !== 200) return { drop: 'its documentation could not be read' };
+    if (page.url && registrable(new URL(page.url).hostname) !== registrable(new URL(decision.docs).hostname)) return { drop: 'its documentation moved to another site' };
+    if (!namesAddress(page.text, decision.url)) return { drop: 'its documentation does not name this address' };
+  }
+  return { entry: { id, name: decision.name, url: decision.url, featured: false, category: decision.category, summary: decision.summary, docs: decision.docs,
+    ...(decision.note ? { note: decision.note } : {}), ...(decision.token ? { token: decision.token } : {}), ...(decision.key_only ? { key_only: true } : {}), ...(decision.read ? { qualify: { read: decision.read } } : {}), ...(decision.open ? { open: true } : {}) } };
+}
+
 // The order fields have in the catalog.
 export function listing(entry, { auth, status, read }) {
-  return { id: entry.id, name: entry.name, url: entry.url, auth, status, featured: entry.featured ?? false, category: entry.category, summary: entry.summary,
-    ...(entry.enabledTools ? { enabledTools: entry.enabledTools } : {}), docs: entry.docs, ...(entry.note ? { note: entry.note } : {}), registry: entry.registry,
+  return { id: entry.id, name: entry.name, url: entry.url, auth, ...(auth === 'bearer' ? { token: entry.token } : {}), status, featured: entry.featured ?? false, category: entry.category, summary: entry.summary,
+    ...(entry.enabledTools ? { enabledTools: entry.enabledTools } : {}), docs: entry.docs, ...(entry.note ? { note: entry.note } : {}), ...(entry.registry ? { registry: entry.registry } : {}),
     ...(status === 'qualified' ? { qualify: { read } } : entry.qualify ? { qualify: entry.qualify } : {}) };
 }
 
@@ -177,6 +224,12 @@ export function readReview(file) {
   const review = JSON.parse(fs.readFileSync(file, 'utf8'));
   for (const name of Object.keys(review.list)) if (review.skip[name]) throw new Error(`${name}: both listed and skipped`);
   return review;
+}
+
+export function readVendors(file) {
+  const vendors = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { kept: [], list: {}, skip: {} };
+  for (const id of Object.keys(vendors.list)) if (vendors.skip[id]) throw new Error(`${id}: both listed and skipped`);
+  return vendors;
 }
 
 // Saved registry entries: a file with one JSON object per line, or a folder of
@@ -210,7 +263,7 @@ async function fetchRegistry(base, out) {
 }
 
 function parseArgs(argv) {
-  const options = { registry: null, names: null, review: path.join(ROOT, 'connections/registry-review.json'), catalog: path.join(ROOT, 'connections/catalog.json'),
+  const options = { registry: null, names: null, review: path.join(ROOT, 'connections/registry-review.json'), vendors: path.join(ROOT, 'connections/vendor-review.json'), catalog: path.join(ROOT, 'connections/catalog.json'),
     evidence: path.join(ROOT, 'connections/qualification'), work: path.join(ROOT, 'connections/candidates'), jobs: 8 };
   const [command, ...rest] = argv;
   for (let i = 0; i < rest.length; i += 2) {
@@ -221,21 +274,26 @@ function parseArgs(argv) {
   return { command, options };
 }
 
+const sameUrl = url => url.replace(/\/+$/, '');
+const pageReader = () => {
+  const pages = new Map();
+  return (url, { retry } = {}) => {
+    if (!pages.has(url)) pages.set(url, request('GET', url, { retry, headers: { Accept: 'text/html,application/xhtml+xml' }, limit: PAGE_BYTES }));
+    return pages.get(url);
+  };
+};
+
 const tally = reasons => Object.entries(reasons.reduce((counts, reason) => ({ ...counts, [reason]: (counts[reason] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
 
 async function select(options) {
   const review = readReview(options.review);
   const catalog = loadCatalog(options.catalog);
   // Entries without a registry name are kept by hand and win over an import.
-  const byHand = new Map(catalog.connections.filter(entry => !entry.registry).flatMap(entry => [[entry.id, entry.id], [entry.url.replace(/\/+$/, ''), entry.id]]));
+  const byHand = new Map(catalog.connections.filter(entry => !entry.registry).flatMap(entry => [[entry.id, entry.id], [sameUrl(entry.url), entry.id]]));
   const found = new Map();
   for (const entry of readRegistry(options.registry)) if (review.list[entry.server.name]) found.set(entry.server.name, entry);
   fs.mkdirSync(options.work, { recursive: true });
-  const pages = new Map();
-  const readPage = (url, { retry } = {}) => {
-    if (!pages.has(url)) pages.set(url, request('GET', url, { retry, headers: { Accept: 'text/html,application/xhtml+xml' }, limit: PAGE_BYTES }));
-    return pages.get(url);
-  };
+  const readPage = pageReader();
   const entries = [];
   const dropped = [];
   const queue = Object.keys(review.list).sort();
@@ -243,7 +301,7 @@ async function select(options) {
     while (queue.length) {
       const name = queue.shift();
       const result = found.has(name) ? await candidate(found.get(name), review.list[name], readPage) : { drop: 'no longer in the registry' };
-      const listed = result.entry && (byHand.get(result.entry.url.replace(/\/+$/, '')) ?? byHand.get(result.entry.id));
+      const listed = result.entry && (byHand.get(sameUrl(result.entry.url)) ?? byHand.get(result.entry.id));
       if (listed) dropped.push([name, `already listed by hand as ${listed}`]);
       else if (result.entry) entries.push(result.entry);
       else dropped.push([name, result.drop]);
@@ -257,10 +315,35 @@ async function select(options) {
     return taken || !/^[a-z][a-z0-9-]{1,63}$/.test(entry.id ?? '');
   });
   if (clashes.length) throw new Error(`give these an id of their own in the review file: ${clashes.map(entry => `${entry.registry} (${entry.id})`).join(', ')}`);
+  writeCandidates(options, entries, dropped);
+}
+
+function writeCandidates(options, entries, dropped) {
   fs.writeFileSync(path.join(options.work, 'catalog.json'), `${JSON.stringify({ version: 2, connections: entries }, null, 2)}\n`);
   for (const [name, reason] of dropped.sort()) console.log(`${name}: ${reason}`);
   console.log(`\n${entries.length} candidates, ${dropped.length} dropped`);
   for (const [reason, count] of tally(dropped.map(([, reason]) => reason.replace(/ as .*/, '')))) console.log(`${String(count).padStart(5)}  ${reason}`);
+}
+
+async function selectVendors(options) {
+  const vendors = readVendors(options.vendors);
+  const others = loadCatalog(options.catalog).connections.filter(entry => entry.registry || !vendors.list[entry.id]);
+  const taken = new Map(others.flatMap(entry => [[entry.id, entry.id], [sameUrl(entry.url), entry.id]]));
+  fs.mkdirSync(options.work, { recursive: true });
+  const readPage = pageReader();
+  const entries = [];
+  const dropped = [];
+  const queue = Object.keys(vendors.list).sort();
+  await Promise.all(Array.from({ length: options.jobs }, async () => {
+    while (queue.length) {
+      const id = queue.shift();
+      const listed = taken.get(id) ?? taken.get(sameUrl(vendors.list[id].url));
+      const result = listed ? { drop: `already listed as ${listed}` } : await documented(id, vendors.list[id], readPage);
+      if (result.entry) entries.push(result.entry); else dropped.push([id, result.drop]);
+    }
+  }));
+  entries.sort((a, b) => (a.id < b.id ? -1 : 1));
+  writeCandidates(options, entries, dropped);
 }
 
 function reviewNames(options) {
@@ -282,18 +365,23 @@ function reviewNames(options) {
 // review no longer lists is taken out with its evidence.
 function add(options) {
   const review = readReview(options.review);
+  const vendors = readVendors(options.vendors);
   const catalog = loadCatalog(options.catalog);
   const candidates = loadCatalog(path.join(options.work, 'catalog.json')).connections;
   const found = readChecks(options.work);
   const rows = new Map(found.listed.map(row => [row.id, row]));
   const receipts = new Map(readReceipts(options.work).map(receipt => [receipt.id, receipt]));
   const checks = readChecks(options.evidence);
-  const dropped = catalog.connections.filter(entry => entry.registry && !review.list[entry.registry]).map(entry => entry.id);
+  const kept = new Set(vendors.kept);
+  // Without the vendor review nobody can tell which entries it added.
+  const decided = entry => (entry.registry ? Boolean(review.list[entry.registry]) : !kept.size || kept.has(entry.id) || Boolean(vendors.list[entry.id]));
+  const dropped = catalog.connections.filter(entry => !decided(entry)).map(entry => entry.id);
   catalog.connections = catalog.connections.filter(entry => !dropped.includes(entry.id));
   checks.listed = checks.listed.filter(row => !dropped.includes(row.id));
-  checks.left_out = checks.left_out.filter(row => review.list[row.registry]);
+  checks.left_out = checks.left_out.filter(row => (row.registry ? review.list[row.registry] : vendors.list[row.id]));
   for (const id of dropped) fs.rmSync(path.join(options.evidence, `${id}.json`), { force: true });
-  const position = new Map(catalog.connections.map((entry, index) => [entry.registry, index]));
+  const keyOf = entry => entry.registry ?? entry.id;
+  const position = new Map(catalog.connections.map((entry, index) => [keyOf(entry), index]));
   const reasons = [];
   let listed = 0;
   for (const entry of candidates) {
@@ -302,27 +390,31 @@ function add(options) {
     const receipt = receipts.get(entry.id);
     const result = settle(entry, receipt, row);
     checks.listed = checks.listed.filter(known => known.id !== entry.id);
-    checks.left_out = checks.left_out.filter(known => known.registry !== entry.registry);
-    const at = position.get(entry.registry);
+    checks.left_out = checks.left_out.filter(known => keyOf(known) !== keyOf(entry));
+    const at = position.get(keyOf(entry));
     if (result.reason) {
       reasons.push(result.reason);
       // A listed entry is only ever taken off by the check that follows it.
-      if (at === undefined) checks.left_out.push({ id: entry.id, registry: entry.registry, url: entry.url, reason: result.reason,
+      if (at === undefined) checks.left_out.push({ id: entry.id, ...(entry.registry ? { registry: entry.registry } : {}), url: entry.url, reason: result.reason,
         ...(row.detail && (row.answer === 'none' || result.reason === 'the client run failed' || (row.answer === 'sign-in' && row.route === 'unusable')) ? { detail: row.detail } : {}), since: row.since });
       continue;
     }
     const known = catalog.connections[at];
-    const finished = listing({ ...entry, ...(known ? { featured: known.featured, note: known.note, enabledTools: known.enabledTools } : {}) }, result);
+    const finished = listing({ ...entry, ...(known ? { featured: known.featured, note: entry.registry ? known.note : entry.note, enabledTools: known.enabledTools } : {}) }, result);
     if (at === undefined) catalog.connections.push(finished); else catalog.connections[at] = finished;
     // A server listed with a sign-in is not run without one, so that part of the finding does not carry over.
-    const { run, detail, ...kept } = row;
-    checks.listed.push(result.auth === 'oauth' ? kept : row);
+    const { run, detail, refuses, ...found } = row;
+    checks.listed.push(result.auth === 'none' ? row : { ...found, ...(result.auth === 'bearer' ? { refuses } : {}) });
     if (result.status === 'qualified') fs.copyFileSync(path.join(options.work, `${entry.id}.json`), path.join(options.evidence, `${entry.id}.json`));
     listed += 1;
   }
+  // A server the registry could not vouch for may be listed from its vendor's own documentation.
+  const listedUrls = new Set(catalog.connections.map(entry => entry.url));
+  checks.left_out = checks.left_out.filter(row => !listedUrls.has(row.url));
   checks.checked_at ??= found.checked_at;
-  const byHand = catalog.connections.filter(entry => !entry.registry);
-  catalog.connections = [...byHand, ...catalog.connections.filter(entry => entry.registry).sort((a, b) => (a.id < b.id ? -1 : 1))];
+  const byId = (a, b) => (a.id < b.id ? -1 : 1);
+  const own = catalog.connections.filter(entry => !entry.registry && !vendors.list[entry.id]);
+  catalog.connections = [...own, ...catalog.connections.filter(entry => !entry.registry && vendors.list[entry.id]).sort(byId), ...catalog.connections.filter(entry => entry.registry).sort(byId)];
   fs.writeFileSync(options.catalog, `${JSON.stringify(catalog, null, 2)}\n`);
   writeChecks(options.evidence, checks);
   console.log(`${candidates.length} candidates, ${listed} listed, ${reasons.length} left out${dropped.length ? `, ${dropped.length} taken out: ${dropped.join(', ')}` : ''}`);
@@ -338,7 +430,8 @@ async function main() {
     return 0;
   }
   if (command === 'add') { add(options); return 0; }
-  if (!['review', 'select'].includes(command)) throw new Error('use fetch, review, select or add');
+  if (command === 'vendors') { await selectVendors(options); return 0; }
+  if (!['review', 'select'].includes(command)) throw new Error('use fetch, review, select, vendors or add');
   options.registry ??= path.join(options.work, 'registry.jsonl');
   if (command === 'review') reviewNames(options); else await select(options);
   return 0;

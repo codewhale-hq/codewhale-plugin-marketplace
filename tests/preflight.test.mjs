@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { openReads, preflightEntry, publicHttps, rpcReply } from '../scripts/connection-preflight.mjs';
+import { openReads, preflightEntry, publicHttps, rpcReply, sendsAway } from '../scripts/connection-preflight.mjs';
 
 // A made-up network: `routes` maps "METHOD url" or a url to a handler.
 function network(t, routes) {
@@ -8,10 +8,10 @@ function network(t, routes) {
   const busy = new Map();
   const real = globalThis.fetch;
   t.after(() => { globalThis.fetch = real; });
-  globalThis.fetch = async (url, { method = 'GET', headers = {}, body } = {}) => {
+  globalThis.fetch = async (url, { method = 'GET', headers = {}, body, redirect } = {}) => {
     const { host } = new URL(url);
     busy.set(host, (busy.get(host) ?? 0) + 1);
-    seen.push({ method, url, headers, body: body && JSON.parse(body), atOnce: busy.get(host) });
+    seen.push({ method, url, headers, redirect, body: body && JSON.parse(body), atOnce: busy.get(host) });
     await new Promise(resolve => setTimeout(resolve, 2));
     busy.set(host, busy.get(host) - 1);
     const handler = routes[`${method} ${url}`] ?? routes[url];
@@ -115,6 +115,35 @@ test('a locked server with no sign-in details is told apart from a silent one', 
   assert.deepEqual((({ answer, detail }) => [answer, detail])(await look()), ['none', 'redirects to https://parked.example']);
 });
 
+test('a server that turns away a caller without an account is recorded as doing so', async t => {
+  network(t, { [`POST ${MCP}`]: closed() });
+  assert.equal((await look()).refuses, 401);
+  network(t, { [`POST ${MCP}`]: () => at(json({ error: 'no key' }, { status: 403 }), MCP) });
+  assert.equal((await look()).refuses, 403);
+  // It says hello to anyone and asks for the key when its tools are listed.
+  network(t, { [`POST ${MCP}`]: message => (message.method === 'tools/list' ? closed()() : server()(message)) });
+  const late = await look();
+  assert.deepEqual([late.answer, late.refuses], ['sign-in', 401]);
+  network(t, { [`POST ${MCP}`]: server() });
+  assert.equal((await look()).refuses, undefined);
+  network(t, { [`POST ${MCP}`]: () => at(new Response('<html>Checking your browser</html>', { status: 403, headers: { 'content-type': 'text/html' } }), MCP) });
+  assert.equal((await look()).refuses, undefined, 'a bot check says nothing about keys');
+});
+
+test('an address that sends callers on is found out without following it', async t => {
+  const moved = location => () => new Response(null, { status: 307, headers: location ? { location } : {} });
+  const seen = network(t, { [`POST ${MCP}`]: moved('https://elsewhere.example/mcp') });
+  assert.equal(await sendsAway(MCP), 'redirects to https://elsewhere.example');
+  assert.deepEqual(seen.map(call => [call.url, call.redirect, call.headers.Authorization]), [[MCP, 'manual', undefined]]);
+  network(t, { [`POST ${MCP}`]: moved('/v2/mcp') });
+  assert.equal(await sendsAway(MCP), 'redirects to https://mcp.acme.com');
+  network(t, { [`POST ${MCP}`]: moved() });
+  assert.match(await sendsAway(MCP), /does not give/);
+  network(t, { [`POST ${MCP}`]: closed() });
+  assert.equal(await sendsAway(MCP), null);
+  assert.match(await sendsAway('http://mcp.acme.com/mcp'), /not a public https address/);
+});
+
 test('one retry, then the reason is recorded', async t => {
   const failure = Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } });
   let seen = network(t, { [`POST ${MCP}`]: () => failure });
@@ -154,4 +183,30 @@ test('answers are matched to the request they belong to', () => {
   assert.equal(rpcReply('{"jsonrpc":"2.0","id":3,"result":{}}', 7), null);
   assert.equal(rpcReply('{"jsonrpc":"2.0","id":null,"error":{"code":-32001,"message":"no"}}', 7).error.message, 'no');
   assert.equal(rpcReply('<html></html>', 7), null);
+});
+
+test('an issuer with a query or fragment is neither fetched nor recorded', async t => {
+  const good = issuer({ registration_endpoint: 'https://auth.acme.com/register' });
+  for (const suffix of ['?api_key=fixture', '#fixture', '?', '#']) {
+    const invalid = good.issuer + suffix;
+    const seen = network(t, signIn({ ...good, issuer: invalid }, { resource: MCP, authorization_servers: [invalid] }));
+    const result = await look();
+    assert.equal(result.route, 'unusable');
+    assert.ok(!seen.some(call => call.url.startsWith(good.issuer)));
+    assert.ok(!result.issuer && !JSON.stringify(result).includes('fixture'));
+
+    network(t, signIn({ ...good, issuer: invalid }));
+    const mismatch = await look();
+    assert.equal(mismatch.route, 'unusable');
+    assert.ok(!mismatch.issuer && !JSON.stringify(mismatch).includes('fixture'));
+  }
+});
+
+test('a valid second issuer is still available after rejecting a malformed identifier', async t => {
+  const good = issuer({ registration_endpoint: 'https://auth.acme.com/register' });
+  network(t, signIn(good, { resource: MCP, authorization_servers: ['https://bad.acme.com/?api_key=fixture', good.issuer] }));
+  const result = await look();
+  assert.equal(result.issuer, good.issuer);
+  assert.equal(result.route, 'registration');
+  assert.ok(!JSON.stringify(result).includes('fixture'));
 });
