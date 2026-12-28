@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Cloudflare Workflow 0.1.1 uses the installed plugin name to locate its offline preflight checker and explains the exit status for typed configs.
+
 - Loop 0.2.0 reports elapsed time and the exit reason across hook restarts. The terminal shows the slash command when you start, check or cancel a run.
 - Office 0.2.0 previews a copy and verifies that the original document still matches the preview.
 - Web Artifacts Builder 0.2.0 supports optional plain-text credits. Previewing a single file now serves only that file.

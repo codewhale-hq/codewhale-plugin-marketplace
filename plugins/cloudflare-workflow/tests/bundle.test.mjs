@@ -74,6 +74,7 @@ test("no skill instructs a mutating cf command without a nearby approval cue", (
 
 test("the command points at a script that exists and states it is not an approval", () => {
   const t = read("commands/cloudflare-preflight.md");
+  assert.equal(t.match(/`\/plugin show ([^`]+)`/)?.[1], manifest.name);
   assert.match(t, /scripts\/preflight\.mjs/);
   assert.ok(fs.existsSync(path.join(root, "scripts/preflight.mjs")));
   assert.match(t, /not a deploy\s+approval/);
