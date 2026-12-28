@@ -10,7 +10,7 @@
 `CHROMEWHALE_*` settings keep that name, so existing installs keep working.
 
 Codewhale in your own Chrome. A side panel that chats with your local Codewhale
-runtime, and seven tools that let the model read and act on selected tabs and frames — one granted site at a time, only while the panel is open.
+runtime, and seven tools that let the model read and act on selected tabs and frames — one granted site at a time, only while the panel is open. A separate read-only `bridge_status` tool checks the connection without reading tabs.
 
 Your browser, your logged-in sessions, your tabs. Nothing is relayed anywhere:
 the plugin, the runtime, and the bridge are all on loopback.
@@ -37,8 +37,9 @@ the browser is *yours*.
 /plugin marketplace install codewhale chromewhale
 ```
 
-Then review and enable it — `/plugin install` never activates anything by
-itself. Once enabled, finish the browser half:
+Review the package and enable it. Version 0.4.1 lists the seven page tools
+and `bridge_status` explicitly, so review the update before enabling it again.
+Then finish the browser setup.
 
 ```text
 /chromewhale setup
@@ -66,13 +67,22 @@ The panel's second status line reads "Attached" once a Codewhale session with
 the plugin enabled is running, and warns if the extension and the plugin
 versions differ. After updating the plugin, run `/chromewhale setup` again and
 click **Reload** on the Codewhale for Chrome card in `chrome://extensions`.
-`/chromewhale status` asks the running bridge directly and says which browsers
-have the connector. `/chromewhale setup --remove` unregisters it.
+`/chromewhale status` checks the running bridge, its port and whether the side
+panel is attached. It uses MCP even when shell commands cannot use the network.
+`/chromewhale setup --remove` unregisters the connector.
 
-If the connector cannot be installed, the panel falls back to a pasted port
-and token: **Settings → Codewhale for Chrome bridge**, with the port setup
-printed (8899 by default) and the token from `/chromewhale token`. The
-**runtime** fields are for the panel's own chat (`codewhale app-server
+### Manual pairing
+
+If the connector cannot be installed, use a private interactive terminal
+outside the agent. Use the same local account and Codewhale home as the
+running session. Find the installed folder with `/plugin show chromewhale`,
+change into that folder in the separate terminal, and run
+`node bin/chromewhale.mjs token` yourself. Enter the result directly into
+**Settings → Codewhale for Chrome bridge** with the port shown by
+`/chromewhale status` (8899 by default). Keep the token out of chat, logs
+and transcripts. The `/chromewhale token` command only explains these steps.
+
+The **runtime** fields are for the panel's own chat (`codewhale app-server
 --http`) and are optional for tool use.
 
 The extension's manifest carries a `key`, so its ID

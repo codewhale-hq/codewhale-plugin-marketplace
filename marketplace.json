@@ -6,7 +6,7 @@
     {
       "name": "chromewhale",
       "source": "path:plugins/chromewhale",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "description": "Let Codewhale read and act on selected Chrome tabs and frames, one granted site at a time. Needs the bundled Chrome extension loaded.",
       "categories": [
         "browser"

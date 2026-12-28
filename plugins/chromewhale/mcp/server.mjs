@@ -60,10 +60,17 @@ const bridge = createBridge({
 // A second Codewhale session does not fail here: it forwards to the owner.
 await bridge.listen();
 if (endpoint.source === "created") {
-  log("a new pairing token was generated; run /chromewhale token to print it for the side panel");
+  log("use /chromewhale setup to pair the side panel");
 }
 
 // ---------- JSON-RPC ----------
+
+const STATUS = {
+  name: "bridge_status",
+  description: "Check this Codewhale for Chrome bridge and side panel connection without opening a tab or reading any page.",
+  inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+};
 
 const HANDLERS = {
   /** @param {{protocolVersion?: string}} [params] */
@@ -87,12 +94,12 @@ const HANDLERS = {
 
   "tools/list"() {
     return {
-      tools: TOOLS.map((tool) => ({
+      tools: [STATUS, ...TOOLS.map((tool) => ({
         name: tool.name,
         description: tool.description,
         inputSchema: tool.inputSchema,
         annotations: annotationsFor(tool),
-      })),
+      }))],
     };
   },
 
@@ -102,6 +109,14 @@ const HANDLERS = {
    */
   async "tools/call"(params, signal) {
     const name = params?.name;
+    if (name === STATUS.name) {
+      const args = params?.arguments;
+      if (args !== undefined && (!args || typeof args !== "object" || Array.isArray(args) || Object.keys(args).length)) {
+        return errorResult("bridge_status takes no arguments.");
+      }
+      const status = await bridge.connectionStatus(signal);
+      return { content: [{ type: "text", text: JSON.stringify(status) }] };
+    }
     if (!isTool(name)) {
       return errorResult(`chromewhale has no tool named "${String(name ?? "")}".`);
     }

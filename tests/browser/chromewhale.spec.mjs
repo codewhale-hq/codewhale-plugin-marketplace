@@ -178,6 +178,8 @@ test.describe('Codewhale for Chrome, real browser', () => {
   });
 
   test('reads a granted page inside the untrusted envelope, and redacts secrets it can see', async () => {
+    const status = await call('bridge_status');
+    expect(JSON.parse(status.text)).toEqual({up: true, paired: true, port: h.PORT});
     const pending = call('page_snapshot');
     expect(await answer('Allow for this session')).toBe('Let Codewhale read the page?');
     const snap = await pending;

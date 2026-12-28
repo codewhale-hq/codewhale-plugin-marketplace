@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Codewhale for Chrome 0.4.1 checks the active bridge and side panel through the plugin’s read-only `bridge_status` tool. Manual pairing stays in your local terminal.
+
 - Cloudflare Workflow 0.1.1 uses the installed plugin name to locate its offline preflight checker and explains the exit status for typed configs.
 
 - Loop 0.2.0 reports elapsed time and the exit reason across hook restarts. The terminal shows the slash command when you start, check or cancel a run.

@@ -229,6 +229,8 @@ test("when the owner exits, the next forwarded call takes the port over and wait
   await second.listen();
   assert.equal(second.status().mode, "forwarding");
   await owner.close();
+  assert.deepEqual(await second.connectionStatus(), { up: false, paired: null, port });
+  assert.equal(second.status().mode, "forwarding", "a read-only status check never takes over the port");
 
   // The panel reconnects on its own backoff; simulate it arriving shortly
   // after the takeover.
@@ -262,6 +264,7 @@ test("a port held by a Codewhale for Chrome bridge with another token is refused
   const stranger = createBridge({ token: "c".repeat(64), host: "127.0.0.1", port });
   try {
     assert.equal(await stranger.listen(), false);
+    assert.deepEqual(await stranger.connectionStatus(), { up: false, paired: null, port });
     const result = await stranger.call("page_snapshot", {});
     assert.equal(result.success, false);
     assert.match(result.content[0].text, new RegExp(`another Codewhale for Chrome bridge \\(pid ${process.pid}\\)`));
