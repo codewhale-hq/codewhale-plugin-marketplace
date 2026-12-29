@@ -5,12 +5,12 @@ request work. Installation and authentication are separate operations.
 
 ## Outbound service access
 
-The catalog currently declares 31 trusted official remote MCP connection
+The catalog currently declares 32 trusted official remote MCP connection
 recipes (`connections/catalog.json`) grouped across six categories (`dev`,
-`cloud`, `data`, `productivity`, `payments`, `docs`), including 30 featured
+`cloud`, `data`, `productivity`, `payments`, `docs`), including 31 featured
 OAuth and public endpoints eligible for Desktop sync (`Stripe`, `Linear`,
 `Cloudflare`, `Cloudflare Docs`, `Railway`, `Clerk`, `Notion`, `Figma`,
-`Sentry`, `Axiom`, `Supabase`, `Atlassian Rovo`, `Expo`, `Cal.com`,
+`Sentry`, `Axiom`, `Supabase`, `Atomic Mail`, `Atlassian Rovo`, `Expo`, `Cal.com`,
 `Hugging Face`, etc.) plus the host-bearer `github` entry. Each Desktop build pins a catalog revision.
 The counts describe available recipes. Authentication and live service checks
 are separate steps.

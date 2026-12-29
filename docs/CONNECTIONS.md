@@ -8,7 +8,7 @@ The six credential-dependent URL wrappers from the initial catalog have been
 removed. They added an install/trust step without proving authentication or a
 useful tool. Their history remains in Git. The centralized
 [connections catalog](../connections/catalog.json) is the single source of truth
-for 31 trusted official remote MCP endpoints grouped across six categories
+for 32 trusted official remote MCP endpoints grouped across six categories
 (`dev`, `cloud`, `data`, `productivity`, `payments`, `docs`), including public
 docs endpoints like `cloudflare-docs`, `deepwiki`, `context7`, `aws-knowledge`,
 `microsoft-learn` and `huggingface`, plus OAuth services like Stripe, Linear,
@@ -57,6 +57,20 @@ one permitted read, verify its result, restart and verify reconnect, then revoke
 and verify loss of access. Account authorization should be reused across sessions
 through Codewhale's existing connection owner, with grants controlling which
 agent can use it. A plugin installation is not that account connection.
+
+## Check email delivery with Atomic Mail
+
+[Atomic Mail](https://docs.atomicmail.ai/mcp-remote) gives an agent a dedicated
+inbox. For example, after Resend reports a welcome email as sent, you can
+check what actually arrived at the test address.
+
+Run `npm run connections -- show atomicmail` for the setup commands. Sign in
+through the browser, select the test inbox and grant read access. Trigger a
+signup in staging, then ask Codewhale:
+
+> Search the test inbox for welcome emails from our staging app in the last
+> ten minutes. Did exactly one arrive? Report the subject and time without
+> opening links or replying.
 
 ## What the initial bundles got wrong
 

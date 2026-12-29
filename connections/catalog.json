@@ -196,6 +196,18 @@
       "note": "Official remote setup uses OAuth; sign in with your Resend account."
     },
     {
+      "id": "atomicmail",
+      "name": "Atomic Mail",
+      "url": "https://mcp.atomicmail.ai/mcp",
+      "auth": "oauth",
+      "status": "documented",
+      "featured": true,
+      "category": "productivity",
+      "summary": "Search email in a dedicated agent inbox, read messages and reply to a thread.",
+      "docs": "https://docs.atomicmail.ai/mcp-remote",
+      "note": "Sign in with Atomic Mail and select the agent inbox. Start with read access to check email delivery. Grant send access only if the agent needs to send or reply."
+    },
+    {
       "id": "netlify",
       "name": "Netlify",
       "url": "https://netlify-mcp.netlify.app/mcp",
