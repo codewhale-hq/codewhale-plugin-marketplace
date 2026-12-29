@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Computer Use now installs version 0.17.6, which reads web pages and Electron apps, lands clicks and drags in more Mac apps, and can see minimized windows.
+- Computer Use 0.17.11 can check the focused field or spreadsheet cell before typing. It also reports which steps finished before a timeout. Review access when you update. Windows x64 remains an unsigned preview.
 - Fixed the WeCom reply checks on Windows and in folders with spaces or a number sign.
 
 - Updated the chat bridges with fixes for group messages, reply delivery, and Markdown formatting, plus newer Feishu and WeCom dependencies.
