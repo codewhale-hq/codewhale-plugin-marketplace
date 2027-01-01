@@ -125,7 +125,7 @@ packages or its own bundle checks.
 ### Hosted follow-up
 
 The first pushed revision `bda1cac` passed the full Linux and macOS jobs in
-[run 35442130719](https://github.com/Hmbown/codewhale-plugin-marketplace/actions/runs/35442130719).
+[run 35442130719](https://github.com/codewhale-hq/codewhale-plugin-marketplace/actions/runs/35442130719).
 Windows caught an ESM import portability error in the new search regression
 (32 passed, one failed, six skipped in the WhaleWiki sub-suite). The test now
 uses a file URL; the local WhaleWiki recheck passed all 39 tests. This correction
