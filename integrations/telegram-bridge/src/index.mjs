@@ -44,7 +44,9 @@ import {
   ApprovalOwnershipError,
   decideApproval as decideRuntimeApproval,
   settleStoredApproval,
-  splitAtCodePoint
+  splitAtCodePoint,
+  turnOutcomeText,
+  turnTerminalStatus
 } from "../../bridge-core/src/lib.mjs";
 
 const TYPING_INTERVAL_MS = 2000;
@@ -95,6 +97,7 @@ const TELEGRAM_SYSTEM_PROMPT =
 
 const threadStore = await ThreadStore.open(config.threadMapPath);
 const activeTurnTasks = new Map();
+const chatNoticeChains = new Map();
 let stopping = false;
 let updateOffset = threadStore.getCursor(
   "telegram.update_offset",
@@ -481,16 +484,19 @@ async function ensureThread(chatId, { forceNew = false, threadRequest } = {}) {
     }
   });
 
-  const state = {
-    ...preservedChatStateFields(existing, ["model", "authorizedIdentity", "pendingAdmission", "pendingReply"]),
-    threadId: thread.id,
-    lastSeq: 0,
-    activeTurnId: null,
-    updatedAt: new Date().toISOString()
-  };
   await threadStore.recordThreadOwner(chatId, thread.id);
-  await threadStore.setChat(chatId, state);
-  return state;
+  return serializeBusyNoticeMutation(chatId, async () => {
+    const latest = (await threadStore.getChat(chatId)) || existing;
+    const state = {
+      ...preservedChatStateFields(latest, ["model", "authorizedIdentity", "pendingAdmission", "pendingReply", "pendingBusyNotices"]),
+      threadId: thread.id,
+      lastSeq: 0,
+      activeTurnId: null,
+      updatedAt: new Date().toISOString()
+    };
+    await threadStore.setChat(chatId, state);
+    return state;
+  });
 }
 
 async function startPromptTurn(chatId, prompt, identity) {
@@ -549,7 +555,8 @@ function abortActiveTurnStreams() {
 async function clearActiveTurn(chatId) {
   await threadStore.patchChat(chatId, {
     activeTurnId: null, activeMessageKey: null, activeIdentity: null, activeBotAccountId: null, activeRuntimeUrl: null,
-    responseText: "", turnTerminal: false, pendingQuestion: null, updatedAt: new Date().toISOString()
+    responseText: "", confirmedProgressText: "", progressDeliveryUnconfirmed: false,
+    turnTerminal: false, pendingQuestion: null, updatedAt: new Date().toISOString()
   });
 }
 
@@ -572,9 +579,13 @@ function startTrackedTurnStream(chatId) {
   if (stopping || activeTurnTasks.has(chatId)) return false;
   const controller = new AbortController();
   const task = { controller };
+  const releaseTask = () => {
+    if (activeTurnTasks.get(chatId) === task) activeTurnTasks.delete(chatId);
+  };
   activeTurnTasks.set(chatId, task);
   void (async () => {
     while (!stopping && !controller.signal.aborted) {
+      if (activeTurnTasks.get(chatId) !== task) return;
       const state = await releaseUnownedRecovery(chatId);
       if (!recoveryAllowed(chatId, state)) return;
       if (!state?.pendingAdmission && !state?.activeTurnId) return;
@@ -583,24 +594,65 @@ function startTrackedTurnStream(chatId) {
         continue;
       }
       try {
-        if (await runPrompt(chatId, { signal: controller.signal })) return;
+        if (await runPrompt(chatId, { signal: controller.signal, releaseTask })) return;
         const pending = (await threadStore.getChat(chatId))?.pendingAdmission;
         if (pending?.submitted && (!pending.operationKey || !supportsAdmissionRecovery())) return;
       } catch (error) {
+        if (activeTurnTasks.get(chatId) !== task) return;
         console.error("Telegram turn recovery deferred; original request retained", error);
       }
+      if (activeTurnTasks.get(chatId) !== task) return;
       if (!stopping && !controller.signal.aborted) await delay(2000);
     }
   })().catch((error) => {
     console.error("Telegram recovery stopped; persisted state retained", error);
-  }).finally(() => {
-    if (activeTurnTasks.get(chatId) === task) activeTurnTasks.delete(chatId);
-  });
+  }).finally(releaseTask);
   return true;
 }
 
 function turnActor(identity) {
   return identity?.userId && !identity.isBot ? `telegram-user:${identity.userId}` : "";
+}
+
+function serializeBusyNoticeMutation(chatId, fn) {
+  const prev = chatNoticeChains.get(chatId) || Promise.resolve();
+  const next = prev.catch(() => {}).then(fn);
+  chatNoticeChains.set(chatId, next);
+  return next.finally(() => {
+    if (chatNoticeChains.get(chatId) === next) chatNoticeChains.delete(chatId);
+  });
+}
+
+async function rejectBusyAdmission(chatId, pending, options = {}) {
+  const text = "Thread already has an active turn. Wait for it to finish, then resend your message.";
+  const actorId = pending.actorId || turnActor(pending.identity);
+  const notice = {
+    key: createHash("sha256").update(JSON.stringify([pending.threadId || "", pending.messageKey || "", text])).digest("hex"),
+    text, identity: pending.identity, actorId,
+    botAccountId: pending.botAccountId, runtimeUrl: pending.runtimeUrl
+  };
+  await serializeBusyNoticeMutation(chatId, async () => {
+    const current = await threadStore.getChat(chatId);
+    const notices = (current?.pendingBusyNotices || [])
+      .filter((item) => item.actorId !== actorId || item.runtimeUrl !== notice.runtimeUrl || item.botAccountId !== notice.botAccountId)
+      .slice(-19);
+    notices.push(notice);
+    await threadStore.patchChat(chatId, { pendingAdmission: null, pendingBusyNotices: notices });
+  });
+  options.releaseTask?.();
+  try {
+    await sendText(chatId, text, { replyMarkup: activeTurnKeyboard() });
+    await serializeBusyNoticeMutation(chatId, async () => {
+      const latest = await threadStore.getChat(chatId);
+      const remaining = (latest?.pendingBusyNotices || []).filter((item) => item.key !== notice.key);
+      if (remaining.length !== (latest?.pendingBusyNotices || []).length) {
+        await threadStore.patchChat(chatId, { pendingBusyNotices: remaining.length ? remaining : null });
+      }
+    });
+  } catch (error) {
+    console.error("failed to deliver or clear Telegram busy notice", error);
+  }
+  return true;
 }
 
 async function runPrompt(chatId, options = {}) {
@@ -615,27 +667,50 @@ async function runPrompt(chatId, options = {}) {
       await sendText(chatId, THREAD_NOT_OWNED_MESSAGE);
       return true;
     }
-    const admission = await admitTurn({
-      runtimeJson, pending, capabilities: runtimeCapabilities,
-      persistPending: (value) => threadStore.patchChat(chatId, { pendingAdmission: value }),
-      ensureThread: async (threadRequest) => (await ensureThread(chatId, { threadRequest })).threadId
-    });
-    pending = admission.pending;
-    const turn = admission.turn;
-    if (!turn) {
-      if (admission.blocked && !pending.submitted) {
-        await threadStore.patchChat(chatId, { pendingAdmission: null });
-        await sendText(chatId, "Thread already has an active turn. Wait for it to finish or send /interrupt.", { replyMarkup: activeTurnKeyboard() });
-        return true;
+    const wasSubmitted = Boolean(pending.submitted);
+    let admission;
+    let turn;
+    try {
+      admission = await admitTurn({
+        runtimeJson, pending, capabilities: runtimeCapabilities,
+        persistPending: (value) => {
+          pending = value;
+          return threadStore.patchChat(chatId, { pendingAdmission: value });
+        },
+        ensureThread: async (threadRequest) => (await ensureThread(chatId, { threadRequest })).threadId
+      });
+      pending = admission.pending;
+      turn = admission.turn;
+    } catch (error) {
+      if (error?.status === 409 && /has an active (?:turn|command)/i.test(String(error.message || ""))) {
+        if (!wasSubmitted) {
+          return rejectBusyAdmission(chatId, pending, options);
+        }
+        if (pending.threadId && pending.operationKey && supportsAdmissionRecovery()) {
+          turn = await runtimeJson(`/v1/threads/${encodeURIComponent(pending.threadId)}/turn-operations/${encodeURIComponent(pending.operationKey)}`);
+        } else {
+          throw error;
+        }
+      } else {
+        throw error;
       }
-      return admission.uncertain === true;
+    }
+    if (!turn) {
+      if (admission?.blocked && !pending.submitted) {
+        return rejectBusyAdmission(chatId, pending, options);
+      }
+      return admission?.uncertain === true;
+    }
+    if (!turn?.id || turn.thread_id !== pending.threadId) {
+      throw new Error("Invalid Engine admission receipt");
     }
     await threadStore.recordTurnOrigin(chatId, pending.threadId, turn.id, pending.actorId);
     state = await threadStore.patchChat(chatId, {
       pendingAdmission: null, activeTurnId: turn.id, activeMessageKey: pending.messageKey,
       activeIdentity: pending.identity, activeBotAccountId: pending.botAccountId,
       activeRuntimeUrl: pending.runtimeUrl,
-      lastSeq: pending.sinceSeq, responseText: "", turnTerminal: false,
+      lastSeq: pending.sinceSeq, responseText: "", confirmedProgressText: "", progressDeliveryUnconfirmed: false,
+      turnTerminal: false,
       updatedAt: new Date().toISOString()
     });
     await sendTurnText(chatId, `Started turn ${turn.id}`, { replyMarkup: activeTurnKeyboard() });
@@ -668,8 +743,10 @@ async function streamTurnEvents(chatId, threadId, turnId, sinceSeq, options = {}
   } else {
     options.signal?.addEventListener("abort", abortFromCaller, { once: true });
   }
-  let responseText = (await threadStore.getChat(chatId))?.responseText || "";
-  let turnTerminal = false;
+  const state = await threadStore.getChat(chatId);
+  let responseText = state?.responseText || "";
+  let confirmedProgressText = state?.confirmedProgressText || "";
+  let progressDeliveryUnconfirmed = state?.progressDeliveryUnconfirmed === true;
   let latestSeq = sinceSeq;
   let flushedSeq = sinceSeq;
   let lastSeqFlushAt = 0;
@@ -678,9 +755,11 @@ async function streamTurnEvents(chatId, threadId, turnId, sinceSeq, options = {}
   let typingInFlight = false;
 
   async function flushLastSeq(force = false) {
-    if (latestSeq <= flushedSeq) return;
-    if (!force && Date.now() - lastSeqFlushAt < LAST_SEQ_FLUSH_INTERVAL_MS) return;
-    await threadStore.patchChat(chatId, { lastSeq: latestSeq, responseText, turnTerminal });
+    if (!force) {
+      if (latestSeq <= flushedSeq) return;
+      if (Date.now() - lastSeqFlushAt < LAST_SEQ_FLUSH_INTERVAL_MS) return;
+    }
+    await threadStore.patchChat(chatId, { lastSeq: latestSeq, responseText, confirmedProgressText, progressDeliveryUnconfirmed });
     flushedSeq = latestSeq;
     lastSeqFlushAt = Date.now();
   }
@@ -720,13 +799,8 @@ async function streamTurnEvents(chatId, threadId, turnId, sinceSeq, options = {}
       latestSeq = Math.max(latestSeq, Number(record.seq || 0));
 
       if (!turnId || record.turn_id !== turnId) continue;
-      const lifecycleStatus =
-        record.event === "turn.lifecycle"
-          ? record.payload?.turn?.status || record.payload?.status
-          : null;
-      const stopTypingEvent =
-        record.event === "turn.completed" ||
-        ["failed", "canceled", "interrupted"].includes(lifecycleStatus);
+      const terminalStatus = turnTerminalStatus(record);
+      const stopTypingEvent = Boolean(terminalStatus);
       if (typingPaused && !["approval.required", "user_input.required"].includes(record.event) && !stopTypingEvent) {
         typingPaused = false;
         void tickTyping();
@@ -735,11 +809,17 @@ async function streamTurnEvents(chatId, threadId, turnId, sinceSeq, options = {}
       if (record.event === "item.delta" && record.payload?.kind === "agent_message") {
         responseText += record.payload.delta || "";
         const now = Date.now();
-        if (responseText.length > config.maxReplyChars && now - sentProgressAt > 15000) {
+        if (!progressDeliveryUnconfirmed && responseText.length > config.maxReplyChars && now - sentProgressAt > 15000) {
           const [head, rest] = splitAtCodePoint(responseText, config.maxReplyChars);
-          await sendTurnText(chatId, head);
-          responseText = rest;
-          sentProgressAt = now;
+          progressDeliveryUnconfirmed = true;
+          await flushLastSeq(true);
+          if (await sendTurnText(chatId, head)) {
+            responseText = rest;
+            confirmedProgressText += head;
+            progressDeliveryUnconfirmed = false;
+            sentProgressAt = now;
+            await flushLastSeq(true);
+          }
         }
       }
 
@@ -805,31 +885,24 @@ async function streamTurnEvents(chatId, threadId, turnId, sinceSeq, options = {}
         );
       }
 
-      if (record.event === "turn.completed") {
+      if (terminalStatus) {
         typingPaused = true;
-        const turn = record.payload?.turn || {};
-        const status = turn.status || "completed";
-        const error = turn.error ? `\n${turn.error}` : "";
-        if (status !== "completed") {
-          await sendTurnText(chatId, `Turn ${status}.${error}`.trim(), {
-            replyMarkup: controlKeyboard(), retain: true
-          });
+        const replyMarkup = controlKeyboard();
+        const answer = ((progressDeliveryUnconfirmed ? confirmedProgressText : "") + responseText).trim();
+        const error = record.payload?.turn?.error || record.payload?.error || "";
+        const outcome = turnOutcomeText({ status: terminalStatus, text: answer, error }).trim();
+        const reply = terminalStatus !== "completed" && answer ? `${outcome}\n\n${answer}` : outcome;
+        if (progressDeliveryUnconfirmed) {
+          await retainTurnReply(chatId, reply);
+          await sendTurnText(
+            chatId,
+            `Turn ${terminalStatus}. Progress delivery was not confirmed. The initiating human can retrieve the full reply with /status.`,
+            { replyMarkup }
+          );
         } else {
-          await sendTurnText(chatId, responseText.trim() || "Turn completed.", {
-            replyMarkup: controlKeyboard(), retain: true
-          });
+          await sendTurnText(chatId, reply, { replyMarkup, retain: true });
         }
-        turnTerminal = true;
         return true;
-      }
-
-      if (record.event === "turn.lifecycle") {
-        if (["failed", "canceled", "interrupted"].includes(lifecycleStatus)) {
-          typingPaused = true;
-          await sendTurnText(chatId, `Turn ${lifecycleStatus}.`, { replyMarkup: controlKeyboard(), retain: true });
-          turnTerminal = true;
-          return true;
-        }
       }
       await flushLastSeq(false);
     }
@@ -847,7 +920,7 @@ async function streamTurnEvents(chatId, threadId, turnId, sinceSeq, options = {}
     clearInterval(typingTimer);
     clearTimeout(timeout);
     options.signal?.removeEventListener("abort", abortFromCaller);
-    await flushLastSeq(true);
+    if (latestSeq > flushedSeq) await flushLastSeq(true);
   }
 }
 
@@ -891,6 +964,19 @@ async function sendStatus(chatId, identity) {
     if ((await threadStore.getChat(chatId))?.pendingReply?.key === reply.key) {
       await threadStore.patchChat(chatId, { pendingReply: null });
     }
+  }
+  const notices = (state?.pendingBusyNotices || []).filter(
+    (notice) => recoveryAllowed(chatId, { pendingAdmission: notice }) && notice.actorId === turnActor(identity)
+  );
+  for (const notice of notices) {
+    await sendText(chatId, `Retained notice (the earlier delivery may have succeeded):\n\n${notice.text}`, { replyMarkup: controlKeyboard() });
+    await serializeBusyNoticeMutation(chatId, async () => {
+      const latest = await threadStore.getChat(chatId);
+      const remaining = (latest?.pendingBusyNotices || []).filter((item) => item.key !== notice.key);
+      if (remaining.length !== (latest?.pendingBusyNotices || []).length) {
+        await threadStore.patchChat(chatId, { pendingBusyNotices: remaining.length ? remaining : null });
+      }
+    });
   }
   const [health, runtimeInfo, workspace] = await Promise.all([
     runtimeJson("/health", { auth: false }),
@@ -969,12 +1055,15 @@ async function resumeThread(chatId, args, identity) {
     return;
   }
   const detail = await runtimeJson(`/v1/threads/${encodeURIComponent(threadId)}`);
-  await threadStore.setChat(chatId, {
-    ...preservedChatStateFields(existing),
-    threadId,
-    lastSeq: Number(detail.latest_seq || 0),
-    activeTurnId: null,
-    updatedAt: new Date().toISOString()
+  await serializeBusyNoticeMutation(chatId, async () => {
+    const latest = (await threadStore.getChat(chatId)) || existing;
+    await threadStore.setChat(chatId, {
+      ...preservedChatStateFields(latest, ["model", "authorizedIdentity", "pendingBusyNotices"]),
+      threadId,
+      lastSeq: Number(detail.latest_seq || 0),
+      activeTurnId: null,
+      updatedAt: new Date().toISOString()
+    });
   });
   await sendText(chatId, `Resumed thread ${threadId}`, { replyMarkup: controlKeyboard() });
 }
@@ -1015,21 +1104,24 @@ async function interruptActiveTurn(chatId, identity) {
     )}/interrupt`,
     { method: "POST" }
   );
-  await threadStore.patchChat(chatId, {
-    activeTurnId: turnId,
-    updatedAt: new Date().toISOString()
-  });
   await sendText(chatId, `Interrupt requested for ${turnId}`, { replyMarkup: controlKeyboard() });
 }
 
 async function compactThread(chatId) {
   const current = await threadStore.getChat(chatId);
-  if (current?.threadId && !threadStore.ownsThread(chatId, current.threadId)) {
+  if (current?.pendingAdmission || current?.activeTurnId || current?.pendingReply) {
+    await sendText(chatId, "This chat has a pending turn or retained reply. Use /status to inspect it before compacting.");
+    return;
+  }
+  if (!current?.threadId) {
+    await sendText(chatId, "No runtime thread recorded for this chat.");
+    return;
+  }
+  if (!threadStore.ownsThread(chatId, current.threadId)) {
     await sendText(chatId, THREAD_NOT_OWNED_MESSAGE);
     return;
   }
-  const state = await ensureThread(chatId);
-  const result = await runtimeJson(`/v1/threads/${encodeURIComponent(state.threadId)}/compact`, {
+  const result = await runtimeJson(`/v1/threads/${encodeURIComponent(current.threadId)}/compact`, {
     method: "POST",
     body: { reason: "telegram bridge request" }
   });
@@ -1083,26 +1175,38 @@ async function setChatModel(chatId, modelName) {
 }
 
 async function sendText(chatId, text, options = {}) {
-  const chunks = splitMessage(text, config.maxReplyChars);
-  for (const [index, chunk] of chunks.entries()) {
+  const rendered = splitMessage(text, config.maxReplyChars)
+    .filter((chunk) => chunk.trim().length > 0)
+    .map((chunk) => {
+      const primary = telegramMessageBody(chunk, { markdown: true, maxChars: config.maxReplyChars });
+      const body = String(primary.text || "").trim().length > 0
+        ? primary
+        : { text: splitAtCodePoint(chunk.trim(), config.maxReplyChars)[0] };
+      return { chunk, body };
+    })
+    .filter(({ body }) => String(body.text || "").trim().length > 0);
+  for (const [index, { chunk, body: renderedBody }] of rendered.entries()) {
     const body = {
       chat_id: chatId,
-      ...telegramMessageBody(chunk, { markdown: true, maxChars: config.maxReplyChars }),
+      ...renderedBody,
       disable_web_page_preview: true
     };
-    if (options.replyMarkup && index === chunks.length - 1) {
+    if (options.replyMarkup && index === rendered.length - 1) {
       body.reply_markup = options.replyMarkup;
     }
     try {
       await telegramApi("sendMessage", body);
     } catch (error) {
       if (!isTelegramMarkdownParseError(error)) throw error;
+      const fallback = telegramMessageBody(chunk, { markdown: false, maxChars: config.maxReplyChars });
       const fallbackBody = {
         chat_id: chatId,
-        ...telegramMessageBody(chunk, { markdown: false, maxChars: config.maxReplyChars }),
+        ...(String(fallback.text || "").trim().length > 0
+          ? fallback
+          : { text: splitAtCodePoint(chunk.trim(), config.maxReplyChars)[0] }),
         disable_web_page_preview: true
       };
-      if (options.replyMarkup && index === chunks.length - 1) {
+      if (options.replyMarkup && index === rendered.length - 1) {
         fallbackBody.reply_markup = options.replyMarkup;
       }
       await telegramApi("sendMessage", fallbackBody);
@@ -1127,25 +1231,29 @@ async function sendTypingAction(chatId) {
   }
 }
 
+async function retainTurnReply(chatId, text) {
+  const state = await threadStore.getChat(chatId);
+  const reply = {
+    key: createHash("sha256").update(JSON.stringify([state.threadId, state.activeTurnId, text])).digest("hex"),
+    text, identity: state.activeIdentity, actorId: turnActor(state.activeIdentity),
+    botAccountId: state.activeBotAccountId, runtimeUrl: state.activeRuntimeUrl
+  };
+  await threadStore.patchChat(chatId, { pendingReply: reply, turnTerminal: true });
+  return reply;
+}
+
 async function sendTurnText(chatId, text, options = {}) {
-  let reply;
-  if (options.retain) {
-    const state = await threadStore.getChat(chatId);
-    reply = {
-      key: createHash("sha256").update(JSON.stringify([state.threadId, state.activeTurnId, text])).digest("hex"),
-      text, identity: state.activeIdentity, actorId: turnActor(state.activeIdentity),
-      botAccountId: state.activeBotAccountId, runtimeUrl: state.activeRuntimeUrl
-    };
-    await threadStore.patchChat(chatId, { pendingReply: reply, turnTerminal: true });
-  }
+  const reply = options.retain ? await retainTurnReply(chatId, text) : null;
   try {
     await sendText(chatId, text, options);
-    if (reply && (await threadStore.getChat(chatId))?.pendingReply?.key === reply.key) {
-      await threadStore.patchChat(chatId, { pendingReply: null });
-    }
   } catch (error) {
     console.error("failed to send Telegram turn update", error);
+    return false;
   }
+  if (reply && (await threadStore.getChat(chatId))?.pendingReply?.key === reply.key) {
+    await threadStore.patchChat(chatId, { pendingReply: null });
+  }
+  return true;
 }
 
 async function answerCallback(callbackQueryId, text = "") {
