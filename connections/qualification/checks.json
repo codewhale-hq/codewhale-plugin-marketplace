@@ -579,6 +579,8 @@
     {"id":"kipper","url":"https://mcp.kipper.com/mcp","answer":"sign-in","route":"both","issuer":"https://login.kipper.com","since":"2026-12-27"},
     {"id":"kit","url":"https://app.kit.com/mcp","answer":"sign-in","route":"registration","issuer":"https://api.kit.com","since":"2026-12-27"},
     {"id":"klaviyo","url":"https://mcp.klaviyo.com/mcp","answer":"sign-in","route":"both","issuer":"https://mcp.klaviyo.com","since":"2026-12-27"},
+    {"id":"kling-ai","url":"https://kling.ai/mcp","answer":"sign-in","route":"registration","issuer":"https://kling.ai/auth","since":"2027-01-01"},
+    {"id":"kling-ai-cn","url":"https://klingai.com/mcp","answer":"sign-in","route":"registration","issuer":"https://klingai.com/auth","since":"2027-01-01"},
     {"id":"klipa","url":"https://mcp.klipa.ai/mcp","answer":"sign-in","route":"both","issuer":"https://klipa.ai","since":"2026-12-27"},
     {"id":"kloudmate","url":"https://api.kloudmate.com/mcp","answer":"sign-in","route":"both","issuer":"https://api.kloudmate.com","since":"2026-12-27"},
     {"id":"klype","url":"https://api.klype.ai/api/v1/mcp","answer":"sign-in","route":"registration","issuer":"https://api.klype.ai","since":"2026-12-27"},

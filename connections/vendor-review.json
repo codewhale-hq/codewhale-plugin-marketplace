@@ -90,6 +90,26 @@
     "katana": {"name":"Katana","url":"https://mcp.katanamrp.com/","category":"commerce","summary":"Ask about stock, sales orders, production and suppliers, and manage inventory in Katana.","docs":"https://katanamrp.com/blog/katana-mcp/","read_on":"2026-12-27"},
     "kit": {"name":"Kit","url":"https://app.kit.com/mcp","category":"sales","summary":"Work with subscribers, broadcasts and forms in a Kit email account.","docs":"https://developers.kit.com/mcp/kit-mcp","read_on":"2026-12-27"},
     "klaviyo": {"name":"Klaviyo","url":"https://mcp.klaviyo.com/mcp","category":"sales","summary":"Analyze campaigns and flows, and work with profiles, segments and templates in Klaviyo.","docs":"https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server","read_on":"2026-12-27","note":"Needs the Owner, Admin or Manager role in Klaviyo."},
+    "kling-ai": {
+      "name": "Kling AI",
+      "url": "https://kling.ai/mcp",
+      "category": "productivity",
+      "summary": "Generate images, videos, and motion-control clips with Kling AI (Global).",
+      "docs": "https://kling.ai/app/mcp/guide",
+      "note": "Official Global Remote MCP server (Streamable HTTP); authorize with your Kling AI account via OAuth.",
+      "read_on": "2027-01-01",
+      "seen": "The guide is drawn by scripts, so the address was read in a browser."
+    },
+    "kling-ai-cn": {
+      "name": "Kling AI (China Mainland)",
+      "url": "https://klingai.com/mcp",
+      "category": "productivity",
+      "summary": "Generate images, videos, and motion-control clips with Kling AI (China Mainland).",
+      "docs": "https://klingai.com/app/mcp/guide",
+      "note": "Official China Mainland Remote MCP server (Streamable HTTP); authorize with your klingai.com account via OAuth.",
+      "read_on": "2027-01-01",
+      "seen": "The guide is drawn by scripts, so the address was read in a browser."
+    },
     "kommo": {"name":"Kommo","url":"https://mcp.kommo.com/mcp","category":"sales","summary":"Find leads, manage CRM records and set tasks in Kommo.","docs":"https://developers.kommo.com/reference/kommo-mcp","read_on":"2026-12-27"},
     "langsmith": {"name":"LangSmith","url":"https://api.smith.langchain.com/mcp","category":"dev","summary":"Read conversation history, prompts, runs, datasets and experiments in LangSmith.","docs":"https://docs.langchain.com/langsmith/langsmith-mcp-server","read_on":"2026-12-27"},
     "launchdarkly": {"name":"LaunchDarkly","url":"https://mcp.launchdarkly.com/mcp/launchdarkly","category":"dev","summary":"Manage feature flags and AI configs, and view observability data in LaunchDarkly.","docs":"https://launchdarkly.com/docs/home/getting-started/mcp-hosted","read_on":"2026-12-27"},

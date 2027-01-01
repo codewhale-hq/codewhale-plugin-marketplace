@@ -210,7 +210,7 @@
     },
     "pages/integrations.md": {
       "title": "Connections and inbound requests",
-      "page_sha256": "de3bc17bc9017fb7eef52b51d958345eee4e6974b2394b4462cd4c90298dbbaf",
+      "page_sha256": "94e1b0426d3494b71a430297a39762540105e107b2a66aa990138372f2ca3ebf",
       "sources": [
         {
           "path": ".github/workflows/check-connections.yml",
@@ -221,14 +221,14 @@
         {
           "path": "connections/catalog.json",
           "root": "repo",
-          "sha256": "0ecda561ffa3454d94cfc3883620746e77058bfe3b557154e14df9cf39425cc9",
-          "bytes": 516327
+          "sha256": "e785852f523af7a8a6dfcb4c65a8c9fbe0a924a5fb50a18a59f6e939710a6638",
+          "bytes": 517320
         },
         {
           "path": "connections/qualification/checks.json",
           "root": "repo",
-          "sha256": "dc51d6d3db6b31c21c0afdb8efe0238f052773cbac3509a747c8346f56e604e4",
-          "bytes": 205206
+          "sha256": "3fa318c504f031facfebe805c2356f578ab648a83561b002becee14cdd5e2bd9",
+          "bytes": 205511
         },
         {
           "path": "connections/registry-review.json",
@@ -239,13 +239,13 @@
         {
           "path": "connections/vendor-review.json",
           "root": "repo",
-          "sha256": "40fb15d88af977eda10410811606f85b1adff317329b91ba1db44db9fdcdd9eb",
-          "bytes": 58777
+          "sha256": "9b4756f2a1012d3741bea7d04bf1ec76cfbc88b2691fef4f1eae8d09609087e7",
+          "bytes": 59818
         },
         {
           "path": "docs/CONNECTIONS.md",
           "root": "repo",
-          "sha256": "6c63710c0fc7f8c1e23749e707b259d3e8d6485d203df83327854bf60d242bcf",
+          "sha256": "b886c38fe756a289938f9980138737de434fc89399bc92516ef8627d306b2e76",
           "bytes": 16732
         },
         {
@@ -405,8 +405,8 @@
           "bytes": 921
         }
       ],
-      "sealed_at": "2027-01-01T08:21:47.110Z"
+      "sealed_at": "2027-01-01T20:46:16.215Z"
     }
   },
-  "updated_at": "2027-01-01T08:21:47.114Z"
+  "updated_at": "2027-01-01T20:46:16.216Z"
 }

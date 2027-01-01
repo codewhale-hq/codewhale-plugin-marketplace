@@ -5,13 +5,14 @@ request work. Installation and authentication are separate operations.
 
 ## Outbound service access
 
-The catalog (`connections/catalog.json`) declares 1,236 remote MCP servers, each
+The catalog (`connections/catalog.json`) declares 1,238 remote MCP servers, each
 run by the vendor of the service, in 19 categories. 31 are kept by hand: 30
 `featured` OAuth and public endpoints that the App builds in, and the host-bearer
 `github` entry. The others are not featured: 1,010 came from the official MCP
-Registry on 2026-12-27 and carry their `registry` name, and 195 came from the
-vendor's own documentation. 10 entries take a key instead of a sign-in, and
-their `token` says where to make it and how it is sent.
+Registry on 2026-12-27 and carry their `registry` name, and 197 came from the
+vendor's own documentation, read the same day apart from the Atomic Mail and two Kling AI
+guides, read on 2027-01-01. 10 entries take a key instead of a
+sign-in, and their `token` says where to make it and how it is sent.
 
 Each entry's `status` is written from evidence under `connections/qualification/`,
 never by hand. An entry that qualified has a full receipt. `checks.json` has one
@@ -33,8 +34,9 @@ client in a throwaway profile through connect, list tools, one read the server
 marks read-only, and a second process. It signs in nowhere and registers nothing.
 A listed server becomes `failed` on its second bad day in a row, and one good day
 clears it. `run --sign-in` is for a person, who signs in and has the runner sign
-out again. The catalog records 38 entries qualified without an account and 1,198
-awaiting a sign-in or key.
+out again. The catalog checked on 2026-12-28 records 38 entries qualified without
+an account and 1,200 awaiting a sign-in or key. Those totals include Atomic Mail and the two Kling AI entries,
+checked on 2027-01-01.
 
 New entries come from `scripts/import-connections.mjs`. Its rules accept only a
 vendor's own server: a registry name that is a verified domain, a fixed https
