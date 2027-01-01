@@ -10,7 +10,36 @@ concurrency:
   group: extensions-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  submission:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: review
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Review the merge snapshot using the base revision
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE_SHA: ${{ github.sha }}
+          SUBMITTER_ID: ${{ github.event.pull_request.user.id }}
+        run: node review/scripts/scan-submission.mjs candidate "$BASE_SHA" "$CANDIDATE_SHA" "$SUBMITTER_ID"
+
   check:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -19,10 +48,13 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
+      - run: node scripts/scan-submission.mjs
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run check

@@ -1,38 +1,25 @@
 ---
-description: Codewhale for Chrome (developer preview) — bridge status, the pairing token, or first-time Chrome extension setup
+description: Check the Codewhale for Chrome bridge, explain manual pairing or set up the extension
 usage: /chromewhale [status|token|setup|setup --remove]
 ---
 
 $ARGUMENTS
 
-Locate this plugin's staged root with `/plugin show chromewhale`; never assume
-the process cwd is it. Run every command below from that root. They read the
-same pairing record the plugin's server writes, so they honour
-`CHROMEWHALE_STATE_DIR`, `CODEWHALE_HOME`, and a non-default bridge port.
+- **No arguments, or `status`** — Call this plugin's `bridge_status` tool
+  with no arguments. Report the port, whether the bridge is up and whether
+  the side panel is paired. A null pairing state means unknown. If the
+  bridge is up with no panel attached, ask the user to open the side panel
+  from the toolbar. If the tool is unavailable, check that the plugin is
+  enabled. Shell networking can be unavailable even when the bridge works.
 
-- **No arguments, or `status`**: report whether the bridge is up and whether a
-  panel is attached. Ask the running server rather than guessing:
+- **`token`** — Explain manual pairing only. Never request, read, run a
+  command to retrieve, or display the pairing token. Direct the user to the
+  Manual pairing section of the installed README. They must use their own
+  interactive terminal outside the agent and enter the result directly in
+  the panel's Settings. Keep the token out of chat.
 
-  ```sh
-  node bin/chromewhale.mjs status
-  ```
-
-  Relay its lines as printed. "Side panel: attached" means the `page_*` tools
-  will reach a tab; "not attached" means the plugin is running but no panel is
-  open, and the tools will refuse and say so. "Nothing is answering" means the
-  MCP server is not running: check that the plugin is enabled. The command
-  only ever queries a loopback address.
-
-- **`token`**: print the pairing token. Only needed when the connector is not
-  installed and the user pairs by hand in the side panel's Settings:
-
-  ```sh
-  node bin/chromewhale.mjs token
-  ```
-
-  Print the token itself — the user cannot pair without seeing it — but do not
-  paste it into a file, a commit, or anywhere it would outlive this
-  conversation.
+For setup or removal, locate the installed root with `/plugin show chromewhale`
+and run the requested command from that directory.
 
 - **`setup`**: first-time setup. Say up front, in these words or close to
   them: Codewhale for Chrome is a **developer preview** — it is **loaded unpacked**, not
@@ -52,10 +39,8 @@ same pairing record the plugin's server writes, so they honour
   staged root. After a plugin update, run `setup` again and have them click
   **Reload** on the Codewhale for Chrome card in `chrome://extensions`.
 
-  If setup says no browser profile was found, the connector was not
-  registered; the fallback is the panel's Settings → **Codewhale for Chrome
-  bridge**, with the printed port and the token from `token` above. Confirm
-  pairing with `status`.
+  If no browser profile was found, explain the manual steps above and
+  check the result with `bridge_status`.
 
 - **`setup --remove`**: unregister the connector from every browser:
 

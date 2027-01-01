@@ -6,7 +6,7 @@
     {
       "name": "chromewhale",
       "source": "path:plugins/chromewhale",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "description": "Let Codewhale read and act on selected Chrome tabs and frames, one granted site at a time. Needs the bundled Chrome extension loaded.",
       "categories": [
         "browser"
@@ -25,7 +25,7 @@
     {
       "name": "cloudflare-workflow",
       "source": "path:plugins/cloudflare-workflow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Cloudflare Workers workflows for Codewhale: build and test Workers, deploy with cf only after you approve, use KV, R2, D1 and Durable Objects, and move Pages projects to Workers.",
       "categories": [
         "cloud",
@@ -461,8 +461,8 @@
     {
       "name": "github-workflow",
       "source": "path:plugins/github-workflow",
-      "version": "0.1.0",
-      "description": "Review pull requests, triage issues and file well-formed issues through GitHub's official remote MCP server. Needs your own GitHub token; never posts without your approval.",
+      "version": "0.2.0",
+      "description": "Review a specific pull request revision, summarize checks and open threads, and triage issues. Uses your GitHub token and asks before posting.",
       "categories": [
         "dev",
         "review"
@@ -480,8 +480,8 @@
     {
       "name": "linear-workflow",
       "source": "path:plugins/linear-workflow",
-      "version": "0.1.0",
-      "description": "Triage Linear issues, claim work with evidence and post status updates through Linear's official remote MCP server. Needs your own Linear API key.",
+      "version": "0.2.0",
+      "description": "Triage Linear issues, check ownership before claiming work, prepare handoffs and draft status updates. Sign in through Codewhale and approve shared changes.",
       "categories": [
         "productivity",
         "dev"
@@ -497,10 +497,28 @@
       "author": "Codewhale"
     },
     {
+      "name": "notion-workflow",
+      "source": "path:plugins/notion-workflow",
+      "version": "0.1.0",
+      "description": "Find Notion pages and turn one page into a brief with citations, decisions and open questions. Sign in through Codewhale. Only search and fetch tools are enabled.",
+      "categories": [
+        "productivity"
+      ],
+      "keywords": [
+        "notion-pages",
+        "notion-search",
+        "page-brief",
+        "decision-log"
+      ],
+      "homepage": "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
+      "display_name": "Notion Workflow",
+      "author": "Codewhale"
+    },
+    {
       "name": "loop",
       "source": "path:plugins/loop",
-      "version": "0.1.0",
-      "description": "Run a task again and again until it is done: /loop <prompt> [--max N] [--until <phrase>] re-prompts the session after every reply, with a hard iteration cap, a completion phrase and /cancel-loop.",
+      "version": "0.2.0",
+      "description": "Repeat a task with a hard limit and an optional completion phrase. Check elapsed time and exit reason with /loop-status, or stop with /cancel-loop.",
       "categories": [
         "agents",
         "productivity"
@@ -522,8 +540,8 @@
     {
       "name": "office",
       "source": "path:plugins/office",
-      "version": "0.1.0",
-      "description": "Make real PowerPoint, Excel and Word files and analyze CSV data with Node alone: decks, workbooks with live formulas, reports from Markdown, data profiles and charts, with a rendered check of every page.",
+      "version": "0.2.0",
+      "description": "Build PowerPoint, Excel and Word files, analyze CSV data and preview a read-only copy with a source check. Preview needs LibreOffice and Poppler.",
       "categories": [
         "docs",
         "data"
@@ -561,7 +579,7 @@
     {
       "name": "vercel-workflow",
       "source": "path:plugins/vercel-workflow",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Vercel workflows for Codewhale: preview and production deploys only after you approve, environment variables, runtime and build logs, and Next.js configuration.",
       "categories": [
         "cloud",
@@ -580,8 +598,8 @@
     {
       "name": "web-artifacts-builder",
       "source": "path:plugins/web-artifacts-builder",
-      "version": "0.1.0",
-      "description": "Build a self-contained single-file or small React and Tailwind page locally, check that it is really self-contained, and preview it on loopback.",
+      "version": "0.2.0",
+      "description": "Build and check a self-contained HTML or React page with optional plain-text credit and a local preview of just the selected file.",
       "categories": [
         "design",
         "dev"

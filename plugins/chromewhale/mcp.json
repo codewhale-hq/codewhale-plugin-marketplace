@@ -9,7 +9,17 @@
       ],
       "extensions": {
         "net.codewhale": {
-          "execute_timeout": 120
+          "execute_timeout": 120,
+          "enabled_tools": [
+            "bridge_status",
+            "page_tabs",
+            "page_frames",
+            "page_snapshot",
+            "page_navigate",
+            "page_click",
+            "page_type",
+            "page_screenshot"
+          ]
         }
       },
       "cwd": "."

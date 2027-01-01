@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "skill": "web-artifacts-builder",
+      "contains": [
+        "--credit",
+        "Never add branding or tracking by default",
+        "preview <file.html>"
+      ]
+    }
+  ]
+}

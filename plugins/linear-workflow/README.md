@@ -8,51 +8,49 @@ Changes to Linear are stated before they are made.
 | --- | --- | --- |
 | Triage a queue | `/linear triage ENG` | A table of proposed priority, labels and duplicates; applied only to rows you confirm |
 | See your work | `/linear mine` | Your open issues by priority with status and last update |
+| Hand off an issue | `/linear handoff ENG-123` | Read-only brief with owner, delegate, blockers and next action |
 | Claim an issue | `/linear claim ENG-123` | Checks owner, status and blockers, then assigns you and moves it to the team's started state |
 | Status update | `/linear status "Project name"` | A draft with shipped, in progress, blocked and a health value with the rule that set it; posted only after you approve |
 
-## Set up
+## Set up or upgrade from 0.1.0
 
-1. Install, then review the bundle: `/plugin install <path-or-catalog>`,
-   `/plugin show linear-workflow`. The review shows one remote endpoint,
+Version 0.2.0 replaces `LINEAR_API_KEY` with Codewhale browser sign-in.
+It needs a Codewhale build that supports sign-in for reviewed plugin MCP
+servers. Previous keys are neither used nor migrated. Check any other uses
+of a key before retiring it. Avoid enabling a separate Linear connection
+alongside the plugin.
+
+1. Install with `/plugin install <path-or-catalog>`. Check `/plugin show linear-workflow`
+   for one remote at [Linear's official endpoint](https://linear.app/docs/mcp),
    `https://mcp.linear.app/mcp`, and the network host `mcp.linear.app`.
-2. Create your own Linear API key (Settings, Security & access). A restricted
-   read-only key works for `mine`, triage reads and status drafts; writes then
-   fail by design.
-3. Make it available to the process that starts Codewhale, then start Codewhale
-   from that shell. Keep it out of config files, commits and transcripts:
+2. After review use `/plugin trust linear-workflow <review-token>` then
+   `/plugin enable linear-workflow`. In the same workspace run
+   `codewhale mcp list` and check for `plugin-15-linear-workflow-linear`.
+3. Run `codewhale mcp login plugin-15-linear-workflow-linear`. Confirm the
+   account, workspace and requested permissions in the browser. Codewhale
+   handles sign-in and credential storage.
+4. Try `/linear mine` and compare an open issue with Linear. If the list is
+   empty, try a handoff with a known issue ID.
 
-   ```sh
-   export LINEAR_API_KEY=...   # your own key
-   codewhale
-   ```
+## Access and recovery
 
-4. `/plugin trust linear-workflow <token from show>` then `/plugin enable linear-workflow`.
+The tool filter limits reads to issues, projects, comments, updates and
+team metadata. Only `save_issue`, `save_comment` and `save_status_update`
+can write. The provider may grant more access. Review tool requests.
+Changes to mirrored issues may appear in a public tracker.
 
-Linear's server also supports OAuth, but plugin-contributed MCP servers cannot
-run Codewhale's interactive OAuth login today. For OAuth, configure Linear as a
-user-level MCP server instead (see the repository's
-[connections guide](../../docs/CONNECTIONS.md)); do not install both.
+The skills check ownership, delegate, status and approved fields again
+before writing. They verify each result and report uncertain outcomes.
+These checks cannot lock an issue against concurrent changes.
 
-## What it reaches and what it can do
+If sign-in expires, the plugin changes or you disable and re-enable it,
+sign in again. If the server is missing, check the version, review and
+enablement. For a denied action, check Linear permissions and keep the
+draft in chat. Never paste credentials into chat.
 
-- **Destination:** tool calls go to `mcp.linear.app` with your key. Issue
-  content you ask it to write is stored in Linear. If your team syncs to a public
-  GitHub repository, treat what you write as public.
-- **Authority comes from the key.** The plugin disables the delete tools
-  (`delete_comment`, `delete_attachment`, `delete_status_update`) by default.
-- Skills never overwrite another person's assignee, never invent labels, and ask
-  before every shared write.
+Use `codewhale mcp logout plugin-15-linear-workflow-linear` in the same
+workspace before disabling. Revoke the grant in Linear to end provider
+access. Offline tests check the package and tool filter. Live sign-in,
+tool availability and issue changes depend on your account.
 
-## Success and setup failures
-
-- Success: `/linear mine` lists real issues with identifiers and URLs; a claim
-  is verified by re-reading the issue.
-- No Linear tools listed in `/mcp status`: plugin not yet trusted or enabled.
-- 401 or unauthorized: the key is unset, revoked or malformed. Restart Codewhale
-  from a shell where `LINEAR_API_KEY` is set.
-
-Live authentication against Linear is not exercised by this repository's tests;
-they check the manifest, endpoint, review contract and the skills' safety rules.
-
-License: MIT.
+MIT license.

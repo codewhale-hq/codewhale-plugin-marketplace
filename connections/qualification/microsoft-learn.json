@@ -1,0 +1,42 @@
+{
+  "schema": "codewhale.connection-qualification/1",
+  "id": "microsoft-learn",
+  "url": "https://learn.microsoft.com/api/mcp",
+  "kind": "live",
+  "ran_at": "2026-12-28T03:47:52.593Z",
+  "client": {
+    "name": "codewhale",
+    "version": "0.10.5",
+    "commit": "fbfb04730783",
+    "os": "darwin-arm64"
+  },
+  "sign_in": "none",
+  "steps": {
+    "connect": {
+      "result": "pass",
+      "ms": 1053,
+      "detail": "Note: this command ran in its own process; it does not attach to a running TUI or exec session. | In a running session, use in-session discovery: search for the server name or an mcp_<server>_ tool name, or call one of its tools directly."
+    },
+    "list_tools": {
+      "result": "pass",
+      "ms": 950,
+      "tools": 3
+    },
+    "read": {
+      "result": "pass",
+      "ms": 1428,
+      "tool": "microsoft_docs_search",
+      "bytes": 29827
+    },
+    "restart": {
+      "result": "pass",
+      "ms": 699,
+      "tools": 3
+    },
+    "revoke": {
+      "result": "not-applicable",
+      "detail": "no sign-in to revoke"
+    }
+  },
+  "verdict": "qualified"
+}

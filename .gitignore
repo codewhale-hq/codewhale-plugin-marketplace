@@ -9,3 +9,4 @@ test-results/
 .last-run.json
 whalewiki/whalewiki.html
 .codewhale/
+connections/candidates/

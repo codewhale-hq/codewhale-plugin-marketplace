@@ -5,38 +5,70 @@ request work. Installation and authentication are separate operations.
 
 ## Outbound service access
 
-The catalog currently declares 32 trusted official remote MCP connection
-recipes (`connections/catalog.json`) grouped across six categories (`dev`,
-`cloud`, `data`, `productivity`, `payments`, `docs`), including 31 featured
-OAuth and public endpoints eligible for Desktop sync (`Stripe`, `Linear`,
-`Cloudflare`, `Cloudflare Docs`, `Railway`, `Clerk`, `Notion`, `Figma`,
-`Sentry`, `Axiom`, `Supabase`, `Atomic Mail`, `Atlassian Rovo`, `Expo`, `Cal.com`,
-`Hugging Face`, etc.) plus the host-bearer `github` entry. Each Desktop build pins a catalog revision.
-The counts describe available recipes. Authentication and live service checks
-are separate steps.
+The catalog (`connections/catalog.json`) declares 1,236 remote MCP servers, each
+run by the vendor of the service, in 19 categories. 31 are kept by hand: 30
+`featured` OAuth and public endpoints that the App builds in, and the host-bearer
+`github` entry. The others are not featured: 1,010 came from the official MCP
+Registry on 2026-12-27 and carry their `registry` name, and 195 came from the
+vendor's own documentation. 10 entries take a key instead of a sign-in, and
+their `token` says where to make it and how it is sent.
 
-`npm run connections -- list` shows the service recipes. `show <name>` prints
-documented setup commands or a configuration fragment. `doctor <name>` reports
-local prerequisites without contacting the service, changing configuration or
-claiming authentication. It never prints token values.
+Each entry's `status` is written from evidence under `connections/qualification/`,
+never by hand. An entry that qualified has a full receipt. `checks.json` has one
+line per server: what it answered without an account, since when, and the days of
+failing checks. Clients list `qualified` entries first and show the rest in a
+group labelled as not checked yet. They never list `failed`.
 
-OAuth belongs to the host connection owner. Plugin-contributed MCP servers
-cannot use the current interactive OAuth login path. The catalog therefore
-keeps service setup outside installable URL wrappers.
+Codewhale uses one hosted client document and one callback for every service. A
+service that takes that document, registers nobody and does not promise to name
+itself in the sign-in answer is refused, unless `connections/shared-client-review.json`
+lists it. Each entry there was looked at by itself and is tied to one address and
+one sign-in service. Being in the catalog is not enough.
 
-`cloudflare-workflow`, `github-workflow`, `linear-workflow` and `vercel-workflow`
-are installable plugins that sit beside those recipes under different ids. They add reviewed
-skills and commands. `github-workflow` and `linear-workflow` declare the service's remote MCP with a
-bearer token read from an environment variable, because plugin MCP cannot run
-OAuth; `cloudflare-workflow` and `vercel-workflow` ship no MCP and use CLI workflows. Both MCP
-endpoints answered 401 without a token when checked, and no authenticated call
-has been made, so tool names in those skills are unverified against a live
-account.
+`npm run qualify -- check` is the unattended check. It reads each server's public
+metadata and records how a new client could sign in: with a hosted client ID
+metadata document, by dynamic registration, both, or only as an app the vendor
+registered. Where no account is needed it also drives the released `codewhale`
+client in a throwaway profile through connect, list tools, one read the server
+marks read-only, and a second process. It signs in nowhere and registers nothing.
+A listed server becomes `failed` on its second bad day in a row, and one good day
+clears it. `run --sign-in` is for a person, who signs in and has the runner sign
+out again. The catalog records 38 entries qualified without an account and 1,198
+awaiting a sign-in or key.
+
+New entries come from `scripts/import-connections.mjs`. Its rules accept only a
+vendor's own server: a registry name that is a verified domain, a fixed https
+address on that domain or on a host the vendor's own pages name, no required
+header, no shared hosting. `connections/registry-review.json` records the
+judgement calls: the category of each service, and why others were skipped. A
+server outside the registry is accepted when a page on the vendor's own site names
+its exact address; `connections/vendor-review.json` keeps that page and the day it
+was read.
+`.github/workflows/check-connections.yml` reruns the check weekly and proposes
+the changes, once a maintainer switches it on.
+
+`npm run connections -- list` shows the service recipes and takes a word or a
+category to narrow them. `show <name>` prints documented setup commands or a
+configuration fragment. `doctor <name>` reports local prerequisites without
+contacting the service, changing configuration or claiming authentication. It
+never prints token values.
+
+Codewhale handles browser sign-in for reviewed, enabled plugin servers on
+builds that support it. `linear-workflow` uses this for triage and handoffs.
+`notion-workflow` exposes only page search and fetch. Use the namespaced
+server in `codewhale mcp list` for login and logout in the current workspace.
+The independent `github-workflow` uses a token from the host environment and
+a tool filter for pull requests and issues. Cloudflare and Vercel workflows
+rely on CLI setup. A validated plugin package tells you nothing about live
+account access or available tool names after sign-in.
 
 For bearer connections like `github`, the generated server entry keeps the
-token in the host environment through the native `bearer_token_env_var` field.
+token in the host environment through the native `bearer_token_env_var` field, or
+`env_headers` when the key goes in a header of its own.
 The directory's `doctor` command only checks whether the variable is present:
-it does not contact the service or validate the key.
+it does not contact the service or validate the key. The live qualification
+runner checks for redirects before sending a key. Services that require a
+custom key header need a separate live check.
 
 ## Existing chat adapters
 
@@ -139,6 +171,9 @@ remain unfinished. No live Slack/Linear service or model call is claimed here.
 ## Source basis
 
 - `connections/catalog.json` and `scripts/connections.mjs`: service setup and qualification.
+- `scripts/qualify-connections.mjs`, `scripts/connection-preflight.mjs`, `connections/qualification/checks.json` and `tests/qualification.test.mjs`: the runner, the recorded sign-in methods and the status contract.
+- `scripts/import-connections.mjs`, `connections/registry-review.json` and `tests/import.test.mjs`: what may be listed, and the decisions made so far.
+- `.github/workflows/check-connections.yml`: the weekly check.
 - `docs/CONNECTIONS.md`: host authentication boundary and service documentation.
 - `integrations/upstream.json` and `integrations/README.md`: source ownership and setup.
 - `scripts/integrations.mjs`: package routing and explicit startup.

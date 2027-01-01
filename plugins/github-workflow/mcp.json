@@ -11,6 +11,21 @@
           "execute_timeout": 60,
           "disabled_tools": [
             "merge_pull_request"
+          ],
+          "enabled_tools": [
+            "pull_request_read",
+            "get_file_contents",
+            "issue_read",
+            "list_issues",
+            "search_issues",
+            "search_pull_requests",
+            "list_commits",
+            "list_issue_types",
+            "get_label",
+            "pull_request_review_write",
+            "add_comment_to_pending_review",
+            "add_issue_comment",
+            "issue_write"
           ]
         }
       }

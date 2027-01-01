@@ -3,6 +3,6 @@ usage: /cancel-loop
 aliases: loop-cancel, stop-loop
 ---
 
-<<loop-cancel>>
+/cancel-loop
 
-The loop plugin's message hook answers this command without the model. If you can read this text, that hook did not run: do nothing else, and tell the user that the loop plugin is not active, so no loop is being driven by it.
+Only the Loop hook may run this command. If it is inactive, say so and stop.

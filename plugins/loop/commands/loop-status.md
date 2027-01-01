@@ -2,6 +2,6 @@
 usage: /loop-status
 ---
 
-<<loop-status>>
+/loop-status
 
-The loop plugin's message hook answers this command without the model. If you can read this text, that hook did not run: do nothing else, and tell the user that the loop plugin is not active.
+Only the Loop hook may run this command. If it is inactive, say so and stop.

@@ -7,6 +7,7 @@ report to you; nothing is posted to GitHub without your approval of the exact te
 | Job | Try this | Result |
 | --- | --- | --- |
 | Review a PR | `/pr https://github.com/OWNER/REPO/pull/123` | A severity-ordered report in chat: blocking issues, checks, unresolved threads, files not reviewed |
+| Check a PR quickly | `/pr brief OWNER/REPO#123` | Head SHA, draft state, checks and open thread counts with coverage gaps |
 | Triage open issues | “Triage the open bug issues in OWNER/REPO” | A table of class, priority, evidence and suggested action; no changes made |
 | File an issue | “Draft an issue for this crash in OWNER/REPO” | A duplicate search, a draft that follows the repo template, then creation only after you approve it |
 
@@ -29,20 +30,24 @@ report to you; nothing is posted to GitHub without your approval of the exact te
 
 4. `/plugin trust github-workflow <token from show>` then `/plugin enable github-workflow`.
 
-Plugin-contributed MCP servers cannot run an interactive OAuth login in
-Codewhale today, so the plugin declares token authentication through the
-environment variable above. The plugin carries no credential.
+Version 0.2.0 keeps the existing token setup. The plugin selects
+[GitHub MCP tools](https://github.com/github/github-mcp-server) for issue
+triage and PR review, with a fixed list in `mcp.json`. Tool availability
+depends on your repository and permissions. Review and enable the updated
+bundle. Keep any separate GitHub connection disabled to avoid duplicate tools.
 
 ## What it reaches and what it can do
 
 - **Destination:** every tool call goes to `api.githubcopilot.com`, with your
   token. Repository names, PR numbers, issue text you ask it to write and file
   content it reads travel to GitHub. Do not put secrets in drafts.
-- **Authority comes from the token.** The plugin's `merge_pull_request` tool is
-  disabled in `mcp.json` by default; that is a guard, not a replacement for a
-  minimal token. To work read-only at the server, edit your user MCP
-  configuration to use `https://api.githubcopilot.com/mcp/readonly` instead of
-  installing this plugin's default endpoint (the connection catalog lists it).
+- **Tool limits.** Allowed writes are issue changes, issue comments and
+  pending or submitted reviews. The filter excludes merging and changes to
+  repository files. Choose a read-only token for review only. The separate
+  catalog recipe uses `https://api.githubcopilot.com/mcp/readonly`.
+- **Revision checks.** The skill checks head and base revisions again before
+  reporting and before posting. It reports incomplete discussion counts as
+  lower bounds. The checks cannot lock the PR against later changes.
 - **No drive-by comments.** The skills forbid commenting on, reviewing,
   labeling or closing issues and PRs you did not ask them to touch, and defer to
   a repository's own rule against agent comments. Tool approval and your

@@ -4,13 +4,13 @@
   "pages": {
     "pages/extensions.md": {
       "title": "Choose and ship an extension",
-      "page_sha256": "8d3a5f16a65881a52af9ab80d5d2119405af7a35f5cd12a673be938d3e854f7c",
+      "page_sha256": "e907a1acbaa8ad21e6619deb997afcf0e2c5e3482891707e58aa1c23ebc7396d",
       "sources": [
         {
           "path": "marketplace.json",
           "root": "repo",
-          "sha256": "c954b7cc9b3599d9be34f88408a970fc5c39fb623727b73ae903788bc4a89dd7",
-          "bytes": 25102
+          "sha256": "07f36f39372a0b114f3932c5264f188eed3e1cb66b0376692973ea427c4498cb",
+          "bytes": 25597
         },
         {
           "path": "dsh/index.json",
@@ -21,8 +21,8 @@
         {
           "path": "CONTRIBUTING.md",
           "root": "repo",
-          "sha256": "ea24980808f00aef70007b65427d95c50048003e6f96821c41947a2f8e9cb979",
-          "bytes": 2831
+          "sha256": "91ca26c449eb3146165544c86ec95b56f384b9dd2cc3869a37639a7d6c74755d",
+          "bytes": 3014
         },
         {
           "path": "scripts/package-plugin.mjs",
@@ -39,8 +39,8 @@
         {
           "path": "package.json",
           "root": "repo",
-          "sha256": "12f37dd215845a9e689dc77d796afb69c5df01fd1cce0857a2c5ed1dd81e4fed",
-          "bytes": 1157
+          "sha256": "f4fdb6cc3c83fc52b8f346972443f72dc00c3fa2a2090310a7cfb0e164e9c848",
+          "bytes": 1487
         },
         {
           "path": "scripts/skills.mjs",
@@ -63,8 +63,8 @@
         {
           "path": "plugins/chromewhale/README.md",
           "root": "repo",
-          "sha256": "d164f8bd3f5e750c0edff9ec0f6eda8c33eb5903c33a84ac4576ff6e81aaa639",
-          "bytes": 10847
+          "sha256": "22c74d40a186d37e5bb511bb9ef85028b120c7ac7b31101fec29c51e9adf4b1e",
+          "bytes": 11439
         },
         {
           "path": "plugins/chromewhale/src/tools.mjs",
@@ -75,8 +75,8 @@
         {
           "path": "tests/browser/chromewhale.spec.mjs",
           "root": "repo",
-          "sha256": "56bb3888818b088b0b81e31953824eb892f48f6b684de2277dd9c24a1e9e9ae8",
-          "bytes": 21302
+          "sha256": "3376697e3cd9dcbf236b9ebb2b797f16fea86bfeacac7c8f1fd89b90b9dff9cd",
+          "bytes": 21435
         },
         {
           "path": "plugins/chromewhale/extension/src/browser.js",
@@ -105,8 +105,8 @@
         {
           "path": "plugins/office/README.md",
           "root": "repo",
-          "sha256": "35444a60cd38b7cee027ca36f59b48416a97af6df790663c20cfe5330c421721",
-          "bytes": 3830
+          "sha256": "d60d78574a150e9a1d5bbbc49d24b176031f93b3996d7051abb915104163f0d4",
+          "bytes": 4739
         },
         {
           "path": ".github/workflows/bump-first-party.yml",
@@ -125,9 +125,57 @@
           "root": "repo",
           "sha256": "6901fabf8668db438790db9e1ae00bfe09ca5d5df1dfb86afc3f11995da6c56d",
           "bytes": 492
+        },
+        {
+          "path": "scripts/check-workflow-plugins.mjs",
+          "root": "repo",
+          "sha256": "516b22b8663ab0faa6f5e9b99c0b54d7240c9aa977bf9d94a1454f67cdc82f3b",
+          "bytes": 4517
+        },
+        {
+          "path": "plugins/notion-workflow/README.md",
+          "root": "repo",
+          "sha256": "ac2e13371d796592524bf6690e091e0785c90b7329359569ca3ea87f71ff0b3f",
+          "bytes": 2412
+        },
+        {
+          "path": "plugins/loop/scripts/loop.mjs",
+          "root": "repo",
+          "sha256": "272e6096efce1c9a029e1efa5d73e56102993b072bebdd77e1dd5d6c16cf7f5b",
+          "bytes": 28170
+        },
+        {
+          "path": "plugins/office/scripts/preview.mjs",
+          "root": "repo",
+          "sha256": "d7571603378f27946cc0f517e74c473aadc3b01ded08cf64313ec3dbaa946693",
+          "bytes": 2320
+        },
+        {
+          "path": "plugins/web-artifacts-builder/scripts/wab.mjs",
+          "root": "repo",
+          "sha256": "697840db04a31e5f5f4d7894ca46d081a8da951d7d996738d09b46fd2b309799",
+          "bytes": 14329
+        },
+        {
+          "path": "plugins/loop/commands/loop.md",
+          "root": "repo",
+          "sha256": "1d37dab31520ea1e3c359a12e81cc6868bcd71f51cbb0ecc7914a92eaab5841d",
+          "bytes": 206
+        },
+        {
+          "path": "plugins/loop/commands/cancel-loop.md",
+          "root": "repo",
+          "sha256": "3aae411226a9a4ee93777a1531c3d315cdd7ce3697d9c4947004fbab72d431ba",
+          "bytes": 152
+        },
+        {
+          "path": "plugins/loop/commands/loop-status.md",
+          "root": "repo",
+          "sha256": "c74afd6a53e24dfd357fce81ed65f75c7780e83a9e75cd8edac367b7312def76",
+          "bytes": 120
         }
       ],
-      "sealed_at": "2026-12-29T07:10:33.455Z"
+      "sealed_at": "2027-01-01T05:25:19.100Z"
     },
     "pages/wiki-evidence.md": {
       "title": "How WhaleWiki earns a fresh badge",
@@ -162,31 +210,43 @@
     },
     "pages/integrations.md": {
       "title": "Connections and inbound requests",
-      "page_sha256": "ab6c18bb3e3c0fead7e3df19e26a396517ac01e36c43f8907fbf89f9ec4d75ff",
+      "page_sha256": "de3bc17bc9017fb7eef52b51d958345eee4e6974b2394b4462cd4c90298dbbaf",
       "sources": [
+        {
+          "path": ".github/workflows/check-connections.yml",
+          "root": "repo",
+          "sha256": "51ec9542fe5774e8b1454fc037ca86dc02acf16db6d157ab092904afdbc707ba",
+          "bytes": 5536
+        },
         {
           "path": "connections/catalog.json",
           "root": "repo",
-          "sha256": "1b3bc465f82493b53adc671150b819690d7246c646244c45bc3c816d23ff538e",
-          "bytes": 14527
+          "sha256": "0ecda561ffa3454d94cfc3883620746e77058bfe3b557154e14df9cf39425cc9",
+          "bytes": 516327
         },
         {
-          "path": "scripts/connections.mjs",
+          "path": "connections/qualification/checks.json",
           "root": "repo",
-          "sha256": "cc6c570d3226e4d0b0b30f4407dd37f2f00dea6840c0b239371294823be832f5",
-          "bytes": 1831
+          "sha256": "dc51d6d3db6b31c21c0afdb8efe0238f052773cbac3509a747c8346f56e604e4",
+          "bytes": 205206
+        },
+        {
+          "path": "connections/registry-review.json",
+          "root": "repo",
+          "sha256": "b65f73923f8c43b418ec8826b21d42dceca498f840629e040a8985e420cc6aa3",
+          "bytes": 78148
+        },
+        {
+          "path": "connections/vendor-review.json",
+          "root": "repo",
+          "sha256": "40fb15d88af977eda10410811606f85b1adff317329b91ba1db44db9fdcdd9eb",
+          "bytes": 58777
         },
         {
           "path": "docs/CONNECTIONS.md",
           "root": "repo",
-          "sha256": "e5acb6347d0e1809591656e4b51d2eee984063d144f685a77174ea9c8a55b529",
-          "bytes": 5731
-        },
-        {
-          "path": "integrations/upstream.json",
-          "root": "repo",
-          "sha256": "a1d1dd3b690dd48ad96a6c57e69d502e7439ddd161d021ad6cae453fef430ad2",
-          "bytes": 6646
+          "sha256": "6c63710c0fc7f8c1e23749e707b259d3e8d6485d203df83327854bf60d242bcf",
+          "bytes": 16732
         },
         {
           "path": "integrations/README.md",
@@ -195,34 +255,10 @@
           "bytes": 2888
         },
         {
-          "path": "scripts/integrations.mjs",
+          "path": "integrations/bridge-core/src/lib.mjs",
           "root": "repo",
-          "sha256": "e46ce91b9cf4aa8fd38fa999311c7db68177521aa124f4c6735fe28e6ba94af0",
-          "bytes": 1534
-        },
-        {
-          "path": "integrations/webhook-bridge/src/lib.mjs",
-          "root": "repo",
-          "sha256": "99cba691fc3d5306dae92ba194e3c83d1b92da01eee46c631d425a744ac1470b",
-          "bytes": 8995
-        },
-        {
-          "path": "integrations/webhook-bridge/src/index.mjs",
-          "root": "repo",
-          "sha256": "af280ffdab8188f4caddf3c2f7abf261a68add6ba1633fd0389a3296ebd354c6",
-          "bytes": 2725
-        },
-        {
-          "path": "integrations/webhook-bridge/README.md",
-          "root": "repo",
-          "sha256": "498188b63368c7e319d1a2df044b2dcaa4692b98182f2858cbb8dda23b648413",
-          "bytes": 4354
-        },
-        {
-          "path": "integrations/telegram-bridge/src/index.mjs",
-          "root": "repo",
-          "sha256": "bfcc4d0c94a3e70df22b6dc2b905b1e2ac4857901b50448721a4eb2f3fd11b91",
-          "bytes": 46410
+          "sha256": "8996f343d288d8ab0c4c37e681254d90de0f4ce3fbf6bc39451e24dbfa32da13",
+          "bytes": 44421
         },
         {
           "path": "integrations/feishu-bridge/src/index.mjs",
@@ -231,10 +267,34 @@
           "bytes": 25080
         },
         {
-          "path": "integrations/bridge-core/src/lib.mjs",
+          "path": "integrations/telegram-bridge/src/index.mjs",
           "root": "repo",
-          "sha256": "8996f343d288d8ab0c4c37e681254d90de0f4ce3fbf6bc39451e24dbfa32da13",
-          "bytes": 44421
+          "sha256": "bfcc4d0c94a3e70df22b6dc2b905b1e2ac4857901b50448721a4eb2f3fd11b91",
+          "bytes": 46410
+        },
+        {
+          "path": "integrations/upstream.json",
+          "root": "repo",
+          "sha256": "a1d1dd3b690dd48ad96a6c57e69d502e7439ddd161d021ad6cae453fef430ad2",
+          "bytes": 6646
+        },
+        {
+          "path": "integrations/webhook-bridge/README.md",
+          "root": "repo",
+          "sha256": "498188b63368c7e319d1a2df044b2dcaa4692b98182f2858cbb8dda23b648413",
+          "bytes": 4354
+        },
+        {
+          "path": "integrations/webhook-bridge/src/index.mjs",
+          "root": "repo",
+          "sha256": "af280ffdab8188f4caddf3c2f7abf261a68add6ba1633fd0389a3296ebd354c6",
+          "bytes": 2725
+        },
+        {
+          "path": "integrations/webhook-bridge/src/lib.mjs",
+          "root": "repo",
+          "sha256": "99cba691fc3d5306dae92ba194e3c83d1b92da01eee46c631d425a744ac1470b",
+          "bytes": 8995
         },
         {
           "path": "integrations/wecom-bridge/src/index.mjs",
@@ -259,10 +319,94 @@
           "root": "repo",
           "sha256": "c8bb2dca3a0414c60bb4baf6b9f9682201f56db9f3d09924af39b124a1674e9b",
           "bytes": 14694
+        },
+        {
+          "path": "scripts/connection-preflight.mjs",
+          "root": "repo",
+          "sha256": "33e7fea3a6c99cf00808bd9f01ab8279e50658991edf1029db0f4c079aa47a68",
+          "bytes": 16697
+        },
+        {
+          "path": "scripts/connection-token.mjs",
+          "root": "repo",
+          "sha256": "c67739b4555d6b797dd3ee564d54b137a59723b48665679e4654760ce1d1e8d2",
+          "bytes": 2836
+        },
+        {
+          "path": "scripts/connections.mjs",
+          "root": "repo",
+          "sha256": "702c4132aafb63e4bc0c17c25b77fd662277d6500430320b94df7c1bbbaa4bf7",
+          "bytes": 3088
+        },
+        {
+          "path": "scripts/import-connections.mjs",
+          "root": "repo",
+          "sha256": "49d2558e1f7637fb5c903b92a6af46147206f2f32fce72ffb2dbbb2278a81476",
+          "bytes": 29147
+        },
+        {
+          "path": "scripts/integrations.mjs",
+          "root": "repo",
+          "sha256": "e46ce91b9cf4aa8fd38fa999311c7db68177521aa124f4c6735fe28e6ba94af0",
+          "bytes": 1534
+        },
+        {
+          "path": "scripts/qualify-connections.mjs",
+          "root": "repo",
+          "sha256": "4fb4aa77ffcbd40313bf0419719e4769f3d03cb079e731a82f0167a57423b814",
+          "bytes": 29572
+        },
+        {
+          "path": "tests/import.test.mjs",
+          "root": "repo",
+          "sha256": "962510ba2361a016f50b658f74b09f8d91808a5545de84ebba8eb53655e95a47",
+          "bytes": 30275
+        },
+        {
+          "path": "tests/qualification.test.mjs",
+          "root": "repo",
+          "sha256": "60294a77372655882002a8089a44818e5c68d0594a3f7d131dbca88a7c1016c9",
+          "bytes": 19826
+        },
+        {
+          "path": "tests/token.test.mjs",
+          "root": "repo",
+          "sha256": "f8e36cc34a13be1fafcf24ae35415bfe1423a02303f7cd7122435c925b7264d6",
+          "bytes": 2845
+        },
+        {
+          "path": "connections/shared-client-review.json",
+          "root": "repo",
+          "sha256": "3f6e7e032a20445df7ecdc22a013255a6f540dad120709dfbb039658c39d6934",
+          "bytes": 7243
+        },
+        {
+          "path": "scripts/shared-client.mjs",
+          "root": "repo",
+          "sha256": "b3d36ff0aac525f4f2ff8a89712fee3220e7a60d8826b33a6156676f35331321",
+          "bytes": 6142
+        },
+        {
+          "path": "plugins/linear-workflow/mcp.json",
+          "root": "repo",
+          "sha256": "39d786a187288d807040339f89fea85816b8428358c0f00bfad43dd6d498dcdc",
+          "bytes": 903
+        },
+        {
+          "path": "plugins/notion-workflow/mcp.json",
+          "root": "repo",
+          "sha256": "4107ccad33e648c8db737d10b93b7217302c2f6781d69aa21f477542f51a1638",
+          "bytes": 413
+        },
+        {
+          "path": "plugins/github-workflow/mcp.json",
+          "root": "repo",
+          "sha256": "569dd3b874874beb1827be2ab37fac9611dbb96df01bf811cdd07fec44b83ca1",
+          "bytes": 921
         }
       ],
-      "sealed_at": "2026-12-29T11:39:49.058Z"
+      "sealed_at": "2027-01-01T08:21:47.110Z"
     }
   },
-  "updated_at": "2026-12-29T11:39:49.059Z"
+  "updated_at": "2027-01-01T08:21:47.114Z"
 }

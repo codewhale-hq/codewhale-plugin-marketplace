@@ -16,5 +16,8 @@ web-artifacts-builder` prints the staged root).
   page clearly needs React, scaffold into a new directory, build, check, preview
   and report the absolute path of the finished file.
 
+Add an attribution footer only if the user requests it, using `--credit`
+with the requested plain text. Preview the finished HTML file directly.
+
 Never publish, deploy or upload the result unless the user asks for that
 separately. State plainly if you could not open the page in a browser.

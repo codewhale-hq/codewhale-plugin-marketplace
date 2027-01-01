@@ -92,7 +92,7 @@ function startServer(extraEnv = {}) {
   };
 }
 
-test("the server initializes and advertises exactly the page_* surface", async () => {
+test("the server advertises the reviewed bridge status and page tools", async () => {
   const server = startServer();
   try {
     const initialized = await server.request("initialize", { protocolVersion: "2025-06-18" });
@@ -110,8 +110,15 @@ test("the server initializes and advertises exactly the page_* surface", async (
 
     const listed = await server.request("tools/list");
     const names = listed.result.tools.map((tool) => tool.name);
-    assert.deepEqual(names, [...TOOL_NAMES]);
-    for (const tool of listed.result.tools) {
+    const manifest = JSON.parse(fs.readFileSync(new URL("../mcp.json", import.meta.url), "utf8"));
+    assert.deepEqual(names, ["bridge_status", ...TOOL_NAMES]);
+    assert.deepEqual(names, manifest.mcpServers.chromewhale.extensions["net.codewhale"].enabled_tools);
+    const [status, ...pages] = listed.result.tools;
+    assert.deepEqual(status.inputSchema, { type: "object", properties: {}, additionalProperties: false });
+    assert.deepEqual(status.annotations, {
+      readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+    });
+    for (const tool of pages) {
       assert.equal(typeof tool.description, "string");
       assert.equal(tool.inputSchema.type, "object");
       assert.equal(tool.annotations.openWorldHint, true, "these tools reach the open web");
@@ -122,6 +129,24 @@ test("the server initializes and advertises exactly the page_* surface", async (
       listed.result.tools.find((tool) => tool.name === "page_click").annotations.readOnlyHint,
       false,
     );
+  } finally {
+    await server.stop();
+  }
+});
+
+test("bridge_status reports only the connection without waiting for a page grant", async () => {
+  const token = "a".repeat(64);
+  const port = 20_000 + Math.floor(Math.random() * 20_000);
+  const server = startServer({ CHROMEWHALE_BRIDGE_PORT: String(port), CHROMEWHALE_BRIDGE_TOKEN: token });
+  try {
+    await server.request("initialize", {});
+    const reply = await server.request("tools/call", { name: "bridge_status" });
+    assert.deepEqual(JSON.parse(reply.result.content[0].text), { up: true, paired: false, port });
+    for (const args of [null, 1, [], { tabId: 3 }]) {
+      const refused = await server.request("tools/call", { name: "bridge_status", arguments: args });
+      assert.equal(refused.result.isError, true);
+    }
+    assert.equal(server.stderr().includes(token), false);
   } finally {
     await server.stop();
   }
@@ -228,6 +253,8 @@ test("a second concurrent server serves page_snapshot through the owner's panel,
       signal: controller.signal,
     });
     const reader = stream.body.getReader();
+    const status = await second.request("tools/call", { name: "bridge_status", arguments: {} });
+    assert.deepEqual(JSON.parse(status.result.content[0].text), { up: true, paired: true, port: Number(port) });
     const answered = (async () => {
       let buffer = "";
       while (true) {

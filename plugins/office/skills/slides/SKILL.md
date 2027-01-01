@@ -75,11 +75,12 @@ unless you say which ones remain and why.
 ## 4. Look at it
 
 ```sh
-node <plugin-dir>/scripts/office.mjs render deck.pptx --out deck-render
+node <plugin-dir>/scripts/office.mjs preview deck.pptx --out deck-previews
 ```
 
-Open `deck-render/contact-sheet.png` and every `page-N.png` (view the images; do
-not just list them). Check: nothing clipped or overlapping, titles on one or two
+Use the fresh directory printed by the read-only preview. Inspect every
+page listed in `preview.json` and the optional contact sheet. Look for
+clipping and overlap. Check that titles fit on one or two
 lines, numbers match the source, images not stretched, the accent used for
 emphasis only, contrast readable. Fix and re-render. If LibreOffice is missing,
 say the deck is unrendered and extract the text instead:
