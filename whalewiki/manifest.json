@@ -210,7 +210,7 @@
     },
     "pages/integrations.md": {
       "title": "Connections and inbound requests",
-      "page_sha256": "94e1b0426d3494b71a430297a39762540105e107b2a66aa990138372f2ca3ebf",
+      "page_sha256": "2ffe364aa1b98e6157dff1b3dbe27ef4d76f5b421aedc1aec8e9c79e3395d948",
       "sources": [
         {
           "path": ".github/workflows/check-connections.yml",
@@ -257,25 +257,25 @@
         {
           "path": "integrations/bridge-core/src/lib.mjs",
           "root": "repo",
-          "sha256": "8996f343d288d8ab0c4c37e681254d90de0f4ce3fbf6bc39451e24dbfa32da13",
-          "bytes": 44421
+          "sha256": "82c3adb956f119aee1158e7a2b8cd3643351ef702127ea99c5da995ffbc697fa",
+          "bytes": 53094
         },
         {
           "path": "integrations/feishu-bridge/src/index.mjs",
           "root": "repo",
-          "sha256": "3727bcfdf6f7138c7dbcfd4cbcfe36c00990d0f8cc25d07a3411a2ac11975c30",
-          "bytes": 25080
+          "sha256": "df01c9b6eb9bd7473810e66f03af81b9d08ce649a9792977d586bac205cf15cd",
+          "bytes": 34693
         },
         {
           "path": "integrations/telegram-bridge/src/index.mjs",
           "root": "repo",
-          "sha256": "bfcc4d0c94a3e70df22b6dc2b905b1e2ac4857901b50448721a4eb2f3fd11b91",
-          "bytes": 46410
+          "sha256": "a869816e4db88f17614f34d5a319a4effc2157b2cdb1ee7d7f777b1e9ebbdf15",
+          "bytes": 51679
         },
         {
           "path": "integrations/upstream.json",
           "root": "repo",
-          "sha256": "a1d1dd3b690dd48ad96a6c57e69d502e7439ddd161d021ad6cae453fef430ad2",
+          "sha256": "94dea533fecbac730f766eea44ee1113ddcfa35b4d2b09f905b8a825d02b8082",
           "bytes": 6646
         },
         {
@@ -299,26 +299,26 @@
         {
           "path": "integrations/wecom-bridge/src/index.mjs",
           "root": "repo",
-          "sha256": "04b14b5d2ba1a35e6dd19d31623b3b5a5529e5e2bb7a6dabca3c8c35af4a08b3",
-          "bytes": 21663
+          "sha256": "b4c302db871f391e5f893c6708060749886549d7adef98e48c2910ca5d865b80",
+          "bytes": 74362
         },
         {
           "path": "integrations/weixin-bridge/README.md",
           "root": "repo",
-          "sha256": "ddd38784d2fb2f66798326d383b3341aa3d180c2372206b2cd87cf69a994bfeb",
-          "bytes": 10670
+          "sha256": "287799ab467c78f92161dde6c7d3e14602890df8af3fe4bfea986d0f9113e0c2",
+          "bytes": 11388
         },
         {
           "path": "integrations/weixin-bridge/src/index.mjs",
           "root": "repo",
-          "sha256": "4ad41f060bbe644137216b0fb7528d62303abe0434ccb9311e68923477bd0cdd",
-          "bytes": 61476
+          "sha256": "80724bfb7a1f22c54a54be982612a8e7400acf81c69fdad56e8a9c48d4350db1",
+          "bytes": 69278
         },
         {
           "path": "integrations/weixin-bridge/src/lib.mjs",
           "root": "repo",
-          "sha256": "c8bb2dca3a0414c60bb4baf6b9f9682201f56db9f3d09924af39b124a1674e9b",
-          "bytes": 14694
+          "sha256": "5caca93c811a9673bba8650ab02c22c01139663c89a31ffa4caad3fb7b558696",
+          "bytes": 14551
         },
         {
           "path": "scripts/connection-preflight.mjs",
@@ -405,8 +405,8 @@
           "bytes": 921
         }
       ],
-      "sealed_at": "2027-01-01T20:46:16.215Z"
+      "sealed_at": "2027-01-01T21:06:20.881Z"
     }
   },
-  "updated_at": "2027-01-01T20:46:16.216Z"
+  "updated_at": "2027-01-01T21:06:20.882Z"
 }

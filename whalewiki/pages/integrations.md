@@ -140,6 +140,11 @@ holding overflow behind `继续` / `more` and supporting 6-character approval co
 reconnect behavior still require real service qualification. These guarantees
 come from the same Core owner.
 
+Weixin also queues prompts sent while a turn is active, up to 100 per chat,
+and runs them in order. The queue survives a restart; `/stop` interrupts only the
+current turn. If the Engine cannot confirm whether the previous prompt started,
+queued prompts wait.
+
 ## Signed webhook intake
 
 The marketplace-owned webhook bridge reuses `bridge-core`'s runtime client.
