@@ -1,0 +1,42 @@
+{
+  "schema": "codewhale.connection-qualification/1",
+  "id": "caredge",
+  "url": "https://mcp.caredge.com/mcp",
+  "kind": "live",
+  "ran_at": "2026-12-28T03:48:21.758Z",
+  "client": {
+    "name": "codewhale",
+    "version": "0.10.5",
+    "commit": "fbfb04730783",
+    "os": "darwin-arm64"
+  },
+  "sign_in": "none",
+  "steps": {
+    "connect": {
+      "result": "pass",
+      "ms": 2209,
+      "detail": "Note: this command ran in its own process; it does not attach to a running TUI or exec session. | In a running session, use in-session discovery: search for the server name or an mcp_<server>_ tool name, or call one of its tools directly."
+    },
+    "list_tools": {
+      "result": "pass",
+      "ms": 1477,
+      "tools": 14
+    },
+    "read": {
+      "result": "pass",
+      "ms": 1666,
+      "tool": "stores_list",
+      "bytes": 9404
+    },
+    "restart": {
+      "result": "pass",
+      "ms": 1138,
+      "tools": 14
+    },
+    "revoke": {
+      "result": "not-applicable",
+      "detail": "no sign-in to revoke"
+    }
+  },
+  "verdict": "qualified"
+}

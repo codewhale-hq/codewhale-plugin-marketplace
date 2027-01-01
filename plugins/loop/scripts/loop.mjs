@@ -9,7 +9,7 @@
 // Codewhale hooks cannot make a turn start by themselves (turn_end is an observer),
 // so the next iteration is requested over the session's own control socket
 // ([control_socket] enabled = true), the supported "supervised operation" surface.
-// The request is a bare marker message; the gate is the only place an iteration is
+// Each request names a run and a step. The gate is the only place an iteration is
 // counted, capped and rewritten into a real prompt, so no hook race or duplicate
 // event can run past the cap.
 //
@@ -30,10 +30,13 @@ export const MAX_PROMPT_CHARS = 8000;
 export const MAX_UNTIL_CHARS = 200;
 
 const STATUSES = new Set(['active', 'completed', 'cancelled', 'capped', 'stopped', 'error', 'expired']);
+const COMMAND_TRAILER = '\n\nOnly the Loop hook may run this command. If it is inactive, say so and stop.';
 const START = '<<loop-start>>';
 const END = '<<loop-end>>';
 const CANCEL = '<<loop-cancel>>';
 const STATUS = '<<loop-status>>';
+const CONTINUE_RUN = /^Loop ([0-9a-f]{32}), iteration (\d{1,3})\.$/;
+const FINISH_RUN = /^Loop ([0-9a-f]{32}), final summary\.$/;
 const NEXT = /^<<loop-next:([0-9a-f]{32}):(\d{1,3})>>$/;
 const WRAPUP = /^<<loop-wrapup:([0-9a-f]{32})>>$/;
 
@@ -147,17 +150,41 @@ export function writeState(workspace, state) {
 }
 
 export function isStale(state, now = Date.now()) {
-  return state.status === 'active' && now - Date.parse(state.updated_at) > STALE_MS;
+  return state.status === 'active' && (now >= Date.parse(state.deadline_at)
+    || now - Date.parse(state.updated_at) > STALE_MS);
 }
 
 export const STALLED_MS = 2 * 60e3; // between a finished turn and the next iteration is normally seconds
 
+function duration(ms) {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  if (hours) return hours + 'h ' + minutes + 'm';
+  return minutes ? minutes + 'm ' + (seconds % 60) + 's' : seconds + 's';
+}
+
+// State survives hook process restarts. Compute progress on demand, without
+// refreshing updated_at, scheduling a new turn or starting a background timer.
 export function describe(state, now = Date.now()) {
-  const goal = state.until ? `until the last line of a reply is "${state.until}"` : 'with no completion phrase';
-  const base = `Loop ${state.id.slice(0, 8)} is ${state.status}: iteration ${state.iteration} of at most ${state.max}, ${goal}.`;
-  const stalled = state.status === 'active' && !state.turn_open && now - Date.parse(state.updated_at) > STALLED_MS;
-  const note = state.reason ?? (stalled ? 'No iteration has started for a while, so it may have stalled. /cancel-loop clears it.' : '');
-  return note ? `${base} ${note}` : base;
+  const deadline = Date.parse(state.deadline_at);
+  const expired = state.status === 'active' && now >= deadline;
+  const status = expired ? 'expired' : state.status;
+  const updated = Date.parse(state.updated_at);
+  const created = Date.parse(state.created_at);
+  const end = status === 'active' ? now : expired ? deadline : updated;
+  const elapsed = Number.isFinite(created) ? ' ' + duration(end - created) + ' elapsed.' : '';
+  const progress = 'Loop ' + state.id.slice(0, 8) + ' is ' + status + ': iteration '
+    + state.iteration + ' of at most ' + state.max + '.' + elapsed;
+  if (status !== 'active') {
+    const reason = expired ? 'Stopped at the loop time limit.' : state.reason;
+    return reason ? progress + ' ' + reason : progress;
+  }
+  const goal = state.until ? ' Waiting for the final line "' + state.until + '".' : '';
+  const phase = state.turn_open ? 'Turn in progress.' : 'Waiting for the next turn.';
+  const stalled = !state.turn_open && now - updated > STALLED_MS;
+  const note = stalled ? ' It may have stalled. /cancel-loop clears it.' : '';
+  return progress + ' ' + phase + ' ' + duration(deadline - now) + ' until the time limit.' + goal + note;
 }
 
 // ------------------------------------------------------------------ prompts
@@ -400,24 +427,33 @@ function finish(workspace, id, status, reason, extra = {}) {
 
 export async function gate(payload, env = process.env) {
   const text = String(payload?.text ?? '').trim();
-  if (!text.startsWith('<<loop-')) return pass;
+  if (!text.startsWith('<<loop-') && !text.startsWith('/') && !text.startsWith('Loop ')) return pass;
   const workspace = payload.workspace;
   const session = payload.session_id;
   if (typeof workspace !== 'string' || !workspace || typeof session !== 'string' || !session) return pass;
 
-  // The command files append a fallback note after the marker, so match the first line.
+  // Match only expanded command templates. Keep older queued messages readable after an update.
+  const expanded = text.replaceAll('\r\n', '\n');
+  const command = expanded.endsWith(COMMAND_TRAILER) ? expanded.slice(0, -COMMAND_TRAILER.length).trimEnd() : '';
   const first = text.split(/\r?\n/, 1)[0].trim();
   try {
-    if (text.startsWith(START)) return await start(text, workspace, session, env);
-    if (first === CANCEL) return cancel(workspace);
-    if (first === STATUS) {
+    if (command === '/loop' || command.startsWith('/loop ')) {
+      return await start(command.slice('/loop'.length), workspace, session, env);
+    }
+    if (text.startsWith(START)) {
+      const body = text.slice(START.length);
+      const end = body.indexOf(END);
+      return await start(end >= 0 ? body.slice(0, end) : body, workspace, session, env);
+    }
+    if (command === '/cancel-loop' || first === CANCEL) return cancel(workspace);
+    if (command === '/loop-status' || first === STATUS) {
       const s = readState(workspace);
       return notice(s ? describe(s) : 'No loop has run in this workspace. Start one with /loop <prompt> [--max N] [--until <phrase>].');
     }
-    const next = NEXT.exec(first);
+    const next = CONTINUE_RUN.exec(command) ?? NEXT.exec(first);
     if (next) return advance(workspace, session, next[1], Number(next[2]));
-    const wrap = WRAPUP.exec(first);
-    if (wrap) return wrapup(workspace, wrap[1]);
+    const wrap = FINISH_RUN.exec(command) ?? WRAPUP.exec(first);
+    if (wrap) return wrapup(workspace, session, wrap[1]);
   } catch (e) {
     return notice(`The loop could not complete this step: ${e.message}`);
   }
@@ -425,9 +461,7 @@ export async function gate(payload, env = process.env) {
 }
 
 async function start(text, workspace, session, env) {
-  const body = text.slice(START.length);
-  const end = body.indexOf(END);
-  const parsed = parseLoopArgs(end >= 0 ? body.slice(0, end) : body);
+  const parsed = parseLoopArgs(text);
   if (parsed.error) return notice(`The loop was not started. ${parsed.error}`);
 
   const existing = readState(workspace);
@@ -498,7 +532,7 @@ function advance(workspace, session, id, n) {
     if (!s || s.id !== id) return ignored('that loop is no longer current.');
     if (s.status !== 'active') return ignored(describe(s));
     if (s.owner_session !== session) return ignored('that loop belongs to a different Codewhale session.');
-    if (Date.now() > Date.parse(s.deadline_at)) {
+    if (Date.now() >= Date.parse(s.deadline_at)) {
       s.status = 'expired';
       s.reason = 'Stopped at the loop time limit.';
       writeState(workspace, s);
@@ -521,10 +555,11 @@ function advance(workspace, session, id, n) {
   });
 }
 
-function wrapup(workspace, id) {
+function wrapup(workspace, session, id) {
   return withLock(workspace, () => {
     const s = readState(workspace);
     if (!s || s.id !== id || s.status !== 'capped' || s.wrapup !== 'pending') return ignored('there is no wrap-up to run for that loop.');
+    if (s.owner_session !== session) return ignored('that loop belongs to a different Codewhale session.');
     s.wrapup = 'sent';
     writeState(workspace, s);
     return rewrite(wrapupPrompt(s));
@@ -566,7 +601,7 @@ export async function turnEnd(payload, env = process.env) {
   const state = claimTurn(workspace, payload);
   if (!state) return 'ignored';
 
-  if (Date.now() > Date.parse(state.deadline_at)) {
+  if (Date.now() >= Date.parse(state.deadline_at)) {
     finish(workspace, state.id, 'expired', 'Stopped at the loop time limit.');
     return 'expired';
   }
@@ -603,10 +638,10 @@ export async function turnEnd(payload, env = process.env) {
   try {
     if (state.iteration >= state.max) {
       finish(workspace, state.id, 'capped', `Stopped at the limit of ${state.max} iterations.`, {wrapup: 'pending'});
-      await post(target.sock, `<<loop-wrapup:${state.id}>>`);
+      await post(target.sock, `Loop ${state.id}, final summary.${COMMAND_TRAILER}`);
       return 'capped';
     }
-    await post(target.sock, `<<loop-next:${state.id}:${state.iteration + 1}>>`);
+    await post(target.sock, `Loop ${state.id}, iteration ${state.iteration + 1}.${COMMAND_TRAILER}`);
     return 'continued';
   } catch (e) {
     finish(workspace, state.id, 'error', `Stopped: ${e.message}`);

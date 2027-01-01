@@ -1,0 +1,120 @@
+name: Check connections
+# Every Monday, rerun the unattended check on each listed connection and propose
+# what changed. It reads public metadata and, for servers that need no account,
+# makes one read through the released client. It needs no secret.
+#
+# Off until a maintainer sets the repository variable CHECK_CONNECTIONS to "on".
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: check-connections
+  cancel-in-progress: false
+jobs:
+  # Talks to other people's servers, so it can only read this repository.
+  check:
+    if: github.ref == 'refs/heads/main' && vars.CHECK_CONNECTIONS == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install the released client
+        run: |
+          npm install --global codewhale
+          codewhale --version
+      # A server fails after two bad checks in a row. If last week's proposal was
+      # not merged, the first bad check is only on its branch.
+      - name: Carry over bad checks from an unmerged proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh api "repos/${GITHUB_REPOSITORY}/contents/connections/qualification/checks.json?ref=bot/check-connections" -H 'Accept: application/vnd.github.raw+json' > "${RUNNER_TEMP}/carry.json"; then
+            rm -f "${RUNNER_TEMP}/carry.json"
+            echo "No earlier proposal to carry over."
+          fi
+      - name: Check every listed connection
+        run: node scripts/qualify-connections.mjs check --carry "${RUNNER_TEMP}/carry.json"
+      - name: Write the statuses the evidence gives
+        run: |
+          node scripts/qualify-connections.mjs apply > connections/changes.txt
+          cat connections/changes.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: connections
+          path: |
+            connections/catalog.json
+            connections/changes.txt
+            connections/qualification/*.json
+          if-no-files-found: error
+          retention-days: 14
+
+  # Never contacts a listed server; it only commits the files the check wrote.
+  propose:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v8
+        with:
+          name: connections
+          path: ${{ runner.temp }}/connections
+      - name: Take over the results and verify them
+        run: |
+          cp "${RUNNER_TEMP}/connections/catalog.json" connections/catalog.json
+          cp "${RUNNER_TEMP}"/connections/qualification/*.json connections/qualification/
+          SOURCES="$(jq -r '.pages["pages/integrations.md"].sources | map(.path) | join(",")' whalewiki/manifest.json)"
+          node plugins/whalewiki/scripts/whalewiki.mjs manifest set pages/integrations.md --sources "$SOURCES"
+          npm run check
+          npm run check:wiki
+          node --test tests/connections.test.mjs tests/qualification.test.mjs tests/import.test.mjs
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git --hostname github.com
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B bot/check-connections
+          git add connections/catalog.json connections/qualification whalewiki/manifest.json
+          git commit -m "chore: refresh connection checks"
+          git push --force origin bot/check-connections
+          TITLE="Refresh connection checks ($(date -u +%F))"
+          # Servers can put any text in an answer, so it is shown as plain text only.
+          {
+            echo 'The weekly check asked every listed server what it offers without an account. Status changes, then the totals:'
+            echo
+            echo '```text'
+            tr -d '`' < "${RUNNER_TEMP}/connections/changes.txt" | head -c 40000
+            echo '```'
+            echo
+            echo 'A server counts as failed after two bad checks in a row, and clients stop offering it. One bad check is only noted in connections/qualification/checks.json.'
+            echo
+            echo '- Merging this is a maintainer publication step.'
+            echo '- A pull request opened by a workflow does not start the other checks. Close and reopen it to run them.'
+          } > "${RUNNER_TEMP}/body.md"
+          EXISTING="$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&base=main&head=${GITHUB_REPOSITORY%%/*}:bot/check-connections" --jq '.[0].number // empty')"
+          if [ -n "$EXISTING" ]; then
+            gh pr edit "$EXISTING" --title "$TITLE" --body-file "${RUNNER_TEMP}/body.md"
+          elif ! gh pr create --base main --head bot/check-connections --title "$TITLE" --body-file "${RUNNER_TEMP}/body.md"; then
+            COMPARE_URL="https://github.com/${GITHUB_REPOSITORY}/compare/main...bot/check-connections?expand=1"
+            echo "::warning::Could not create the pull request; open it by hand: ${COMPARE_URL}"
+            cat "${RUNNER_TEMP}/body.md" >> "$GITHUB_STEP_SUMMARY"
+          fi

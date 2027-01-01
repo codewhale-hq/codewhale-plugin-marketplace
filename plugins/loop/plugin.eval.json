@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "skill": "iterate-until-done",
+      "contains": [
+        "/loop-status",
+        "phase or exit reason",
+        "completion phrase"
+      ]
+    }
+  ]
+}

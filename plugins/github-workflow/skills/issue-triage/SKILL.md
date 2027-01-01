@@ -7,12 +7,14 @@ description: Triage and draft GitHub issues with the GitHub MCP tools - search f
 
 Remote MCP server `github` (`https://api.githubcopilot.com/mcp/`) supplies the
 tools. It needs `GITHUB_PERSONAL_ACCESS_TOKEN` in Codewhale's environment.
+Use this plugin's available tool schemas. Stop if the repository cannot be
+resolved on github.com or a required tool is missing.
 
 ## Rules that outrank the workflow
 
 - **Read first, write only on request.** Triage produces a recommendation in
   chat. Creating, editing, labeling, closing or commenting on an issue
-  (`issue_write`, `add_issue_comment`, `update_issue_comment`, `sub_issue_write`)
+  (`issue_write`, `add_issue_comment`)
   requires the user to ask for that action and approve the exact content.
 - **No drive-by comments.** Do not comment on someone else's issue or PR to say
   "+1", "I can reproduce", "this looks like a duplicate of #N" or "working on
@@ -53,7 +55,11 @@ tools. It needs `GITHUB_PERSONAL_ACCESS_TOKEN` in Codewhale's environment.
 
 6. Apply labels or close **only** after the user selects specific rows.
    Use `list_issue_types` / `get_label` to use labels that actually exist.
-   When closing, set a reason (completed, not planned, duplicate).
+   Re-read each issue with `issue_read` immediately before writing. If the
+   target, state, owner or labels changed, show the difference and stop.
+   Preserve existing labels that were outside the request. When closing,
+   set the approved reason. Verify each updated issue with another read.
+   Report failed or uncertain rows separately. Never replay a whole batch.
 
 ## Filing a new issue
 
@@ -68,9 +74,10 @@ tools. It needs `GITHUB_PERSONAL_ACCESS_TOKEN` in Codewhale's environment.
    failing code line at a commit SHA). Do not speculate about the cause in the
    problem statement; put hypotheses under a separate "Notes" heading.
 4. **Show the draft** with target repository, title, body, and labels. Wait for
-   approval. Then call `issue_write` (method `create`) once, and report the URL.
-   Never create the same issue twice: if a call times out, search for it before
-   retrying.
+   approval. Repeat the duplicate check before filing and stop on a new
+   match. Call `issue_write` (method `create`) once. Verify the created issue
+   with `issue_read` and report its URL. If creation times out, search for
+   the issue and report any uncertainty. Do not repeat the write.
 
 ## Failure recovery
 

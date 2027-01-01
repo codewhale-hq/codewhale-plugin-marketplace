@@ -37,12 +37,18 @@ rendered page was actually opened in a browser.
 ```sh
 node scripts/wab.mjs new ./loan --template single --title "Loan payoff"
 node scripts/wab.mjs check ./loan/index.html
+node scripts/wab.mjs new ./credits --title "Report" --credit "Prepared by the research team"
 node scripts/wab.mjs preview ./loan          # prints http://127.0.0.1:<port>/
 
 node scripts/wab.mjs new ./dash --template react --title "Sales dashboard"
 node scripts/wab.mjs build ./dash            # npm install + vite build
 node scripts/wab.mjs check ./dash/dist/index.html
 ```
+
+The optional `--credit` flag adds one plain-text footer of up to 120
+characters to either template. It adds no link, script or tracking.
+Both templates omit attribution by default. To preview just one file
+without serving other files in the folder, pass its exact path.
 
 `check` exits 1 on an error. It verifies the doctype, title, viewport, size
 limit (1 MB by default), unreplaced placeholders, references to separate files,

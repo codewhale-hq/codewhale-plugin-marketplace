@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/mcp.json",
+  "mcpServers": {
+    "notion": {
+      "type": "streamable-http",
+      "url": "https://mcp.notion.com/mcp",
+      "extensions": {
+        "net.codewhale": {
+          "connect_timeout": 30,
+          "execute_timeout": 60,
+          "enabled_tools": [
+            "notion-search",
+            "notion-fetch"
+          ]
+        }
+      }
+    }
+  }
+}

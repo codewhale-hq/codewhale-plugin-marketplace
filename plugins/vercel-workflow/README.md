@@ -43,15 +43,13 @@ answer yes.
   command (source files for a deployment, environment values you type into the
   CLI). The preflight, local builds and log reads do not deploy anything.
 
-## Why there is no remote MCP here
+## Optional Vercel connection
 
-Vercel's official MCP server (`https://mcp.vercel.com`) requires an OAuth
-sign-in; an unauthenticated request is answered with HTTP 401. Codewhale
-plugin bundles cannot complete OAuth, and the marketplace only ships remote MCP
-endpoints that are public and credential-free, so this plugin includes none.
-Vercel documentation is available as plain text without credentials by
-appending `.md` to a docs URL, for example `https://vercel.com/docs/cli/env.md`,
-and the skills point there for details that change.
+This workflow uses the Vercel CLI for account access and deployment. Its
+offline preflight works without sign-in. For remote MCP tools you can
+separately add the `vercel` connection from the Codewhale catalog. Review
+that connection and sign in through Codewhale. Installing this plugin
+does not set up the connection or change your CLI login.
 
 ## Prerequisites
 

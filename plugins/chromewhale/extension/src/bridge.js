@@ -171,7 +171,7 @@ export class BridgeClient {
     });
     if (response.status === 401) {
       throw new BridgeAuthError(
-        "The bridge rejected this panel's token. Run /chromewhale token in Codewhale and paste the token it prints.",
+        "The bridge rejected this panel's token. Pair again with the connector or use the manual steps in the plugin README. Keep the token outside chat.",
       );
     }
     if (!response.ok || !response.body) {

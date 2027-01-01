@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/plugin.json",
   "name": "linear-workflow",
-  "version": "0.1.0",
-  "description": "Triage Linear issues, claim work with evidence and post status updates through Linear's official remote MCP server. Needs your own Linear API key.",
+  "version": "0.2.0",
+  "description": "Triage Linear issues, check ownership before claiming work, prepare handoffs and draft status updates. Sign in through Codewhale and approve shared changes.",
   "author": {
     "name": "Codewhale"
   },

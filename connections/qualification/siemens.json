@@ -1,0 +1,42 @@
+{
+  "schema": "codewhale.connection-qualification/1",
+  "id": "siemens",
+  "url": "https://mcp.siemens.com/mcp",
+  "kind": "live",
+  "ran_at": "2026-12-28T03:49:19.487Z",
+  "client": {
+    "name": "codewhale",
+    "version": "0.10.5",
+    "commit": "fbfb04730783",
+    "os": "darwin-arm64"
+  },
+  "sign_in": "none",
+  "steps": {
+    "connect": {
+      "result": "pass",
+      "ms": 3182,
+      "detail": "Note: this command ran in its own process; it does not attach to a running TUI or exec session. | In a running session, use in-session discovery: search for the server name or an mcp_<server>_ tool name, or call one of its tools directly."
+    },
+    "list_tools": {
+      "result": "pass",
+      "ms": 2648,
+      "tools": 13
+    },
+    "read": {
+      "result": "pass",
+      "ms": 5822,
+      "tool": "siemens_search",
+      "bytes": 12260
+    },
+    "restart": {
+      "result": "pass",
+      "ms": 2875,
+      "tools": 13
+    },
+    "revoke": {
+      "result": "not-applicable",
+      "detail": "no sign-in to revoke"
+    }
+  },
+  "verdict": "qualified"
+}

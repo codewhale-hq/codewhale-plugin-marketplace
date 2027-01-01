@@ -1,0 +1,42 @@
+{
+  "schema": "codewhale.connection-qualification/1",
+  "id": "thezebra",
+  "url": "https://api.thezebra.com/mcp",
+  "kind": "live",
+  "ran_at": "2026-12-28T03:49:31.869Z",
+  "client": {
+    "name": "codewhale",
+    "version": "0.10.5",
+    "commit": "fbfb04730783",
+    "os": "darwin-arm64"
+  },
+  "sign_in": "none",
+  "steps": {
+    "connect": {
+      "result": "pass",
+      "ms": 1266,
+      "detail": "Note: this command ran in its own process; it does not attach to a running TUI or exec session. | In a running session, use in-session discovery: search for the server name or an mcp_<server>_ tool name, or call one of its tools directly."
+    },
+    "list_tools": {
+      "result": "pass",
+      "ms": 1294,
+      "tools": 8
+    },
+    "read": {
+      "result": "pass",
+      "ms": 1970,
+      "tool": "zebra_ask_company_agent",
+      "bytes": 120
+    },
+    "restart": {
+      "result": "pass",
+      "ms": 1245,
+      "tools": 8
+    },
+    "revoke": {
+      "result": "not-applicable",
+      "detail": "no sign-in to revoke"
+    }
+  },
+  "verdict": "qualified"
+}

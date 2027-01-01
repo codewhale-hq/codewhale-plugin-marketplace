@@ -1,0 +1,149 @@
+{
+  "list": {
+    "abyssale": {
+      "url": "https://mcp.abyssale.com/mcp",
+      "issuer": "https://auth.app.abyssale.com/",
+      "docs": "https://developers.abyssale.com/mcp/overview",
+      "sign_in_run_by": "The vendor's Auth0 tenant, on the vendor's own host name",
+      "reason": "Design automation company; its developer guide gives this endpoint. Domain registered in 2018.",
+      "read_on": "2026-12-27"
+    },
+    "affinity": {
+      "url": "https://mcp.affinity.co/mcp",
+      "issuer": "https://login.affinity.co",
+      "docs": "https://developer.affinity.co/pages/mcp/claude",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "Relationship CRM vendor; its developer guide gives this address. Domain registered in 2010.",
+      "read_on": "2026-12-27"
+    },
+    "contentsnare": {
+      "url": "https://api.contentsnare.com/mcp",
+      "issuer": "https://api.contentsnare.com",
+      "docs": "https://help.contentsnare.com/knowledge-base/connect-ai-assistant/",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "Client content collection service; its help center gives this address. Domain registered in 2016.",
+      "read_on": "2026-12-27"
+    },
+    "dovetail": {
+      "url": "https://dovetail.com/api/mcp",
+      "issuer": "https://auth.dovetail.com/",
+      "docs": "https://developers.dovetail.com/docs/mcp",
+      "sign_in_run_by": "The vendor's Auth0 tenant, on the vendor's own host name",
+      "reason": "Customer research platform; its developer guide gives this address. Domain registered in 1994.",
+      "read_on": "2026-12-27"
+    },
+    "esignatures": {
+      "url": "https://esignatures.com/mcp",
+      "issuer": "https://esignatures.com",
+      "docs": "https://esignatures.com/docs/mcp",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "Electronic signature service; its documentation gives this address on the same host. Domain registered in 1998.",
+      "read_on": "2026-12-27"
+    },
+    "funnel": {
+      "url": "https://mcp.ai.funnel.io/mcp",
+      "issuer": "https://login.funnel.io/",
+      "docs": "https://funnel.io/blog/funnel-mcp-server-marketing-data-ai",
+      "sign_in_run_by": "The vendor's Auth0 tenant, on the vendor's own host name",
+      "reason": "Marketing data platform; its own announcement gives this address. Domain registered in 2012.",
+      "read_on": "2026-12-27"
+    },
+    "ironclad": {
+      "url": "https://mcp.na1.ironcladapp.com/mcp",
+      "issuer": "https://ironcladapp.com",
+      "docs": "https://support.ironcladapp.com/en-us/articles/18170697-connect-an-mcp-client-to-ironclad-mcp-server",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "Contract management vendor; its support center gives this address. Domain registered in 2014.",
+      "read_on": "2026-12-27"
+    },
+    "leonardo-ai": {
+      "url": "https://mcp.leonardo.ai/v2/mcp",
+      "issuer": "https://mcp.leonardo.ai",
+      "docs": "https://docs.leonardo.ai/docs/connect-to-leonardoai-mcp",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "Image generation service; its product documentation gives this address. Domain registered in 2019.",
+      "read_on": "2026-12-27"
+    },
+    "loops": {
+      "url": "https://mcp.loops.so/",
+      "issuer": "https://app.loops.so",
+      "docs": "https://loops.so/agents/mcp",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "Email platform; its product page gives this address. Domain registered in 2021.",
+      "read_on": "2026-12-27"
+    },
+    "ngrok": {
+      "url": "https://mcp.ngrok.com/mcp",
+      "issuer": "https://login.ngrok.com",
+      "docs": "https://ngrok.com/docs/start",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "Network ingress vendor; its documentation gives this address and says it signs in with OAuth. Domain registered in 2013.",
+      "read_on": "2026-12-27"
+    },
+    "qdrant": {
+      "url": "https://api.cloud.qdrant.io/mcp",
+      "issuer": "https://login.cloud.qdrant.io/",
+      "docs": "https://qdrant.tech/documentation/qdrant-mcp/cloud/",
+      "sign_in_run_by": "The vendor's Auth0 tenant, on the vendor's own host name",
+      "reason": "Vector database vendor; its documentation gives this address. Domain registered in 2021.",
+      "read_on": "2026-12-27",
+      "docs_elsewhere": "qdrant.io redirects to qdrant.tech, which sends people to cloud.qdrant.io."
+    },
+    "shiphero": {
+      "url": "https://mcp.shiphero.com/mcp",
+      "issuer": "https://login.shiphero.com/",
+      "docs": "https://www.shiphero.com/software-features/ai-toolkit",
+      "sign_in_run_by": "The vendor's Auth0 tenant, on the vendor's own host name",
+      "reason": "Warehouse software vendor; its product page gives this address as its own hosted server. Domain registered in 2011.",
+      "read_on": "2026-12-27"
+    },
+    "softr": {
+      "url": "https://mcp.softr.io/mcp",
+      "issuer": "https://studio-api.softr.io",
+      "docs": "https://docs.softr.io/mcp/overview",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "App builder; its documentation gives this address. Domain registered in 2018.",
+      "read_on": "2026-12-27"
+    },
+    "speakeasy": {
+      "url": "https://ai.speakeasy.com/platform-mcp",
+      "issuer": "https://ai.speakeasy.com/platform-mcp",
+      "docs": "https://www.speakeasy.com/platform-mcp.md",
+      "sign_in_run_by": "The vendor, on its own host; that host is served by its Gram platform",
+      "reason": "API and MCP tooling vendor; its documentation gives this address. The issuer is this one server, not the platform that hosts customer servers. Domain registered in 1998.",
+      "read_on": "2026-12-27"
+    },
+    "squarespace": {
+      "url": "https://mcp.squarespace.com/mcp",
+      "issuer": "https://login.squarespace.com",
+      "docs": "https://developers.squarespace.com/mcp/overview",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "Website builder; its developer guide gives this address, and people sign in at its usual login host. Domain registered in 2003.",
+      "read_on": "2026-12-27"
+    },
+    "sumologic": {
+      "url": "https://mcp.sumologic.com/mcp",
+      "issuer": "https://service.sumologic.com",
+      "docs": "https://www.sumologic.com/help/docs/dojo-ai/mcp-server/",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "Log analytics vendor; its documentation gives this address. Domain registered in 2010.",
+      "read_on": "2026-12-27"
+    },
+    "toggl": {
+      "url": "https://app.toggl.com/mcp",
+      "issuer": "https://accounts.toggl.com",
+      "docs": "https://docs.toggl.com/toggl-mcp-and-cli",
+      "sign_in_run_by": "The vendor, on its own host",
+      "reason": "Time tracking vendor; its documentation gives this address, and people sign in at its usual accounts host. Domain registered in 2006.",
+      "read_on": "2026-12-27"
+    }
+  },
+  "skip": {
+    "pga": {
+      "url": "https://mcp.pga.com/mcp",
+      "issuer": "https://auth0.pga.com/",
+      "reason": "Only the server's own page names this address; no page found on pga.com does. It works without an account.",
+      "read_on": "2026-12-27"
+    }
+  }
+}

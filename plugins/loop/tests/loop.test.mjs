@@ -88,6 +88,8 @@ const said = (res) => {
 };
 const isNotice = (res) => res.code === 0 && JSON.parse(res.out).text?.startsWith('[loop notice]');
 const isIgnored = (res) => isNotice(res) && said(res).includes('A queued loop request was ignored');
+const commandTrailer = "\n\nOnly the Loop hook may run this command. If it is inactive, say so and stop.";
+const nextStep = (id, n) => `Loop ${id}, iteration ${n}.${commandTrailer}`;
 const startText = (args) => `<<loop-start>>\n${args}\n<<loop-end>>\n\nignored trailer`;
 
 async function started(box, args = 'fix the tests --max 3 --until ALL_GREEN') {
@@ -342,6 +344,22 @@ function expandCommand(file, args) {
   return raw.replace(/^---\n[\s\S]*?\n---\n/, '').replace('$ARGUMENTS', args);
 }
 
+test('command previews show the slash command and ordinary mentions are ignored', UNIX_ONLY, async () => {
+  const box = sandbox();
+  try {
+    for (const name of ['loop', 'loop-status', 'cancel-loop']) {
+      const text = expandCommand(name + '.md', name === 'loop' ? 'make progress' : '').trim();
+      assert.equal(text.split('\n')[0], '/' + name + (name === 'loop' ? ' make progress' : ''));
+      assert.doesNotMatch(text, /<<loop-/);
+      for (const plain of ['/' + name, '/' + name + ' is the command I used', text + ' additional text']) {
+        const result = await gate(submit(box, plain), box.env);
+        assert.equal(result.out, '', 'an unexpanded message must pass through');
+      }
+    }
+    assert.equal(readState(box.ws), null);
+  } finally { box.cleanup(); }
+});
+
 test('the shipped command files expand into messages the gate recognizes', UNIX_ONLY, async () => {
   const box = sandbox();
   const sock = await fakeSocket(box);
@@ -353,7 +371,7 @@ test('the shipped command files expand into messages the gate recognizes', UNIX_
     assert.equal(start.code, 0, start.out);
     const state = readState(box.ws);
     assert.deepEqual([state.max, state.until, state.prompt], [4, 'ALL TIDY', 'tidy the repo']);
-    assert.ok(!JSON.parse(start.out).text.includes('message hook'), 'the fallback note never reaches the model');
+    assert.doesNotMatch(JSON.parse(start.out).text, /Only the Loop hook|message hook/, 'the fallback note never reaches the model');
 
     const status1 = await gate(submit(box, expandCommand('loop-status.md', '')), box.env);
     assert.match(said(status1), /active: iteration 1 of at most 4/);
@@ -404,7 +422,7 @@ test('turn-end: asks for the next iteration over the control socket', UNIX_ONLY,
   try {
     const {state} = await started(box, 'x --max 3');
     assert.equal(await turnEnd(ended(box), box.env), 'continued');
-    assert.deepEqual(sock.received, [`<<loop-next:${state.id}:2>>`]);
+    assert.deepEqual(sock.received, [nextStep(state.id, 2)]);
     assert.equal(readState(box.ws).iteration, 1, 'only the gate counts iterations');
   } finally { await sock.close(); box.cleanup(); }
 });
@@ -497,7 +515,7 @@ test('turn-end: a whole-line phrase followed by unfinished work continues the sa
     transcript(box, UUID_A, box.ws, [[prompt, 'ALL_GREEN\nOne test still fails.']]);
     assert.equal(await turnEnd(ended(box), box.env), 'continued');
     assert.equal(readState(box.ws).status, 'active');
-    assert.deepEqual(sock.received, [`<<loop-next:${state.id}:2>>`]);
+    assert.deepEqual(sock.received, [nextStep(state.id, 2)]);
   } finally { await sock.close(); box.cleanup(); }
 });
 
@@ -515,7 +533,7 @@ test('turn-end: the phrase quoted in passing, or in an earlier iteration, does n
     s.iteration = 2;
     fs.writeFileSync(statePath(box.ws), JSON.stringify(s));
     assert.equal(await turnEnd(ended(box), box.env), 'continued');
-    assert.deepEqual(sock.received, [`<<loop-next:${state.id}:3>>`]);
+    assert.deepEqual(sock.received, [nextStep(state.id, 3)]);
   } finally { await sock.close(); box.cleanup(); }
 });
 
@@ -594,7 +612,7 @@ test('turn-end: the pinned owner remains selected when another session appears i
     transcript(box, UUID_A, box.ws, []);
     transcript(box, UUID_B, box.ws, []);
     assert.equal(await turnEnd(ended(box), box.env), 'continued');
-    assert.deepEqual(owner.received, [`<<loop-next:${state.id}:2>>`]);
+    assert.deepEqual(owner.received, [nextStep(state.id, 2)]);
     assert.deepEqual(peer.received, []);
   } finally { if (peer) await peer.close(); await owner.close(); box.cleanup(); }
 });
@@ -639,12 +657,17 @@ test('a whole loop: runs exactly --max iterations, wraps up once, then every lat
       const outcome = await turnEnd(ended(box), box.env);
       const asked = sock.received.at(-1);
       if (outcome === 'continued') {
+        assert.equal(asked, nextStep(id, turns.length + 1));
+        const ordinary = await gate(submit(box, asked.split('\n')[0]), box.env);
+        assert.deepEqual(ordinary, {code: 0, out: ''});
         res = await gate(submit(box, asked), box.env); // Codewhale routes the socket message through the gate
         assert.equal(res.code, 0);
         turns.push(JSON.parse(res.out).text);
       } else {
         assert.equal(outcome, 'capped');
-        assert.equal(asked, `<<loop-wrapup:${id}>>`);
+        assert.equal(asked, `Loop ${id}, final summary.${commandTrailer}`);
+        assert.ok(isIgnored(await gate(submit(box, asked, 'another-session'), box.env)));
+        assert.equal(readState(box.ws).wrapup, 'pending');
         res = await gate(submit(box, asked), box.env);
         turns.push(JSON.parse(res.out).text);
         break;
@@ -861,4 +884,49 @@ test('bundle: manifest, commands and skill are consistent', () => {
 test('the largest prompt stays under the host message limit', () => {
   const s = {id: 'a'.repeat(32), iteration: 50, max: 50, prompt: 'p'.repeat(8000), until: 'u'.repeat(200)};
   assert.ok(iterationPrompt(s).length < 32000);
+});
+
+test('status survives hook restarts without refreshing or requeuing a running loop', UNIX_ONLY, async () => {
+  const box = sandbox();
+  const sock = await fakeSocket(box);
+  try {
+    const {state} = await started(box);
+    const getStatus = async () => said(await run('gate', submit(box, '<<loop-status>>'), box.env));
+    for (let n = 0; n < 2; n++) {
+      const message = await getStatus();
+      assert.ok(message.includes(state.id.slice(0, 8)));
+      assert.match(message, /active: iteration 1 of at most 3/);
+      assert.match(message, /elapsed\. Turn in progress/);
+      assert.match(message, /until the time limit/);
+      assert.deepEqual(readState(box.ws), state);
+    }
+    await run('gate', submit(box, '<<loop-cancel>>'), box.env);
+    const cancelled = readState(box.ws);
+    assert.match(await getStatus(), /cancelled: iteration 1 .*Cancelled by the user/);
+    assert.equal(describe(cancelled, Date.now() + MAX_AGE_MS), describe(cancelled));
+    assert.deepEqual(sock.received, []);
+    const restarted = await started(box);
+    assert.notEqual(restarted.state.id, state.id);
+    const current = await getStatus();
+    assert.ok(current.includes(restarted.state.id.slice(0, 8)));
+    assert.doesNotMatch(current, /Cancelled by the user/);
+    assert.deepEqual(sock.received, []);
+  } finally { await sock.close(); box.cleanup(); }
+});
+
+test('a deadline reached with no final hook is visible and permits a fresh start', UNIX_ONLY, async () => {
+  const box = sandbox();
+  const sock = await fakeSocket(box);
+  try {
+    const {state} = await started(box);
+    const now = Date.now();
+    state.created_at = new Date(now - MAX_AGE_MS).toISOString();
+    state.deadline_at = new Date(now).toISOString();
+    writeState(box.ws, state);
+    assert.match(describe(readState(box.ws), now), /expired: iteration 1 .*6h 0m elapsed.*time limit/);
+    const fresh = await started(box);
+    assert.notEqual(fresh.state.id, state.id);
+    assert.equal(fresh.state.iteration, 1);
+    assert.deepEqual(sock.received, []);
+  } finally { await sock.close(); box.cleanup(); }
 });

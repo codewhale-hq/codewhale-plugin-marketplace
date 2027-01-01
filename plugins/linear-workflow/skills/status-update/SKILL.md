@@ -6,14 +6,16 @@ description: Write an evidence-based status update from Linear data - summarize 
 # Linear status update
 
 Remote MCP server `linear` (`https://mcp.linear.app/mcp`) supplies the tools.
-It needs `LINEAR_API_KEY` in Codewhale's environment.
+Use only this plugin's tools after Codewhale sign-in. Check the server's
+current parameters before each type of call. If a required tool is missing,
+report the specific limitation. Do not switch accounts or bypass the filter.
 
 ## Rules
 
 - **Draft in chat first.** Posting (`save_status_update`, `save_comment`) is a
-  shared write. Show the exact text, health value and destination; post only
-  after a clear yes. Never post twice: if a call times out, read
-  `get_status_updates` before retrying.
+  shared write. Show the exact text, health value and destination. Wait for
+  approval. Check for an existing post first. If a write times out, check
+  `get_status_updates` or `list_comments`. Never repeat an uncertain write.
 - **Every claim must trace to an issue.** Cite identifiers (LIN-123) for each
   shipped, blocked or at-risk statement. If you did not read it, do not claim it.
 - **Do not set health by mood.** Use the rule below and show your reasoning.
@@ -28,7 +30,9 @@ It needs `LINEAR_API_KEY` in Codewhale's environment.
 2. **Gather** with `list_issues` using `project` or `cycle`, `updatedAt` set to
    the window (for example `-P7D`), `includeArchived: false`, and `fields`
    including `title, status, statusType, assignee, priority, completedAt,
-   startedAt, dueDate, labels, url`. Page until done; say if you truncated.
+   startedAt, dueDate, labels, url`. Read up to five pages of 25.
+   Also query open issues in scope without the update window so stale work
+   is visible. Deduplicate by issue ID. Mark incomplete results as partial.
    Read prior updates with `get_status_updates` so you do not repeat them and
    can report what changed since.
 3. **Bucket the issues** by `statusType`:
@@ -43,7 +47,9 @@ It needs `LINEAR_API_KEY` in Codewhale's environment.
      a blocker has no owner.
    - `atRisk`: any required item is blocked, stale, or due within 7 days
      without a started state.
-   - `onTrack`: otherwise.
+   - `onTrack` requires complete coverage with none of these warning signs.
+   If evidence is incomplete and no risk is confirmed, leave health unset,
+   state what is missing and keep the draft in chat.
    State which rule fired.
 5. **Draft** this shape (short; bullets, not paragraphs):
 
@@ -61,7 +67,10 @@ Next
 Changes since last update: health onTrack -> atRisk (LIN-61)
 ```
 
-6. **Post only if asked:** `save_status_update` with `type: "project"`,
+6. Before posting, re-read the project, latest status and issues that
+   determine health. If the project identity, latest status or evidence
+   changed, show a revised draft and wait for approval. For an approved
+   project update use `save_status_update` with `type: "project"`,
    `project`, `body`, `health`. Re-read with `get_status_updates` and report the
    URL or ID. For an update on a single issue, use `save_comment` instead - and
    only when the user asks.
@@ -70,8 +79,9 @@ Changes since last update: health onTrack -> atRisk (LIN-61)
 
 - **No `linear` tools listed:** plugin not trusted or enabled
   (`/plugin show linear-workflow`, `/plugin trust ...`, `/plugin enable linear-workflow`).
-- **401 / unauthorized or writes rejected:** `LINEAR_API_KEY` is missing,
-  revoked or read-only. Set a valid key in Codewhale's environment and restart;
-  you can still deliver the draft in chat. Never ask for or print the key.
+- For expired sign-in check `codewhale mcp list`, then run
+  `codewhale mcp login plugin-15-linear-workflow-linear` in the same workspace.
+  For a denied action report the permission gap and keep the draft in chat.
+  Never request credentials.
 - **Empty results:** check the project/cycle name and the time window before
   reporting "nothing moved".

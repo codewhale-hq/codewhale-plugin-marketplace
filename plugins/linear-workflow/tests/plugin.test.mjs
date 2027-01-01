@@ -15,13 +15,18 @@ test('manifest is a closed Agent Plugins document with a matching network host',
   assert.deepEqual(m.extensions['net.codewhale'].capabilities.network_hosts, ['mcp.linear.app']);
 });
 
-test('the only MCP server is the official remote with env-backed auth and no delete tools', () => {
+test('the only MCP server is the official remote with host sign-in and a bounded write set', () => {
   const servers = json('mcp.json').mcpServers;
   assert.deepEqual(Object.keys(servers), ['linear']);
   const s = servers.linear, cw = s.extensions['net.codewhale'];
   assert.equal(s.url, 'https://mcp.linear.app/mcp');
   assert.equal(s.type, 'streamable-http');
-  assert.equal(cw.bearer_token_env_var, 'LINEAR_API_KEY');
+  assert.equal(cw.bearer_token_env_var, undefined);
+  assert.equal(cw.env_headers, undefined);
+  assert.equal(cw.oauth, undefined);
+  assert.equal(cw.scopes, undefined);
+  assert.deepEqual(cw.enabled_tools.filter(tool => tool.startsWith('save_')).sort(),
+    ['save_comment', 'save_issue', 'save_status_update']);
   for (const t of ['delete_comment', 'delete_attachment', 'delete_status_update']) assert.ok(cw.disabled_tools.includes(t), t);
   assert.equal(s.headers, undefined);
   assert.equal(s.oauth, undefined);
@@ -54,4 +59,19 @@ test('command has usage metadata and names both skills', () => {
   assert.match(body, /^---\ndescription: .+\nusage: .+\n---\n/);
   assert.match(body, /linear-workflow:issue-triage/);
   assert.match(body, /linear-workflow:status-update/);
+});
+
+test('handoffs stop without edits and claims recheck ownership before writing', () => {
+  const skill = text('skills/issue-triage/SKILL.md');
+  assert.match(text('commands/linear.md'), /handoff <issue-id>/);
+  assert.match(skill, /Never assign, change status or post a handoff/);
+  assert.match(skill, /Repeat the ownership and blocker checks/);
+  assert.match(skill, /Do not retry the whole batch/);
+});
+
+test('status drafts include stale issues and decline to infer health from partial coverage', () => {
+  const skill = text('skills/status-update/SKILL.md');
+  assert.match(skill, /without the update window/);
+  assert.match(skill, /leave health unset/);
+  assert.match(skill, /Never repeat an uncertain write/);
 });

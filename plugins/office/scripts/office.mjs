@@ -2,6 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import { preview } from "./preview.mjs";
 import { buildPptx } from "./pptx.mjs";
 import { buildXlsx, colName } from "./xlsx.mjs";
 import { buildDocx } from "./docx.mjs";
@@ -16,6 +18,7 @@ const USAGE = `office.mjs — build and check Office files with Node only.
   sheet   <book.json|data.csv> --out f.xlsx  JSON workbook or CSV → Excel with types, formulas, totals
   doc     <doc.md> --out f.docx [--title T] [--subtitle S] [--accent #RRGGBB] [--font F]
   text    <file.pptx|docx|xlsx>              extract the text of an Office file (to read or verify one)
+  preview <file> [--out dir] [--dpi 60]      Read-only copy → verified page images in a new preview folder
   render  <file> [--out dir] [--dpi 60]      LibreOffice → PDF → PNG pages + contact sheet, for visual QA
   recalc  <file.xlsx> [--out dir]            LibreOffice recalculation → one CSV per sheet with formula results
   profile <data.csv> [--json]                column types, missing values, stats, outliers, duplicates
@@ -36,7 +39,7 @@ function args(argv) {
   return out;
 }
 
-const fail = (msg, code = 2) => { console.error(`error: ${msg}`); process.exit(code); };
+const fail = (msg, code = 2) => { throw Object.assign(new Error(msg), {exitCode: code}); };
 const need = (v, name) => (v && v !== true ? v : fail(`missing ${name}`));
 const readJson = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { fail(`${file}: ${e.message}`); } };
 const write = (file, data) => { fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true }); fs.writeFileSync(file, data); };
@@ -54,11 +57,23 @@ function convert(file, format, outDir) {
   if (!bin) fail("LibreOffice (soffice) is not installed; install it to render or recalculate, or open the file in Office and look", 1);
   const profileDir = fs.mkdtempSync(path.join(outDir, ".lo-profile-"));
   const started = Date.now() - 1000;
-  const r = spawnSync(bin, [`-env:UserInstallation=file://${profileDir}`, "--headless", "--convert-to", format, "--outdir", outDir, file], { encoding: "utf8", timeout: 180000 });
+  const r = spawnSync(bin, [`-env:UserInstallation=${pathToFileURL(profileDir).href}`, "--headless", "--convert-to", format, "--outdir", outDir, file], { encoding: "utf8", timeout: 180000 });
   fs.rmSync(profileDir, { recursive: true, force: true });
   const made = fs.readdirSync(outDir).filter((f) => !f.startsWith(".lo-profile-") && fs.statSync(path.join(outDir, f)).mtimeMs >= started);
   if (r.status !== 0 || !made.length) fail(`LibreOffice produced no output (exit ${r.status ?? r.signal ?? r.error?.code}). If this runs inside a sandbox, LibreOffice may be blocked from starting; run the check outside it or open the file in Office and look.${(r.stderr || "").trim() ? `\n${r.stderr.trim()}` : ""}`, 1);
   return made;
+}
+
+function render(input, outDir, dpi) {
+  let pdf = path.resolve(input);
+  if (!/\.pdf$/i.test(input)) { convert(path.resolve(input), "pdf", outDir); pdf = path.join(outDir, path.basename(input).replace(/\.\w+$/, ".pdf")); }
+  const r = spawnSync("pdftoppm", ["-png", "-r", String(dpi), pdf, path.join(outDir, "page")], { encoding: "utf8" });
+  if (r.status !== 0) fail("No verified PNG preview. Check that Poppler (pdftoppm) can render this PDF.", 1);
+  const pages = fs.readdirSync(outDir).filter((f) => /^page-\d+\.png$/.test(f)).sort((a, b) => a.localeCompare(b, "en", {numeric: true}));
+  if (!pages.length) fail(`no pages rendered from ${pdf}; the visual check did not happen`, 1);
+  const sheet = path.join(outDir, "contact-sheet.png");
+  const m = spawnSync("magick", ["montage", ...pages.map((p) => path.join(outDir, p)), "-tile", Math.min(4, pages.length) + "x", "-geometry", "+6+6", "-background", "#9CA3AF", sheet], { encoding: "utf8" });
+  return {pdf: path.basename(pdf), pages, sheet: m.status === 0 ? path.basename(sheet) : null};
 }
 
 function extractText(file) {
@@ -141,18 +156,26 @@ function main() {
     case "text":
       console.log(extractText(input));
       break;
+    case "preview":
     case "render": {
-      const outDir = path.resolve(a.out && a.out !== true ? a.out : path.join(path.dirname(input), `${path.basename(input).replace(/\.\w+$/, "")}-render`));
-      fs.mkdirSync(outDir, { recursive: true });
-      let pdf = path.resolve(input);
-      if (!/\.pdf$/i.test(input)) { convert(path.resolve(input), "pdf", outDir); pdf = path.join(outDir, path.basename(input).replace(/\.\w+$/, ".pdf")); }
-      const r = spawnSync("pdftoppm", ["-png", "-r", String(a.dpi ?? 60), pdf, path.join(outDir, "page")], { encoding: "utf8" });
-      if (r.error) { console.log(`wrote ${pdf}; install poppler (pdftoppm) for PNG pages`); break; }
-      const pages = fs.readdirSync(outDir).filter((f) => /^page-\d+\.png$/.test(f)).sort();
-      if (!pages.length) fail(`no pages rendered from ${pdf}; the visual check did not happen`, 1);
-      const sheet = path.join(outDir, "contact-sheet.png");
-      const m = spawnSync("magick", ["montage", ...pages.map((p) => path.join(outDir, p)), "-tile", "4x", "-geometry", "+6+6", "-background", "#9CA3AF", sheet], { encoding: "utf8" });
-      console.log(`rendered ${pages.length} page(s) to ${outDir}${m.status === 0 ? `; contact sheet ${sheet}` : ""}\nLook at every page image before calling the file done.`);
+      const readonly = cmd === "preview";
+      const destination = a.out === undefined
+        ? path.join(path.dirname(input), path.parse(input).name + (readonly ? "-previews" : "-render"))
+        : need(a.out, "--out directory");
+      const outDir = path.resolve(destination);
+      const dpi = Number(a.dpi ?? 60);
+      if (readonly) {
+        const info = preview(input, outDir, dpi, render);
+        console.log("Read-only preview. Original bytes unchanged.");
+        console.log(info.pages.length + " page(s) in " + info.dir);
+        console.log("Review the page images and preview.json before handoff.");
+      } else {
+        fs.mkdirSync(outDir, {recursive: true});
+        const {pages, sheet} = render(input, outDir, dpi);
+        console.log("Rendered " + pages.length + " page(s) to " + outDir);
+        if (sheet) console.log("Contact sheet " + path.join(outDir, sheet));
+        console.log("Look at every page image before calling the file done.");
+      }
       break;
     }
     case "recalc": {
@@ -198,4 +221,7 @@ function main() {
   }
 }
 
-main();
+try { main(); } catch (error) {
+  console.error("error: " + error.message);
+  process.exitCode = error.exitCode ?? 2;
+}

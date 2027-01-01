@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/plugin.json",
   "name": "github-workflow",
-  "version": "0.1.0",
-  "description": "Review pull requests, triage issues and file well-formed issues through GitHub's official remote MCP server. Needs your own GitHub token; never posts without your approval.",
+  "version": "0.2.0",
+  "description": "Review a specific pull request revision, summarize checks and open threads, and triage issues. Uses your GitHub token and asks before posting.",
   "author": {
     "name": "Codewhale"
   },

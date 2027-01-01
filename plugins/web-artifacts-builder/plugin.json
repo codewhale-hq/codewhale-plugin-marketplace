@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/plugin.json",
   "name": "web-artifacts-builder",
-  "version": "0.1.0",
-  "description": "Build a self-contained single-file or small React and Tailwind page locally, check that it is really self-contained, and preview it on loopback.",
+  "version": "0.2.0",
+  "description": "Build and check a self-contained HTML or React page with optional plain-text credit and a local preview of just the selected file.",
   "author": {
     "name": "Codewhale"
   },

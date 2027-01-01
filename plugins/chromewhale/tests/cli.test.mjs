@@ -23,7 +23,7 @@ function tempEnv(extra = {}) {
  *
  * @param {string[]} argv
  * @param {NodeJS.ProcessEnv} env
- * @param {{platform?: NodeJS.Platform, home?: string, registry?: (args: string[]) => void}} [seams]
+ * @param {{interactive?: boolean, platform?: NodeJS.Platform, home?: string, registry?: (args: string[]) => void}} [seams]
  */
 async function run(argv, env, seams = {}) {
   const out = [];
@@ -33,6 +33,7 @@ async function run(argv, env, seams = {}) {
     root: ROOT,
     out: (line) => out.push(line),
     err: (line) => err.push(line),
+    interactive: seams.interactive ?? false,
     platform: seams.platform ?? (process.platform === "win32" ? "linux" : process.platform),
     home: seams.home ?? fs.mkdtempSync(path.join(os.tmpdir(), "chromewhale-home-")),
     registry: seams.registry ?? (() => {}),
@@ -101,9 +102,21 @@ test("status before the server ever ran says so instead of minting a token", asy
   assert.equal(fs.existsSync(path.join(env.CHROMEWHALE_STATE_DIR, "bridge.json")), false);
 });
 
-test("token prints the same token the server uses", async () => {
+test("token requires a private terminal and refuses an agent session before reading state", async () => {
   const env = tempEnv();
-  const printed = (await run(["token"], env)).out.trim();
+  const nonInteractive = await run(["token"], env);
+  const agent = await run(["token"], { ...env, CODEWHALE_AGENT_PROJECT: "scratch" }, { interactive: true });
+  for (const result of [nonInteractive, agent]) {
+    assert.equal(result.code, 1);
+    assert.equal(result.out, "");
+    assert.match(result.err, /outside the agent/);
+  }
+  assert.equal(fs.existsSync(path.join(env.CHROMEWHALE_STATE_DIR, "bridge.json")), false);
+});
+
+test("a private terminal can still obtain the manual pairing token", async () => {
+  const env = tempEnv();
+  const printed = (await run(["token"], env, { interactive: true })).out.trim();
   assert.equal(printed, resolveEndpoint(env).token);
 });
 

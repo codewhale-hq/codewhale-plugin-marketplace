@@ -64,6 +64,10 @@ formulas are unverified; `office.mjs text book.xlsx` still shows each formula.
 sheet. For analysis, export the sheet with `recalc` (which writes CSVs) and use
 the data-analysis skill on the CSV.
 
+For a visual check use `office.mjs preview file.xlsx`. Inspect the page
+images in the new folder listed by the read-only preview. Confirm the
+printed ranges, headings and totals. Check formulas separately with `recalc`.
+
 ## 5. Hand over
 
 Give the path, sheets with their ranges, which cells are inputs and which are

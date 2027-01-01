@@ -1,5 +1,9 @@
 # Contributing extensions
 
+Open a pull request for each submission. Follow the
+[publisher and package review guide](docs/SUBMISSIONS.md) before requesting
+review. Submit publisher identity changes separately.
+
 Choose the smallest surface that completes the user's job:
 
 - `plugins/<name>/`: installable tools, commands or skills. Include `plugin.json`,

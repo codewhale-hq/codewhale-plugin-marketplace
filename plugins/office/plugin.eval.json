@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "skill": "slides",
+      "contains": [
+        "preview deck.pptx",
+        "read-only preview",
+        "preview.json"
+      ]
+    },
+    {
+      "skill": "docs",
+      "contains": [
+        "preview report.docx",
+        "read-only preview",
+        "preview.json"
+      ]
+    },
+    {
+      "skill": "sheets",
+      "contains": [
+        "preview file.xlsx",
+        "read-only preview",
+        "recalc"
+      ]
+    }
+  ]
+}

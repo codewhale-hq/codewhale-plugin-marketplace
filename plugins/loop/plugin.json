@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/plugin.json",
   "name": "loop",
-  "version": "0.1.0",
-  "description": "Run a task again and again until it is done: /loop <prompt> [--max N] [--until <phrase>] re-prompts the session after every reply, with a hard iteration cap, a completion phrase and /cancel-loop.",
+  "version": "0.2.0",
+  "description": "Repeat a task with a hard limit and an optional completion phrase. Check elapsed time and exit reason with /loop-status, or stop with /cancel-loop.",
   "author": {
     "name": "Codewhale"
   },
