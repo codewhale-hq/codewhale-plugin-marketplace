@@ -5,11 +5,11 @@ request work. Installation and authentication are separate operations.
 
 ## Outbound service access
 
-The catalog (`connections/catalog.json`) declares 1,235 remote MCP servers, each
+The catalog (`connections/catalog.json`) declares 1,237 remote MCP servers, each
 run by the vendor of the service, in 19 categories. 31 are kept by hand: 30
 `featured` OAuth and public endpoints that the App builds in, and the host-bearer
 `github` entry. The others are not featured: 1,010 came from the official MCP
-Registry on 2026-12-27 and carry their `registry` name, and 194 came from the
+Registry on 2026-12-27 and carry their `registry` name, and 196 came from the
 vendor's own documentation, read the same day. 10 entries take a key instead of a
 sign-in, and their `token` says where to make it and how it is sent.
 

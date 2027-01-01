@@ -8,7 +8,7 @@ The six credential-dependent URL wrappers from the initial catalog have been
 removed. They added an install/trust step without proving authentication or a
 useful tool. Their history remains in Git. The centralized
 [connections catalog](../connections/catalog.json) is the single source of truth:
-1,235 remote MCP servers, each run by the vendor of the service, in 19 categories
+1,237 remote MCP servers, each run by the vendor of the service, in 19 categories
 (`dev`, `cloud`, `data`, `productivity`, `payments`, `docs`, `communication`,
 `design`, `sales`, `finance`, `commerce`, `research`, `media`, `security`,
 `people`, `health`, `education`, `travel` and `other`).
@@ -18,7 +18,7 @@ useful tool. Their history remains in Git. The centralized
   `aws-knowledge`, `microsoft-learn` and `huggingface`, plus services with a
   sign-in like Stripe, Linear, Cloudflare, Railway, Clerk, Notion, Figma, Sentry,
   Axiom, Expo and Cal.com.
-- 194 come from the vendor's own documentation, which names the exact address. The
+- 196 come from the vendor's own documentation, which names the exact address. The
   page and the day it was read are in
   [vendor-review.json](../connections/vendor-review.json), described
   [below](#add-services-from-a-vendors-documentation).

@@ -1468,6 +1468,30 @@
       "note": "Needs the Owner, Admin or Manager role in Klaviyo."
     },
     {
+      "id": "kling-ai",
+      "name": "Kling AI",
+      "url": "https://kling.ai/mcp",
+      "auth": "oauth",
+      "status": "needs-sign-in",
+      "featured": false,
+      "category": "productivity",
+      "summary": "Generate images, videos, and motion-control clips with Kling AI (Global).",
+      "docs": "https://kling.ai/app/mcp/guide",
+      "note": "Official Global Remote MCP server (Streamable HTTP); authorize with your Kling AI account via OAuth."
+    },
+    {
+      "id": "kling-ai-cn",
+      "name": "Kling AI (China Mainland)",
+      "url": "https://klingai.com/mcp",
+      "auth": "oauth",
+      "status": "needs-sign-in",
+      "featured": false,
+      "category": "productivity",
+      "summary": "Generate images, videos, and motion-control clips with Kling AI (China Mainland).",
+      "docs": "https://klingai.com/app/mcp/guide",
+      "note": "Official China Mainland Remote MCP server (Streamable HTTP); authorize with your klingai.com account via OAuth."
+    },
+    {
       "id": "kommo",
       "name": "Kommo",
       "url": "https://mcp.kommo.com/mcp",
