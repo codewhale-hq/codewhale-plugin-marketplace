@@ -3,7 +3,8 @@
   "private": true,
   "description": "First-party Codewhale plugin catalog: installable plugin bundles and the bundled skill set.",
   "scripts": {
-    "check": "node scripts/check-marketplace.mjs",
+    "check:workflows": "node scripts/check-workflow-plugins.mjs",
+    "check": "node scripts/check-workflow-plugins.mjs && node scripts/check-marketplace.mjs && node scripts/shared-client.mjs",
     "check:wiki": "node plugins/whalewiki/scripts/whalewiki.mjs status --exit-stale --short",
     "test:whalewiki": "node --test plugins/whalewiki/tests/*.test.mjs",
     "test:chromewhale": "npm --prefix plugins/chromewhale test",
@@ -13,6 +14,9 @@
     "check:web": "playwright test",
     "package:plugin": "node scripts/package-plugin.mjs",
     "connections": "node scripts/connections.mjs",
+    "connections:import": "node scripts/import-connections.mjs",
+    "connections:shared-client": "node scripts/shared-client.mjs",
+    "qualify": "node scripts/qualify-connections.mjs",
     "integrations": "node scripts/integrations.mjs",
     "skills": "node scripts/skills.mjs",
     "sync:skills": "node scripts/skills.mjs --write --core ../codewhale"

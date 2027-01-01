@@ -17,19 +17,20 @@ open `whalewiki/whalewiki.html`. Run `npm run check:wiki` to check its evidence.
 | Understand a repo and find where to change it | [WhaleWiki](plugins/whalewiki/README.md) | Cited explanations, documentation impact lookup, six read tools and an offline reader |
 | Work in the Chrome tab you are looking at | [Codewhale for Chrome](plugins/chromewhale/README.md) | A side panel and `page_*` tools for selected tabs and frames in your own browser and sessions, gated per site. Load the bundled extension unpacked |
 | Operate a computer | [Computer Use](https://codewhale.net/computer-use) | Independently released `computer-use` plugin for macOS and Windows app control, background window capture, and live MCP App viewport. Install the native Mac or Windows helper for permissions and Pause, Stop and Revoke controls. [Source and platform support](https://github.com/codewhale-hq/codewhale-cu-plugin) |
-| Connect trusted official remote MCPs | [Connections](docs/CONNECTIONS.md) | Single canonical catalog ([`connections/catalog.json`](connections/catalog.json)) of 31 trusted remote MCP servers across 6 categories (`dev`, `cloud`, `data`, `productivity`, `payments`, `docs`), adding Railway, Clerk, Axiom, Expo, Cal.com and Hugging Face alongside Stripe, Linear, Cloudflare, Notion, Figma, Sentry, Supabase, GitHub, etc. |
+| Connect a service | [Connections](docs/CONNECTIONS.md) | One catalog ([`connections/catalog.json`](connections/catalog.json)) of 1,237 remote MCP servers run by the vendors themselves, in 19 categories: Stripe, Linear, Notion, Figma, GitHub, Airtable, Canva, GitLab, monday.com, Vercel, Zapier, ElevenLabs, ClickUp, Datadog, Calendly and many more. Each entry's status comes from a recorded check, and `npm run connections -- list` searches them |
 | Build and deploy on Cloudflare | [Cloudflare Workflow](plugins/cloudflare-workflow/README.md) | Workers, KV, R2, D1, Durable Objects and Pages-to-Workers skills, an offline `/cloudflare-preflight` config check, and a deploy that waits for your approval. Pair with the `cloudflare` and `cloudflare-docs` connectors |
 | Deploy to Vercel | [Vercel workflow](plugins/vercel-workflow/README.md) | Deploy (preview or production) only after you approve, environment variables, logs, Next.js config and an offline `/vercel-preflight`. Uses your own Vercel CLI login; no MCP server |
-| Make a deck, spreadsheet, report or data analysis | [Office](plugins/office/README.md) | Real .pptx, .xlsx and .docx files built with Node alone, CSV profiles, pivots and charts, and a rendered image of every page so the result is checked before it is handed over |
+| Make a deck, spreadsheet, report or data analysis | [Office](plugins/office/README.md) | Real .pptx, .xlsx and .docx files built with Node alone, CSV profiles, pivots and charts, and a read-only preview that verifies the source stayed unchanged |
 | Add workflows to an agent | [40 skills, organized by task](skills/README.md) | Coding, research, documents, DSH plugin authoring, email and calendar; synced cleanly from Core (`codewhale-skills`) |
 | Add optional lifestyle & media workflows | [Everyday skills](plugins/everyday-skills/README.md) | Opt-in pack for `flights`, `shopping`, `money`, `photos`, `spotify`, `tts`, `podcast` and `image-search` (`everyday-skills`), kept out of Core's default prompt budget |
 | Use vetted DeepSeek Harness (DSH) plugins | [DSH Market Index](dsh/index.json) | 17 pinned Tier 1 DSH plugins in `marketplace.json` (`dsh-agency-agents`, `dsh-agent-teams`, `dsh-automation`, `dsh-btw`, `dsh-code-review`, `dsh-context`, `dsh-cost-meter`, `dsh-genui`, `dsh-git-graph`, `dsh-image-gen`, `dsh-mnemon`, `dsh-modlens`, `dsh-modsearch`, `dsh-skill-explorer`, `dsh-skills-manager`, `dsh-task-board`, `dsh-univer-office`), plus 25 admitted packages in DSH format v1 |
 | Review a diff, branch or PR | [Review toolkit](plugins/review-toolkit/README.md) | Six read-only specialist reviewers and `/review-pr`, which runs them in parallel and merges one ranked report |
-| Keep working until a task is done | [Loop](plugins/loop/README.md) | `/loop` re-prompts the session with a hard iteration cap, a completion phrase and `/cancel-loop`. macOS and Linux; needs `[control_socket] enabled = true` |
+| Keep working until a task is done | [Loop](plugins/loop/README.md) | `/loop` re-prompts the session with a hard iteration cap, a completion phrase, `/loop-status` with elapsed time and `/cancel-loop`. macOS and Linux; needs `[control_socket] enabled = true` |
 | Review a user interface | [Design review](plugins/design-review/README.md) | Design critique, WCAG accessibility audit with a static scanner and contrast calculator, and UX copy review |
-| Build a single-page web artifact | [Web artifacts builder](plugins/web-artifacts-builder/README.md) | Scaffold, build to one self-contained HTML file, check it and preview it on loopback only |
-| Work with GitHub pull requests and issues | [GitHub workflow](plugins/github-workflow/README.md) | PR review and issue triage over GitHub's official remote MCP with your own token; never posts without your approval |
-| Work with Linear issues | [Linear workflow](plugins/linear-workflow/README.md) | Triage, evidence-based claim and status updates over Linear's official remote MCP with your own API key; shared writes need your approval |
+| Build a single-page web artifact | [Web artifacts builder](plugins/web-artifacts-builder/README.md) | Build one self-contained HTML file, add a credit if requested and preview just that file on loopback |
+| Work with GitHub pull requests and issues | [GitHub workflow](plugins/github-workflow/README.md) | Review a specific revision or check open threads with `/pr brief`. Bring a GitHub token and approve posts |
+| Work with Linear issues | [Linear workflow](plugins/linear-workflow/README.md) | Sign in through Codewhale for handoffs, triage and status drafts. Check ownership before claiming work |
+| Brief a Notion page | [Notion workflow](plugins/notion-workflow/README.md) | Find pages and cite decisions, owners and deadlines. Codewhale handles sign-in and exposes only search and fetch tools |
 | See how each way of adding a plugin works | [Sample plugins](plugins/samples/README.md) | Reference fixtures for native extensions (`hello-extension`), DSH packages and Claude-format bundles (kept out of the public catalog) |
 | Use Telegram, WeChat, WeCom or Feishu | [Chat integrations](integrations/README.md) | Existing Core bridges, packaged here with source provenance |
 | Receive Slack mentions or Linear webhooks | [Webhook bridge](integrations/webhook-bridge/README.md) | Signed, allowlisted intake, durable queue and explicit runtime dispatch; reply delivery remains open |
@@ -63,16 +64,20 @@ package. Install only the directory returned by a successful packaging run: an
 existing `dist/<name>` can contain older code. Pass `--out /another/output/directory`
 for a later build. A clean clone can use the catalog's `path:` sources directly.
 
+Run `npm run check:workflows` for an offline check of the packaged GitHub,
+Linear and Notion workflow endpoints, tool filters and sign-in instructions.
+See the [connection guide](docs/CONNECTIONS.md) for account setup.
+
 Computer Use is released by its [canonical repository](https://github.com/codewhale-hq/codewhale-cu-plugin).
-Its catalog entry pins `computer-use.tar.gz` to the published
-[0.17.6 release](https://github.com/codewhale-hq/codewhale-cu-plugin/releases/tag/v0.17.6)
+Its catalog entry pins `computer-use.tar.gz` to the
+[0.17.11 release](https://github.com/codewhale-hq/codewhale-cu-plugin/releases/tag/v0.17.11)
 and the publisher's SHA-256. The ordinary plugin Update action checks those same
 bytes until a reviewed catalog update changes the pin. Review changed capabilities
 before enabling the updated bundle. This plugin launches `node mcp/server.mjs`
 from its bundle directory and requires Node 20 or newer on the host's PATH.
-The native helper is a separate app on macOS and Windows; Codewhale Desktop
-bundles the matching 0.17.6 runtime, and standalone helpers are also available from the
-[setup page](https://codewhale.net/computer-use).
+The native helper is a separate app on macOS and Windows. Download the helper
+from the [setup page](https://codewhale.net/computer-use). Codewhale Desktop
+ships its own runtime on a separate release schedule.
 Catalog metadata does not establish that a release asset has been published.
 This repository does not replace account connection management.
 

@@ -223,3 +223,37 @@ test("react template builds to one self-contained file that passes check", { ski
   assert.ok(html.includes("E2E page"));
   assert.ok(!/<script[^>]+src=/.test(html), "no external script tags");
 });
+
+test("credits are opt-in, literal and confined to one footer for both templates", t => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  for (const template of ["single", "react"]) {
+    const make = (folder, credit) => {
+      const {dir} = scaffold(path.join(root, template + folder), {template, title: "Sample", credit});
+      return fs.readFileSync(path.join(dir, "index.html"), "utf8");
+    };
+    const plain = make("-plain");
+    assert.doesNotMatch(plain, /<footer|powered by/i);
+    const credited = make("-credit", 'A & B <demo> "$&"');
+    assert.match(credited, /<footer [^>]*>A &amp; B &lt;demo&gt; &quot;\$&amp;&quot;<\/footer>/);
+    assert.equal(credited.replace(/<footer [^>]*>.*<\/footer>\n/, ""), plain);
+    if (template === "single") assert.equal(checkHtml(credited).ok, true);
+    for (const bad of ["", "   ", "line\nbreak", "x".repeat(121)]) {
+      assert.throws(() => make("-invalid", bad), /credit/);
+    }
+  }
+});
+
+test("previewing one file keeps the rest of its directory private", async t => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  fs.writeFileSync(path.join(root, "report.html"), GOOD);
+  fs.writeFileSync(path.join(root, "other.html"), "different report");
+  const {server, url} = await startPreview(path.join(root, "report.html"));
+  try {
+    assert.equal((await get(url + "report.html")).body, GOOD);
+    assert.equal((await get(url + "other.html")).status, 404);
+  } finally {
+    server.close();
+  }
+});

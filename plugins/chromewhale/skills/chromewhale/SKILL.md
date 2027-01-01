@@ -45,8 +45,9 @@ around them.
 
 - **"No Codewhale for Chrome panel is attached."** The side panel is closed, or
   it is not paired. Ask the user to open it from the Chrome toolbar. If it is
-  already open, run `/chromewhale status`; if that says the connector is not
-  registered, run `/chromewhale setup`.
+  already open, call `bridge_status` with no arguments. If the bridge is up
+  but the panel is detached, offer `/chromewhale setup`. Leave manual pairing
+  to the user outside chat. Never ask for, read or display the pairing token.
 - **"The user did not grant Codewhale for Chrome access to …"** The panel asked and they
   declined, or the prompt timed out. Ask before retrying — a second unexplained
   prompt is worse than a question.

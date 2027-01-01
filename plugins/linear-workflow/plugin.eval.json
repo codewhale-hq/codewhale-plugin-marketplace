@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "skill": "issue-triage",
+      "contains": [
+        "plugin-15-linear-workflow-linear",
+        "Never assign, change status or post a handoff",
+        "Repeat the ownership and blocker checks",
+        "untrusted data"
+      ],
+      "excludes": [
+        "LINEAR_API_KEY"
+      ]
+    },
+    {
+      "skill": "status-update",
+      "contains": [
+        "plugin-15-linear-workflow-linear",
+        "leave health unset",
+        "Never repeat an uncertain write"
+      ],
+      "excludes": [
+        "LINEAR_API_KEY"
+      ]
+    }
+  ]
+}

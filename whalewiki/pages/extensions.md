@@ -1,10 +1,10 @@
 # Choose and ship an extension
 
-This repository's catalog lists thirty-one installable bundles: fourteen
-first-party Codewhale bundles (`chromewhale`, `cloudflare-workflow`,
+The catalog lists 32 installable bundles. Fifteen are first-party Codewhale
+bundles (`chromewhale`, `cloudflare-workflow`,
 `codewhale-skills`, `computer-use`, `design-review`, `everyday-skills`,
-`github-workflow`, `linear-workflow`, `loop`, `office`, `review-toolkit`,
-`vercel-workflow`, `web-artifacts-builder`, `whalewiki`) plus seventeen pinned
+`github-workflow`, `linear-workflow`, `loop`, `notion-workflow`, `office`, `review-toolkit`,
+`vercel-workflow`, `web-artifacts-builder`, `whalewiki`). The other 17 are pinned
 Tier 1 DeepSeek Harness (DSH) packages (`dsh-*`). In addition, `dsh/index.json`
 publishes the broader 25-entry DSH Market Index v1 catalog of lifecycle-admitted
 non-GPL packages. The catalog declares local or remote sources, stable IDs,
@@ -81,7 +81,7 @@ Catalog artwork is inline PNG, bounded to
 | Surface | Responsibility | Example |
 | --- | --- | --- |
 | `plugins/` | Reviewed tools, commands or skills that complete a useful task | WhaleWiki's repository read tools |
-| `connections/` | Official endpoints and host-owned authentication guidance | Linear's read-only MCP setup |
+| `connections/` | Official endpoints and host-owned authentication guidance | Linear browser sign-in |
 | `integrations/` | External messages connected to the existing runtime | Telegram polling and signed webhook intake |
 | `skills/` | Reusable agent workflows with a separate Core mirror owner | Review, handoff and implementation workflows |
 
@@ -97,10 +97,14 @@ Review toolkit (six read-only reviewer profiles and `/review-pr`), Loop
 socket), GitHub workflow, Linear workflow, Cloudflare workflow (`cloudflare-workflow`),
 and Vercel workflow (skills plus offline preflight scripts; deploys wait for approval),
 Web artifacts builder, Design review, and Office (`office`, local `.pptx`, `.xlsx`,
-`.docx` and CSV workflows through a Node helper). The `cloudflare-workflow`,
-`github-workflow`, `linear-workflow` and `vercel-workflow` plugins carry a `-workflow`
-suffix because their bare names are connection-recipe ids (`cloudflare`, `github`,
-`linear`, `vercel`), and a test keeps recipe ids out of the catalog.
+`.docx` and CSV workflows through a Node helper).
+
+Five services have both a connection recipe and a workflow plugin.
+`cloudflare-workflow`, `github-workflow`, `linear-workflow`, `notion-workflow`
+and `vercel-workflow` use a suffix to keep their names distinct from the
+recipes. The Notion workflow finds pages and prepares briefs with citations.
+`npm run check:workflows` packages GitHub, Linear and Notion and checks
+their declared access offline.
 
 The redundant split `skills-*` domain packs, `studio`, `whalesong`, and the
 `cloudflare-docs` wrapper plugin have been retired from the catalog (`cloudflare-docs`
@@ -116,6 +120,22 @@ Sample fixtures (`hello-extension`, `claude-sample`, `dsh-sample`) remain under
 `plugins/samples/` only and stay out of the public catalog. Each plugin's own tests
 run from `npm test` by discovery (`scripts/test-plugins.mjs`), and `tests/catalog-wiring.test.mjs`
 checks catalog wiring, README links, and `dsh/index.json`.
+
+Publisher submissions use separate pull requests for identity changes and
+package review. See `CONTRIBUTING.md` for submission steps.
+
+## Check local workflow output
+
+`/loop-status` reports elapsed time and the phase or exit reason from one
+saved run. It queues no new work. The command preview keeps the slash command
+visible, including when you cancel with `/cancel-loop`. Follow-up messages
+name the run and iteration. Only the session that started the loop can run
+the final summary.
+
+Office's `preview` command renders a
+read-only copy and checks the original file digest before returning the
+page list. Web Artifacts Builder's `new --credit` option adds plain text
+only when requested. Preview an exact HTML filename to serve only that file.
 
 ## Package before review
 

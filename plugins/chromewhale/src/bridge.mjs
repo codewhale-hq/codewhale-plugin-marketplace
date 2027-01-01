@@ -171,7 +171,7 @@ export function createBridge(options) {
         error: "unauthorized",
         service: "chromewhale",
         pid: process.pid,
-        detail: "Codewhale for Chrome's bridge needs its pairing token. Run /chromewhale token in Codewhale to print it, then paste it into the side panel's Settings.",
+        detail: "Codewhale for Chrome's bridge needs its pairing token. Use /chromewhale setup for the Native Messaging connector or pair privately in the side panel’s Settings.",
       });
     }
     if (req.method === "GET" && url.pathname === "/health") {
@@ -347,8 +347,8 @@ export function createBridge(options) {
       let body;
       try {
         body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-      } catch (error) {
-        return send(res, 400, { error: "bad_json", detail: String(error) });
+      } catch {
+        return send(res, 400, { error: "bad_json", detail: "Request body is not valid JSON." });
       }
       onBody(body);
     });
@@ -706,7 +706,7 @@ export function createBridge(options) {
     if (!panel) {
       return refusal(
         "No Codewhale for Chrome panel is attached. Ask the user to open the Codewhale for Chrome side panel in Chrome " +
-          "(toolbar button) and check that its bridge token matches — /chromewhale token prints it.",
+          "(toolbar button) and use /chromewhale status to check the connection.",
       );
     }
     const callId = crypto.randomUUID();
@@ -786,6 +786,18 @@ export function createBridge(options) {
       }
       current.closeAllConnections?.();
       return new Promise((resolve) => current.close(() => resolve(undefined)));
+    },
+
+    async connectionStatus(signal) {
+      if (mode === "owner") return { up: true, paired: Boolean(panel), port: boundPort };
+      if (mode === "forwarding") {
+        const health = await request("GET", "/health", undefined, PROBE_TIMEOUT_MS, signal);
+        if (health.status === 200 && health.verified && health.body?.service === "chromewhale"
+            && typeof health.body.paired === "boolean") {
+          return { up: true, paired: health.body.paired, port: boundPort };
+        }
+      }
+      return { up: false, paired: null, port: boundPort };
     },
 
     status() {

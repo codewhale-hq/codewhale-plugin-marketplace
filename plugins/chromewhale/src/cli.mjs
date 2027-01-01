@@ -1,4 +1,4 @@
-// `/chromewhale status | token | setup`, as a script the command runs.
+// Local status, private terminal pairing and extension setup.
 //
 // The command used to be a curl line that hard-coded port 8899 and rebuilt the
 // state path by hand, so it asked the wrong place whenever
@@ -42,7 +42,7 @@ const EXTENSION_NAMES = new Set(["Codewhale for Chrome", "Chromewhale"]);
 /**
  * @param {string[]} argv
  * @param {{env?: NodeJS.ProcessEnv, root: string, out?: (line: string) => void,
- *          err?: (line: string) => void, platform?: NodeJS.Platform, home?: string,
+ *          err?: (line: string) => void, interactive?: boolean, platform?: NodeJS.Platform, home?: string,
  *          registry?: (args: string[]) => void}} io
  * @returns {Promise<number>} exit code
  */
@@ -58,6 +58,10 @@ export async function runCli(argv, io) {
       case "status":
         return await status(env, out, rest.includes("--json"));
       case "token":
+        if (env.CODEWHALE_AGENT_PROJECT || !(io.interactive ?? (process.stdin.isTTY && process.stdout.isTTY))) {
+          err("Manual pairing requires your own interactive terminal outside the agent. Keep the token out of chat.");
+          return 1;
+        }
         return token(env, out);
       case "setup":
         return rest.includes("--remove") ? teardown(env, out, io) : setup(env, io.root, out, err, io);
@@ -227,7 +231,7 @@ function setup(env, root, out, err, seams) {
     out(`Connector installed for: ${host.installed.join(", ")}. The panel pairs by itself — no token to paste.`);
   } else {
     out("No Chrome, Chromium, Edge or Brave profile was found, so the connector was not registered. Install a");
-    out("browser and run setup again, or paste the port and token from /chromewhale token into the panel's Settings.");
+    out("browser and run setup again, or follow the manual pairing steps in the plugin README outside chat.");
   }
   out("After updating the plugin, run /chromewhale setup again and click Reload on the Codewhale for Chrome card.");
   out("");

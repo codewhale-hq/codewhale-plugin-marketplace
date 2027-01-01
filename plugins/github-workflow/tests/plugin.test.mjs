@@ -51,3 +51,13 @@ test('the read-only command never instructs a post', () => {
   assert.match(body, /read-only/);
   assert.match(body, /Do not post/);
 });
+
+test('briefs identify the revision, limit incomplete thread counts and check before posting', () => {
+  const review = text('skills/pr-review/SKILL.md').replace(/\s+/g, ' ');
+  assert.match(text('commands/pr.md'), /\/pr \[brief\]/);
+  assert.match(review, /base SHA and head SHA/);
+  assert.match(review, /Label incomplete counts as lower bounds/);
+  assert.match(review, /Re-read the PR immediately before each write/);
+  assert.match(review, /Never submit another pending draft/);
+  assert.match(review, /stop without repeating the write/);
+});
