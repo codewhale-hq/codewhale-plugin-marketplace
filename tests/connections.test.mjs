@@ -125,6 +125,19 @@ for (const connection of catalog.connections.filter(c => c.auth === 'bearer')) {
   });
 }
 
+test('Atomic Mail uses browser login for a dedicated inbox without assuming access', t => {
+  assert.match(run(t, ['list', 'email']), /^atomicmail\s/m);
+  assert.match(run(t, ['list', 'inbox']), /^atomicmail\s/m);
+  const output = run(t, ['show', 'atomicmail']);
+  assert.ok(output.includes('codewhale mcp add atomicmail --url https://mcp.atomicmail.ai/mcp'));
+  assert.ok(output.includes('codewhale mcp login atomicmail'));
+  assert.ok(output.includes('https://docs.atomicmail.ai/mcp-remote'));
+  const status = JSON.parse(run(t, ['doctor', 'atomicmail']));
+  assert.equal(status.credential, 'interactive OAuth required');
+  assert.equal(status.authenticated, false);
+  assert.equal(status.tools_verified, false);
+});
+
 test('OAuth setup uses the released CLI command shape and the existing doctor command', t => {
   const output = run(t, ['show', 'linear']);
   assert.ok(output.includes('codewhale mcp add linear --url https://mcp.linear.app/mcp'));

@@ -8,7 +8,7 @@ The six credential-dependent URL wrappers from the initial catalog have been
 removed. They added an install/trust step without proving authentication or a
 useful tool. Their history remains in Git. The centralized
 [connections catalog](../connections/catalog.json) is the single source of truth:
-1,237 remote MCP servers, each run by the vendor of the service, in 19 categories
+1,238 remote MCP servers, each run by the vendor of the service, in 19 categories
 (`dev`, `cloud`, `data`, `productivity`, `payments`, `docs`, `communication`,
 `design`, `sales`, `finance`, `commerce`, `research`, `media`, `security`,
 `people`, `health`, `education`, `travel` and `other`).
@@ -18,7 +18,7 @@ useful tool. Their history remains in Git. The centralized
   `aws-knowledge`, `microsoft-learn` and `huggingface`, plus services with a
   sign-in like Stripe, Linear, Cloudflare, Railway, Clerk, Notion, Figma, Sentry,
   Axiom, Expo and Cal.com.
-- 196 come from the vendor's own documentation, which names the exact address. The
+- 197 come from the vendor's own documentation, which names the exact address. The
   page and the day it was read are in
   [vendor-review.json](../connections/vendor-review.json), described
   [below](#add-services-from-a-vendors-documentation).
@@ -267,6 +267,21 @@ one permitted read, verify its result, restart and verify reconnect, then revoke
 and verify loss of access. Account authorization should be reused across sessions
 through Codewhale's existing connection owner, with grants controlling which
 agent can use it. A plugin installation is not that account connection.
+
+## Check email delivery with Atomic Mail
+
+[Atomic Mail](https://docs.atomicmail.ai/mcp-remote) gives an agent a dedicated
+inbox. For example, after Resend reports a welcome email as sent, you can
+check what actually arrived at the test address.
+
+Run `npm run connections -- show atomicmail` for the setup commands. Sign in
+through the browser with a dedicated test account and grant read-only access.
+The grant covers all inboxes on that account. Trigger a signup in staging,
+then ask Codewhale:
+
+> Search the test inbox for welcome emails from our staging app in the last
+> ten minutes. Did exactly one arrive? Report the subject and time without
+> opening links or replying.
 
 ## What the initial bundles got wrong
 

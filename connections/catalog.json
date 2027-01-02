@@ -561,6 +561,18 @@
       "note": "In beta. An organization admin has to turn it on first."
     },
     {
+      "id": "atomicmail",
+      "name": "Atomic Mail",
+      "url": "https://mcp.atomicmail.ai/mcp",
+      "auth": "oauth",
+      "status": "needs-sign-in",
+      "featured": false,
+      "category": "communication",
+      "summary": "Search an email inbox for AI agents, check delivery of test messages and reply to a thread.",
+      "docs": "https://docs.atomicmail.ai/mcp-remote",
+      "note": "Sign in with a dedicated Atomic Mail test account. Access covers every inbox on the account. Start with read-only access to check delivery. Allow sending only if the agent needs to send or reply."
+    },
+    {
       "id": "attio",
       "name": "Attio",
       "url": "https://mcp.attio.com/mcp",

@@ -91,6 +91,7 @@
     {"id":"atlassian","url":"https://mcp.atlassian.com/v2/mcp","answer":"sign-in","route":"both","issuer":"https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3","since":"2026-12-27"},
     {"id":"atlier","url":"https://atlier.ai/mcp","answer":"sign-in","route":"registration","issuer":"https://atlier.ai/","since":"2026-12-27"},
     {"id":"atom-domains","url":"https://mcp.atom.com/mcp","answer":"open","route":"registration","issuer":"https://www.atom.com","since":"2026-12-27"},
+    {"id":"atomicmail","url":"https://mcp.atomicmail.ai/mcp","answer":"sign-in","route":"both","issuer":"https://auth.atomicmail.ai","since":"2027-01-01"},
     {"id":"atria","url":"https://api.tryatria.com/mcp","answer":"sign-in","route":"registration","issuer":"https://auth.tryatria.com","since":"2026-12-27"},
     {"id":"attest","url":"https://mcp.askattest.com/mcp","answer":"sign-in","route":"document","issuer":"https://api.askattest.com","since":"2026-12-27"},
     {"id":"attio","url":"https://mcp.attio.com/mcp","answer":"sign-in","route":"registration","issuer":"https://app.attio.com","since":"2026-12-27"},

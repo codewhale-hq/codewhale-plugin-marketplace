@@ -210,7 +210,7 @@
     },
     "pages/integrations.md": {
       "title": "Connections and inbound requests",
-      "page_sha256": "b09249afe834ead4590aa3707e0dd81e539838eb1f06ab9ddeb1ba6d4333b737",
+      "page_sha256": "2ffe364aa1b98e6157dff1b3dbe27ef4d76f5b421aedc1aec8e9c79e3395d948",
       "sources": [
         {
           "path": ".github/workflows/check-connections.yml",
@@ -221,14 +221,14 @@
         {
           "path": "connections/catalog.json",
           "root": "repo",
-          "sha256": "fc050ea637587d18931527caaf6ee49f824235d441bc25f33b42a21d612fbe88",
-          "bytes": 516711
+          "sha256": "e785852f523af7a8a6dfcb4c65a8c9fbe0a924a5fb50a18a59f6e939710a6638",
+          "bytes": 517320
         },
         {
           "path": "connections/qualification/checks.json",
           "root": "repo",
-          "sha256": "590cd45c88c3c3ab0627dbc585348cfbdf0e81788979c620b54df036bca9c61f",
-          "bytes": 205355
+          "sha256": "3fa318c504f031facfebe805c2356f578ab648a83561b002becee14cdd5e2bd9",
+          "bytes": 205511
         },
         {
           "path": "connections/registry-review.json",
@@ -239,14 +239,14 @@
         {
           "path": "connections/vendor-review.json",
           "root": "repo",
-          "sha256": "26aaa10c9de443231e71555a739623f22c16757dc0ebea2304e6d13c88f8849d",
-          "bytes": 59332
+          "sha256": "9b4756f2a1012d3741bea7d04bf1ec76cfbc88b2691fef4f1eae8d09609087e7",
+          "bytes": 59818
         },
         {
           "path": "docs/CONNECTIONS.md",
           "root": "repo",
-          "sha256": "b3c6536b4ea495501e8d7084a06c00761d4b82635662195a808c1cb37e601219",
-          "bytes": 16054
+          "sha256": "b886c38fe756a289938f9980138737de434fc89399bc92516ef8627d306b2e76",
+          "bytes": 16732
         },
         {
           "path": "integrations/README.md",
@@ -405,8 +405,8 @@
           "bytes": 921
         }
       ],
-      "sealed_at": "2027-01-02T02:26:04.217Z"
+      "sealed_at": "2027-01-02T08:47:41.374Z"
     }
   },
-  "updated_at": "2027-01-02T02:26:04.222Z"
+  "updated_at": "2027-01-02T08:47:41.379Z"
 }
