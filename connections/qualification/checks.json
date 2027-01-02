@@ -684,6 +684,7 @@
     {"id":"metricool","url":"https://ai.metricool.com/mcp","answer":"sign-in","route":"registration","issuer":"https://ai.metricool.com","since":"2026-12-27"},
     {"id":"microlink","url":"https://mcp.microlink.io","answer":"sign-in","route":"both","issuer":"https://mcp.microlink.io","since":"2026-12-27"},
     {"id":"microsoft-learn","url":"https://learn.microsoft.com/api/mcp","answer":"open","since":"2026-12-27"},
+    {"id":"mint","url":"https://mcp.mint.gg/mcp","answer":"sign-in","route":"registration","issuer":"https://mcp.mint.gg","since":"2027-01-02"},
     {"id":"mintlify","url":"https://mcp.mintlify.com","answer":"sign-in","route":"registration","issuer":"https://mcp.mintlify.com","since":"2026-12-27"},
     {"id":"mireye","url":"https://api.mireye.com/mcp","answer":"sign-in","route":"registration","issuer":"https://api.mireye.com","since":"2026-12-27"},
     {"id":"miro","url":"https://mcp.miro.com/","answer":"sign-in","route":"registration","issuer":"https://mcp.miro.com/","since":"2026-12-27"},
