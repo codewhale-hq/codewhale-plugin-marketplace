@@ -275,7 +275,7 @@
         {
           "path": "integrations/upstream.json",
           "root": "repo",
-          "sha256": "94dea533fecbac730f766eea44ee1113ddcfa35b4d2b09f905b8a825d02b8082",
+          "sha256": "a68981ab867f2712cd67ef33a7dca4fa1ba61249830b21eef0f7c1ae7e54b8f2",
           "bytes": 6646
         },
         {
@@ -405,8 +405,8 @@
           "bytes": 921
         }
       ],
-      "sealed_at": "2027-01-01T21:06:20.881Z"
+      "sealed_at": "2027-01-02T08:47:41.374Z"
     }
   },
-  "updated_at": "2027-01-01T21:06:20.882Z"
+  "updated_at": "2027-01-02T08:47:41.379Z"
 }

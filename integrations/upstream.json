@@ -1,12 +1,12 @@
 {
   "repository": "https://github.com/codewhale-hq/Codewhale",
-  "commit": "fd3a85d445f6adcf1cc20dbdc4499d9d8c14fdfd",
+  "commit": "69ef58d0b5071b6cc7ad415c6ffd03ef07c39eb8",
   "files": {
     "integrations/bridge-core/package.json": "25033f9e2720f3aa93cef149be99b0a2489afd8a72ed0592e800ad8185a8fdf8",
     "integrations/bridge-core/src/lib.mjs": "82c3adb956f119aee1158e7a2b8cd3643351ef702127ea99c5da995ffbc697fa",
     "integrations/bridge-core/test/approvals.test.mjs": "ebfe1237a8d5664257a5090bb1731b85b7ecfc9d7593096d43f10b5cb8ee5c6b",
     "integrations/bridge-core/test/chat-thread-ownership.test.mjs": "5f41073e00657b1013653c7bfc9a4219cf2070b07c24dac6f539540a370b958f",
-    "integrations/bridge-core/test/lib.test.mjs": "17d3678ef3c51d9adf7be515dfaa41abf31d804b2e7860960cc8375c357767df",
+    "integrations/bridge-core/test/lib.test.mjs": "f9ba9ea73239b807ff5e9e0da389e490f1f6ae5944dfdfb742c285550d88f5ad",
     "integrations/bridge-core/test/recovery-policy.test.mjs": "9d18298d7cc6b8286ef2e91c58987fec0851b47c587fea07e2e5a952d8f75b52",
     "integrations/bridge-core/test/support/register.mjs": "17ac4ce7025ccbb4ce5bde4e8adab0058a12b703149fe18162c9132b17b5a916",
     "integrations/bridge-core/test/support/sdk-stubs/lark.mjs": "101c9352cd46c4dd9b6f8b122951edc7273bec2d4f02f82caa491f20784ab155",
