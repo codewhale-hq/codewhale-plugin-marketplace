@@ -9466,6 +9466,18 @@
       "registry": "io.microlink/mcp"
     },
     {
+      "id": "mint",
+      "name": "Mint",
+      "url": "https://mcp.mint.gg/mcp",
+      "auth": "oauth",
+      "status": "needs-sign-in",
+      "featured": false,
+      "category": "design",
+      "summary": "Search free CC0 3D models and generate 3D assets, materials, and scenes with Mint.",
+      "docs": "https://docs.mint.gg/integrations/mcp",
+      "note": "Official Remote MCP server (Streamable HTTP) with OAuth 2.1 PKCE + DCR. Free library search requires no credits; generation tools use Mint Credits with approval."
+    },
+    {
       "id": "mintlify",
       "name": "Mintlify",
       "url": "https://mcp.mintlify.com",
